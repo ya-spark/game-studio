@@ -18,3 +18,5 @@
 - Memory match fits a short landscape window (game-factory 59a4c48), LIVE 5:30 AM AEDT 16 Dec.
 - Series, pairs and category items now 8 per new topic (7 series on plane_transformations); packs are 58 items each (advice limit 50 is a warning only). game-content f174c56, LIVE (all new-topic packs).
 - Next: fractions_ratios and algebra_intro extension (keep ids), Figma art.
+- 16 Dec 2026, about 9:40 AM AEDT: fractions_ratios (45 items) and algebra_intro (44 items) extended in place; every old item id kept (checked); rung ids unchanged (3 each, split by thirds). The web merge now replaces a pack with the same id and a different item count (the apps are paused, so their old 20-item copies would otherwise win). LIVE: Ranger serves 45 items; Sort into bins opens on fractions_ratios. Content f174c56 -> 49e4a33, games-web c23f9f5.
+- Next: Figma art (check what the Figma connector can do), then the queue.
