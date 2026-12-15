@@ -26,7 +26,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batch 1 built 15 Dec (3 topics, 50 items each); not pushed | Push, deploy, check Ranger Year 7; then next topics |
+| [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batch 1 LIVE 16 Dec 3:05 AM AEDT (3 topics, 50 items each) | Art, playlist order, batch 2 topics |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [M8 Rung opening by purchase or ad, coins](queue/M8-rung-opening-coins.md) | SPEC DRAFTED 2:21 PM 22 Nov | Owner answers 4 questions |
