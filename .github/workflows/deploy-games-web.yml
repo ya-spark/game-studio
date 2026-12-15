@@ -1,7 +1,7 @@
 # Deploy the public web versions of the games (games-web repo, main) to the VPS as their own container,
 # games-web on 127.0.0.1:7080, served at https://activemindcraft.com/games/<slug>/ (Caddy route set by the owner).
 # Starts in two ways. (1) By hand: Actions, deploy-games-web, Run workflow (slugs, or empty for all). (2) By a push to
-# main that moves one of the pins of games-web or of a web game's app repo: the pin update after every change to a repo's
+# main that moves one of the pins of games-web, game-content or of a web game's app repo: the pin update after every change to a repo's
 # main is the signal. A push run rebuilds every LIVE web game that is behind the checked-out main of its app repo or of
 # games-web (scripts/plan-games-web.sh compares the site's build-info.json), so a queued run that was replaced is
 # caught by the next one. A game with no build on the site yet is deployed by hand once first.
@@ -15,6 +15,7 @@ on:
     branches: [main]
     paths:
       - games-web
+      - game-content
       - scripts/deploy-games-web.sh
       - scripts/plan-games-web.sh
       - scripts/serve-static.cjs
