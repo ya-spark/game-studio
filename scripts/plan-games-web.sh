@@ -12,15 +12,20 @@ SITE="${SITE:-https://activemindcraft.com}"
 YAML="$ROOT/games-web/games.yaml"
 [ -f "$YAML" ] || { echo "no games-web/games.yaml" >&2; exit 1; }
 WEB_TIP="$(git -C "$ROOT/games-web" rev-parse HEAD)"
+CONTENT_TIP="$(git -C "$ROOT/game-content" rev-parse HEAD 2>/dev/null || true)"
 out=()
-while read -r slug repo; do
+while read -r slug repo family; do
   info="$(curl -fsS -m 20 "$SITE/$slug/build-info.json" 2>/dev/null || true)"
   [[ "$info" == '{"slug"'* ]] || continue   # not live yet: leave it to a manual first deploy
   live_app="$(sed -n 's/.*"appCommit":"\([0-9a-f]*\)".*/\1/p' <<<"$info")"
   live_web="$(sed -n 's/.*"gamesWebCommit":"\([0-9a-f]*\)".*/\1/p' <<<"$info")"
   app_tip="$(git -C "$ROOT/apps/${repo#*/}" rev-parse HEAD)"
-  if [ "$live_app" != "$app_tip" ] || [ "$live_web" != "$WEB_TIP" ]; then out+=("$slug"); fi
-done < <(awk '$1=="-" && $2=="slug:" {s=$3} $1=="app:" {print s, $2}' "$YAML")
+  # Craft builds also take packs from game-content (merge_game_content.py): a new game-content commit makes them behind.
+  live_content="$(sed -n 's/.*"contentCommit":"\([0-9a-f]*\)".*/\1/p' <<<"$info")"
+  content_behind=no
+  if [ "$family" = craft ] && [ -n "$CONTENT_TIP" ] && [ "$live_content" != "$CONTENT_TIP" ]; then content_behind=yes; fi
+  if [ "$live_app" != "$app_tip" ] || [ "$live_web" != "$WEB_TIP" ] || [ "$content_behind" = yes ]; then out+=("$slug"); fi
+done < <(awk '$1=="-" && $2=="slug:" {s=$3} $1=="app:" {a=$2} $1=="family:" {print s, a, $2}' "$YAML")
 # A landing-page file (site/trail.html) that is in games-web but not live (a partial deploy once dropped it, 404): rebuild
 # one live game, which also replaces the landing files.
 if [ "${#out[@]}" -eq 0 ] && [ -f "$ROOT/games-web/site/trail.html" ]; then
