@@ -26,3 +26,7 @@ Item types a game can play are fixed in code (`itemTypes`); this table adds what
 - Short rounds (10 questions or less), a clear goal (stars per round), streak chip, fast feedback, small celebration, a hint after a wrong answer.
 - Already there (checked live 22 Nov and 15 Dec): streaks and stars in Judge bot, hints in Domino chain, Hint (H) in several games. Not checked: hints after a wrong answer in Balloon pop and Door runner; add if missing (game change in game-factory, one game at a time).
 - Not done yet: the playlist order in code (needs a change in the web topic screen or the games-web overlay), and the Year 7 art (Figma). Both are listed as next steps.
+
+## Update 16 Dec 2026 (checked in code)
+- Hints after a wrong answer: DONE already. Balloon pop uses the shared choice kit (`game_core/lib/kit/choice_game.dart`, shows the item's explanation after a wrong pick); Door runner shows "Not quite. The answer was ..." plus the explanation. Nothing to build.
+- Playlist order in code: DECISION: not built. The web is game-first (the student picks a game, the topic defaults to the next unknown one; `craft_shell.dart` has no per-topic game list). The table above stays a guide for choosing which games to promote and which content to write. A per-topic list would be a new screen: held for the owner.
