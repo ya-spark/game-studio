@@ -13,3 +13,8 @@
 - Next: Year 7 art in Figma (bright, consistent style, no living beings), topic playlist order in code (see Y7-maths-game-map.md), hints after a wrong answer in Balloon pop and Door runner, batch 2 topics.
 - Open: curriculum text could not be fetched (site not reachable); the Year 7 gap table in game-content docs/CURRICULUM-GAPS.md is unverified. Series 3 to 5, pairs 4 and category 5 per topic (target 8). Student's real level unknown. `game-content/scripts/cli.sh` is stale (tool moved to game_core: `dart run game_core:content_cli ... --topics --catalogue`).
 - Owner-only: allow pushes from this session; a play test by the student.
+
+## 16 Dec 2026 (AEDT) updates
+- Memory match fits a short landscape window (game-factory 59a4c48), LIVE 5:30 AM AEDT 16 Dec.
+- Series, pairs and category items now 8 per new topic (7 series on plane_transformations); packs are 58 items each (advice limit 50 is a warning only). game-content f174c56, LIVE (all new-topic packs).
+- Next: fractions_ratios and algebra_intro extension (keep ids), Figma art.
