@@ -1,12 +1,12 @@
-# AMC: content viewer and editor at activemindcraft.com/amc
+# Content editor at activemindcraft.com/editor
 
 - Status: OWNER ANSWERS IN 16 Dec 2026; spec to write; not started (nothing starts until the owner says start).
-- Owner request (16 Dec 2026, in session): "I want an interface to see the content, modify it. It will be hosted as activemindcraft.com/amc. There a person can see the content and edit it as needed."
+- Owner request (16 Dec 2026, in session): "I want an interface to see the content, modify it. It will be hosted as activemindcraft.com/editor. There a person can see the content and edit it as needed."
 - Next step: Claude writes the spec; owner sets up the VPS server and the GitHub token; owner says start.
 - Links: content lives in `game-content/` (packs `packs/<id>/<id>.csv` source, `.json`, `.ids`; `topics.yaml`, `skills.yaml`, `skill_names.yaml`); build and validate with `game_core` `content_cli` (`from-csv`, `validate`); web deploy is `deploy-games-web` (VPS, static files).
 
 ## What it is
-A web page under `/amc` where a person browses every content pack (subject, year, topic, item types, items) and edits items (prompt, options, answer, explanation, difficulty), adds or removes items, and sees validation errors before saving.
+A web page under `/editor` where a person browses every content pack (subject, year, topic, item types, items) and edits items (prompt, options, answer, explanation, difficulty), adds or removes items, and sees validation errors before saving.
 
 ## Owner answers (16 Dec 2026, in session)
 1. Who edits: one username and password, checked by the server only (not in the page code).
@@ -16,9 +16,11 @@ A web page under `/amc` where a person browses every content pack (subject, year
 5. A save that fails the content checker is refused and the errors are shown; nothing is committed.
 
 ## Owner decisions (16 Dec 2026, later in session)
-- A small server on the VPS is fine for /amc (the owner approved it).
+- Code lives in `game-content/editor/` (private repo `ya-spark/game-content`, so the code stays private). The URL is `activemindcraft.com/editor` (not /amc).
+- Note: the editor's own commits go to `game-content`, which is the repo it lives in and the one `deploy-games-web` watches; the build must ignore `editor/` changes so editing the program does not redeploy the sites, and the editor commits only under `packs/` and the yaml files.
+- A small server on the VPS is fine for /editor (the owner approved it).
 - The GitHub token: the owner puts it on the VPS. Claude never creates, holds or sees it.
-- /amc is served straight from the VPS, no Cloudflare in front.
+- /editor is served straight from the VPS, no Cloudflare in front.
 - Consequence: the VPS itself must serve HTTPS for the login (a certificate on the VPS, for example Let's Encrypt), rate-limit and lock out repeated wrong passwords, and keep the password as a hash set by the owner. Open: who writes the VPS server setup steps (Claude writes the code and a short setup note; the owner runs the VPS-side steps).
 
 ## What this needs (to settle before building)
