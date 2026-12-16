@@ -131,6 +131,6 @@ Browser (Playwright Chromium, local `scripts/run.sh` plus the router, then the l
 
 ## Open questions
 1. Learn address: `/learn/` for the Quick quiz. ANSWERED (owner, 16 Dec 2026): yes, `/learn/`.
-2. "Active Mind Craft" is the studio brand with logos and page titles: keep it (spec assumes yes), or must "Mind" and "Craft" go there too?
+2. Brand: ANSWERED (owner, 16 Dec 2026): "Active Mind Craft" stays on the web (titles, logo text).
 3. `build-info.json` has the repo names (`game-craft-preteen`) in a file players never see: keep for the deploy checks (default), or hash the ids?
 4. Is anything in front of the VPS (Cloudflare) caching HTML? Owner to confirm, since the year cookie picks the build.
