@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       games:
-        description: "Slugs from games-web/games.yaml, space separated (empty = all), e.g. ember scout"
+        description: "Build ids from games-web/games.yaml, space separated (empty = all), e.g. y0 p1 (y0 y7 y11 learning builds, p1 p2 puzzle builds)"
         required: false
         default: ""
       dry_run:
