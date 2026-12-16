@@ -2,7 +2,7 @@
 
 Owner, 16 Dec 2026: "learn is just asking questions now. It should also have things like content to read, understand the topic, etc."
 
-Status: NOT STARTED. Needs owner answers, then a spec, then the owner says start.
+Status: SPEC WRITTEN 16 Dec 2026, 11:00 pm AEDT (`docs/specs/learn-lessons.md`). Nothing built. Owner says start.
 
 Today `/learn/` (Quick quiz) only asks questions. Wanted: for each topic, short content to read first so the child understands it (explanation, worked examples, then practice).
 
@@ -14,3 +14,5 @@ Open questions for the owner (ask one at a time):
 5. Art: ANSWERED (owner, 16 Dec 2026): flat diagrams drawn in code, no people or animals.
 
 Links: W8 spec (`/learn/` address), content editor (`docs/queue/AMC-content-editor.md`).
+
+Spec: `docs/specs/learn-lessons.md` (lesson file `packs/<id>/<id>.lesson.json`, `validate-lessons` checker, 20-kind diagram kit, card-style lesson screen, editor Lesson tab, 13 drafts, 7 steps). Next: owner says start; step 1 is the format and checker. Open questions in the spec (3): draft live or hidden until reviewed; first-visit lesson first or quiz first; people in English example sentences (later).
