@@ -112,7 +112,7 @@ Unit: `node site/progress.test.js` (cookie mirror, year 0 to 12); Dart tests (`w
 Browser (Playwright Chromium, local `scripts/run.sh` plus the router, then the live site after deploy), at 390x844, 844x390 and 1280x720, screenshots looked at, `scrollHeight <= innerHeight`:
 1. `/` list: no seven words in the visible text or in `title` attributes; cards link to `/<game>/`.
 2. `/memory-match/` with no state: year gate asks once; pick Year 3 -> `y0` build, game plays a round; address stays `/memory-match/`.
-3. Set Year 9 in the bar: reload happens once, `/memory-match/` now served by `y7` (check meta build id and `build-info.json` request path), no loop; topic default is the next not mastered; Year 12 -> `y11`.
+3. build-info.json: ANSWERED (owner, 16 Dec 2026): keep as is.
 4. Open `/sudoku/` and `/wingy/` (puzzle, no year, no year chip), then open `/shooter/` from the Game menu: year kept.
 5. Old addresses: `/scout/#/play/memory_match` lands on `/memory-match/#/play/memory_match`; `/ember/#/game/sudoku` -> `/sudoku/#/game/sudoku`; `/presto/#/game/runner` and `/champion/#/learn/maths/11/..` -> right place; `/ranger/` -> `/`.
 6. Text sweep: crawl all addresses at start and in each shell dialog (how to play, Rules, topic sheet, no-questions, all-done, 404, loading) and assert none of the seven words (case-insensitive, whole word) outside the brand name; tab titles and `og:title` per game.
@@ -132,5 +132,5 @@ Browser (Playwright Chromium, local `scripts/run.sh` plus the router, then the l
 ## Open questions
 1. Learn address: `/learn/` for the Quick quiz. ANSWERED (owner, 16 Dec 2026): yes, `/learn/`.
 2. Brand: ANSWERED (owner, 16 Dec 2026): "Active Mind Craft" stays on the web (titles, logo text).
-3. `build-info.json` has the repo names (`game-craft-preteen`) in a file players never see: keep for the deploy checks (default), or hash the ids?
+3. build-info.json: ANSWERED (owner, 16 Dec 2026): keep as is.
 4. Is anything in front of the VPS (Cloudflare) caching HTML? Owner to confirm, since the year cookie picks the build.
