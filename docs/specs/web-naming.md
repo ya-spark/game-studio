@@ -133,4 +133,4 @@ Browser (Playwright Chromium, local `scripts/run.sh` plus the router, then the l
 1. Learn address: `/learn/` for the Quick quiz. ANSWERED (owner, 16 Dec 2026): yes, `/learn/`.
 2. Brand: ANSWERED (owner, 16 Dec 2026): "Active Mind Craft" stays on the web (titles, logo text).
 3. build-info.json: ANSWERED (owner, 16 Dec 2026): keep as is.
-4. Is anything in front of the VPS (Cloudflare) caching HTML? Owner to confirm, since the year cookie picks the build.
+4. Caching: ANSWERED (owner, 16 Dec 2026): not now, but Cloudflare will be added later. So the spec must work behind a cache: the year pick must not be cached (rule: bypass cache for game pages or vary on the year cookie). Add this to the Cloudflare setup step.
