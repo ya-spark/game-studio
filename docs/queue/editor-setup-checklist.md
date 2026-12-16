@@ -11,7 +11,7 @@ Claude never holds a token or password. You do these steps. Do them when the edi
 ## B. On the VPS (SSH)
 3. Make a service user with no login: `useradd --system --shell /usr/sbin/nologin amc`.
 4. Make folders: `/opt/amc` (program files), `/etc/amc` (secrets, mode 0700, owner `amc`), `/var/log/amc`.
-5. Copy the Go server program and the compiled Dart checker into `/opt/amc/` (Claude will say where the built files are).
+5. Do not copy the programs by hand. GitHub builds both and installs them over SSH. Do the deploy steps in `game-content/editor/deploy/README.md` (deploy user, install script, a new SSH key, four secrets `EDITOR_SSH_KEY`, `EDITOR_SSH_HOST`, `EDITOR_SSH_USER`, `EDITOR_SSH_KNOWN_HOSTS`), then run the `editor-deploy` workflow once. Done 16 Dec: token file step 6 (the token is in place).
 6. Put the editor token (step 1) in `/etc/amc/github-token`, mode 0600, owner `amc`.
 7. Make the password: run `/opt/amc/amc hash-password` (asks twice, prints a hash). Put the user name and the hash in `/etc/amc/auth`, mode 0600. Use 16 or more characters.
 8. Install the `amc.service` file (Claude supplies it): it listens on `127.0.0.1:7090`, restarts on failure. Then `systemctl enable --now amc`.
