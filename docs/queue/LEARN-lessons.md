@@ -7,7 +7,7 @@ Status: NOT STARTED. Needs owner answers, then a spec, then the owner says start
 Today `/learn/` (Quick quiz) only asks questions. Wanted: for each topic, short content to read first so the child understands it (explanation, worked examples, then practice).
 
 Open questions for the owner (ask one at a time):
-1. Which subjects first: Year 7 maths only, or Maths and English, all years?
+1. Subjects first: ANSWERED (owner, 16 Dec 2026): Year 7 maths first (13 topics), then widen.
 2. Shape of a lesson: short explanation + 2 worked examples + try-it questions?
 3. Who writes the lesson text: Claude drafts, owner reviews in the editor (/editor)?
 4. Where it lives: lesson text in game-content next to each topic pack (so the editor can edit it).
