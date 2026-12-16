@@ -26,7 +26,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | Art (Figma); fractions, algebra and 8-item extension LIVE 16 Dec |
+| [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [M8 Rung opening by purchase or ad, coins](queue/M8-rung-opening-coins.md) | SPEC DRAFTED 2:21 PM 22 Nov | Owner answers 4 questions |
