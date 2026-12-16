@@ -1,8 +1,10 @@
-# Builds the content editor (game-content/editor: Go server + compiled Dart checker) and installs both on the VPS.
-# Starts by hand (Actions, deploy-editor, Run workflow) or when the game-content pin moves (the daily pin move).
-# Owner decision 16 Dec 2026: lives here, so the VPS secrets stay in this repo only. Uses the same repo secrets as
-# deploy-games-web (CROSS_REPO_TOKEN, VPS_SSH_KEY, VPS_SSH_HOST, VPS_SSH_USER, VPS_SSH_KNOWN_HOSTS).
-# Needs a passwordless sudo rule on the VPS for the install script (game-content/editor/deploy/README.md).
+# Builds the content editor (game-content/editor: Node server + compiled Dart checker), tests it and runs it in a Docker
+# container on the VPS. Starts by hand (Actions, deploy-editor, Run workflow) or when the game-content pin moves (the
+# daily pin move). Owner decision 16 Dec 2026: lives here, so the VPS secrets stay in this repo only. Uses the same repo
+# secrets as deploy-games-web (CROSS_REPO_TOKEN, VPS_SSH_KEY, VPS_SSH_HOST, VPS_SSH_USER, VPS_SSH_KNOWN_HOSTS).
+# No sudo and no systemd: scripts/deploy-editor.sh does what scripts/deploy-games-web.sh does for the games (scp a bundle,
+# docker build and `docker compose up -d` on the VPS, health check, roll back to the previous image if it is not healthy).
+# If /etc/amc/auth or /etc/amc/github-token is missing on the VPS the run ends green with a warning.
 name: deploy-editor
 
 on:
@@ -14,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Build and test only, do not install"
+        description: "Build and test only, do not deploy"
         type: boolean
         default: false
 
@@ -50,32 +52,35 @@ jobs:
           ref: ${{ steps.lock.outputs.sha }}
           path: factory-for-editor
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-node@v4
         with:
-          go-version-file: game-content/editor/go.mod
+          node-version: "22"
 
       - uses: dart-lang/setup-dart@v1
         with:
           sdk: stable
 
-      - name: Test the server
-        working-directory: game-content/editor
-        run: go vet ./... && go test ./...
-
-      - name: Build the server (Linux amd64)
-        working-directory: game-content/editor
-        env:
-          CGO_ENABLED: "0"
-          GOOS: linux
-          GOARCH: amd64
-        run: go build -trimpath -o "$RUNNER_TEMP/out/amc" .
-
       - name: Build the checker
         env:
           FACTORY_DIR: ${{ github.workspace }}/factory-for-editor
-        run: bash game-content/editor/build-checker.sh "$RUNNER_TEMP/out/content_cli"
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          bash game-content/editor/build-checker.sh "$RUNNER_TEMP/out/content_cli"
 
-      - name: Install on the VPS over SSH
+      # The server tests use the real checker, and gen_skills.py (python3 with PyYAML, which the runner has).
+      - name: Test the server
+        working-directory: game-content/editor
+        env:
+          AMC_TEST_CHECKER: ${{ runner.temp }}/out/content_cli
+        run: |
+          python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y python3-yaml
+          node --version
+          node --test test/*.test.js
+
+      - name: Check the deploy script
+        run: bash -n scripts/deploy-editor.sh && DRY_RUN=1 bash scripts/deploy-editor.sh "$RUNNER_TEMP/out/content_cli"
+
+      - name: Deploy to the VPS (docker build and compose up, over SSH)
         if: ${{ !inputs.dry_run }}
         env:
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
@@ -83,13 +88,12 @@ jobs:
           SSH_USER: ${{ secrets.VPS_SSH_USER }}
           SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
         run: |
-          [ -n "$SSH_KEY" ] && [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_KNOWN_HOSTS" ] || { echo "VPS_SSH_* secrets are not set"; exit 1; }
+          [ -n "$SSH_KEY" ] && [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_KNOWN_HOSTS" ] \
+            || { echo "VPS_SSH_* secrets are not set"; exit 1; }
+          umask 077
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/vps_key && chmod 600 ~/.ssh/vps_key
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/web_vps_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          SSH_OPTS="-i $HOME/.ssh/vps_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes"
-          T="$SSH_USER@$SSH_HOST"
-          ssh $SSH_OPTS "$T" 'rm -rf /tmp/amc-release && mkdir -p /tmp/amc-release'
-          scp $SSH_OPTS "$RUNNER_TEMP/out/amc" "$RUNNER_TEMP/out/content_cli" game-content/editor/deploy/install-release.sh "$T:/tmp/amc-release/"
-          ssh $SSH_OPTS "$T" 'sudo -n bash /tmp/amc-release/install-release.sh /tmp/amc-release; rm -rf /tmp/amc-release'
-          rm -f ~/.ssh/vps_key
+          export VPS_HOST="$SSH_HOST" VPS_USER="$SSH_USER" VPS_SSH_KEY_PATH="$HOME/.ssh/web_vps_key"
+          bash scripts/deploy-editor.sh "$RUNNER_TEMP/out/content_cli"
+          rm -f ~/.ssh/web_vps_key

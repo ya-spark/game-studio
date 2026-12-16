@@ -1,9 +1,9 @@
 # Content editor at activemindcraft.com/editor
 
-- Status: BUILT AND TESTED 16 Dec 2026, 11:21 pm AEDT (game-content `34421ef`, `editor/`). Not deployed: owner does the VPS steps in `game-content/editor/README.md`.
+- Status: REWRITTEN IN NODE (Docker) 17 Dec 2026, 12:20 am AEDT (owner decision 16 Dec). Built, tested locally, not deployed: owner does the steps in `docs/queue/editor-setup-checklist.md`. (First Go build: game-content `34421ef`, 16 Dec 11:21 pm AEDT.)
 - Owner request (16 Dec 2026, in session): "I want an interface to see the content, modify it. It will be hosted as activemindcraft.com/editor. There a person can see the content and edit it as needed."
 - Spec: docs/specs/content-editor.md, drafted 16 Dec 2026, 6:06 pm AEDT.
-- Next step: Claude writes the spec; owner sets up the VPS server and the GitHub token; owner says start.
+- Next step: owner runs the deploy-editor workflow, makes `/etc/amc/auth` (hash-password in a container), adds the Caddy route, runs the workflow again.
 - Links: content lives in `game-content/` (packs `packs/<id>/<id>.csv` source, `.json`, `.ids`; `topics.yaml`, `skills.yaml`, `skill_names.yaml`); build and validate with `game_core` `content_cli` (`from-csv`, `validate`); web deploy is `deploy-games-web` (VPS, static files).
 
 ## What it is
@@ -36,9 +36,17 @@ A web page under `/editor` where a person browses every content pack (subject, y
 - The web must not show app names (Craft, Scout, Ranger, Champion, Mind, Ember, Presto).
 
 ## Progress (16 Dec 2026, 11:21 pm AEDT)
-- Built slices 1 to 3 in `game-content/editor/`: Go server, web page, history and undo, deploy files, `build-checker.sh`.
+- Built slices 1 to 3 in `game-content/editor/`: server, web page, history and undo, deploy files, `build-checker.sh`.
 - Checker: compiled Dart `content_cli` works without Flutter (scratch pubspec with yaml, crypto, cryptography; `dart compile exe`), checks all 160 packs in 0.4 s.
-- Owner decision (16 Dec): no pin-moving workflow and no second token; the `bump-content-pin` workflow in game-studio (daily 6:43 am AEDT, existing `CROSS_REPO_TOKEN`) moves the `game-content` pin. Edits go live at the next daily run (or run it by hand). The scheduled session was deleted. 16 Dec: owner asked to rewrite the editor in Node instead of Go (not started; design question open).
+- Owner decision (16 Dec): no pin-moving workflow and no second token; the `bump-content-pin` workflow in game-studio (daily 6:43 am AEDT, existing `CROSS_REPO_TOKEN`) moves the `game-content` pin. Edits go live at the next daily run (or run it by hand). The scheduled session was deleted. 
 - Patch awaiting approval: `game-content/editor/patches/content-tip-ignores-editor.patch` (plan-games-web.sh and build_game.sh use the last content commit, so editor-only commits do not redeploy).
 - Tested: Go tests against the real checker and a throwaway remote; Playwright at 390x844 and 1280x720 (login no scroll, filter, edit, bad item blocks Save, save, history, undo, no app names).
 - Owner still: VPS user, binaries, GitHub token (game-content only), password line, systemd unit, Caddy route.
+
+## Rewrite in Node, in Docker (owner decision 16 Dec; done 17 Dec 2026, 12:20 am AEDT)
+- Why: no Go on the VPS side to maintain, no systemd service, no sudo rule. Node 22, standard library only (no npm install). Same behaviour, same page (`web/` unchanged), same security, same `AMC_*` settings.
+- Docker: `game-content/editor/Dockerfile` (node:22-bookworm-slim, git, python3, python3-yaml, the code, the compiled `content_cli`; non-root), `deploy/docker-compose.yml` (container `amc-editor`, published on 127.0.0.1:7090 only, `/etc/amc/github-token` and `/etc/amc/auth` mounted read-only, volumes for the clone and the edit log, healthcheck, restart unless-stopped).
+- Deploy: `.github/workflows/deploy-editor.yml` builds `content_cli` with Dart, runs `node --test`, then `scripts/deploy-editor.sh` (SSH and scp with the `VPS_SSH_*` secrets, `docker build` and `docker compose up -d` on the VPS, health check, rollback to the previous image). Only the `amc-editor` container and image are touched. Missing `/etc/amc/auth` or `/etc/amc/github-token`: the image is built, nothing starts, the run ends green with a warning.
+- The git token reaches git only through `GIT_ASKPASS` (`askpass.js` reads the file); `node server.js hash-password` never echoes or logs the password.
+- Daily pin move: the `bump-content-pin` workflow (6:43 am AEDT). Editor sudo rule and `install-release.sh` are gone.
+- Checked against the Go program on the same data: `/topics`, `/packs` and all 160 `/packs/<id>` answers equal; saves of 23 packs (every item type, edits, a new item, reorder) gave byte-identical csv, json, ids and skills.yaml.

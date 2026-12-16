@@ -38,7 +38,7 @@ Not a goal: new packs, new topics, images or audio, price tiers, apps, Science (
 6. **Validation panel.** Fixed panel listing errors and warnings from the checker: item number, field,
    message. Click to jump to the item. Save is disabled while there is any error.
 7. **Save box.** A commit message (required, 3 to 120 chars, one line). Saving shows the commit link
-   and "Live in about 6 to 8 minutes".
+   and "Live at the next daily update".
 8. **History.** Last 10 edits (time in AEDT, message, pack, who). Each has Undo, which makes a revert commit
    (never rewrites history). Undo runs the checker first; if the revert fails the checker, it is refused.
 
@@ -70,20 +70,21 @@ JSON over HTTPS under `/editor/api`. The page is static files served by the same
 - Errors never say whether the user name or the password was wrong.
 
 ## 5. Server
-**Language: Go, one static binary** (recommended). Reasons: no runtime to install on the VPS, one file to
-copy, a small memory use, a good HTTP, cookie and crypto library built in. Alternative: Node 22, which
-the studio already uses for `serve-static.cjs`; fine, but needs `node_modules` or a bundle. Open to the
-owner's pick; the rest of the spec does not change. (Go is on this build machine; the VPS needs only the binary.)
+**Language: Node 22, standard library only (owner, 16 Dec 2026; this replaced the first Go build).** No npm
+dependencies, so there is no install step and nothing to audit; `node:http`, `node:crypto` (PBKDF2) and `node:test` are
+enough. **It runs as a Docker container** (`amc-editor`), not a systemd service: the image is `node:22-bookworm-slim`
+plus `git`, `python3` and `python3-yaml`, the server code, `web/` and the compiled checker. The deploy-editor workflow
+(game-studio) ships the bundle over SSH and runs `docker compose up -d`, the same way the games deploy does. No sudo rule.
 
 **The checker: run the real Dart tool, do not port it** (recommended). The rules live in `game_core`
 (`content_cli`: `from-csv`, `validate`; limits in `format_limits.dart`). A port would drift, and the
 studio's rule is one copy of the tool. How:
-- A GitHub Action in `game-factory` (or `game-content`) builds `dart compile exe` of `content_cli`
-  at the commit in `game-content/factory.lock` and publishes it as a build artifact. The owner copies the
-  binary to the VPS (a checklist step). Moving the tool is the same one-line `factory.lock` change as today.
+- The deploy-editor workflow (game-studio) builds `dart compile exe` of `content_cli` at the commit in
+  `game-content/factory.lock` (`game-content/editor/build-checker.sh`) and puts it into the image build. Nothing is copied
+  by hand. Moving the tool is the same one-line `factory.lock` change as today.
 - If the compiled tool cannot read a topic or catalogue the same way as `scripts/cli.sh`, the fallback is
   Dart SDK on the VPS (about 600 MB). Slice 1 proves which one works before any other work.
-- The server keeps a local clone of `game-content` (read-only fetch from GitHub) in `/var/lib/amc/repo`.
+- The server keeps a local clone of `game-content` (fetch from GitHub) in `/var/lib/amc/repo` (a Docker volume).
   Per save it works in a temp copy of the clone, so a failed check leaves nothing behind.
 
 **Writing a save so results match the pipeline.** Same steps as `docs/ADD_A_PACK.md`:
@@ -104,7 +105,8 @@ save with no real change makes an empty diff (the server answers "No changes" an
 
 ## 6. GitHub commit flow
 - The owner makes a fine-grained token for `game-content` only, permission Contents: read and write,
-  nothing else, with an expiry. It sits in `/etc/amc/github-token` (mode 0600, owner = the service user).
+  nothing else, with an expiry. It sits in `/etc/amc/github-token` (mode 0600) on the VPS and is mounted read-only into the container.
+  git reads it through `GIT_ASKPASS` (the helper `askpass.js` reads the file), so it is never in an argument, an environment value or a log.
   Claude never creates, holds or sees it.
 - Commit as author `Content editor <editor@activemindcraft.com>` (a fixed name; the commit message
   ends with `Edited by: <login name>`). No bot with extra rights.
@@ -115,11 +117,10 @@ save with no real change makes an empty diff (the server answers "No changes" an
   and keeps the person's edits in a copy they can read. Retry at most twice.
 - Only paths under `packs/<id>/<id>.csv`, `.json`, `.ids`, and `skills.yaml` can be in an editor commit.
   The server checks the staged file list before pushing and refuses anything else.
-- **Going live** (a finding): `deploy-games-web` starts on a push to `game-studio` that moves the pin
-  `game-content`. A commit to `game-content` alone does not start it. So "live automatically" needs one more
-  piece: a small workflow in `game-content` (on push to `main` with changes under `packs/**` or the yaml
-  files) that moves the `game-content` pin in `game-studio` and pushes. It needs a token that can write to
-  `game-studio` as a secret in the `game-content` repo (the owner adds it; not the editor's token). Open question 1.
+- **Going live** (owner, 16 Dec 2026: no second token, no workflow in `game-content`): a commit to `game-content` alone does
+  not start `deploy-games-web`; it starts when the game-studio pin of `game-content` moves. The `bump-content-pin` workflow in
+  game-studio moves it every day at 6:43 am AEDT (existing `CROSS_REPO_TOKEN`) and can be run by hand. So a saved edit is
+  live at the next daily run, not in minutes. The page says "next daily update".
 
 ## 7. Safety
 - Never edits: anything outside the four paths in section 6, `#meta` rows, `topics.yaml`, `catalogue.*`,
@@ -129,9 +130,9 @@ save with no real change makes an empty diff (the server answers "No changes" an
 - Limits: request body 512 KB; a pack at most 120 items; prompt 600 chars; one save at a time (a lock);
   the checker times out at 60 s.
 - Backup is git history. Undo is a revert commit. The server also logs each save (time, user, pack,
-  commit) to `/var/log/amc/edits.log`.
+  commit) to `/var/log/amc/edits.log` inside the container (volume `amc-log`).
 - Honest risks:
-  - **A valid but wrong edit goes live** about 6 to 8 minutes after save. The checker cannot judge a wrong
+  - **A valid but wrong edit goes live** at the next daily pin move (or sooner if the owner runs `bump-content-pin`). The checker cannot judge a wrong
     answer that is still well formed. Mitigation: a "Check your work" confirm on save listing what changed
     (a diff view), the 10-edit undo, and git history.
   - **Concurrent edits.** Two people on one pack: the second gets 409 and no edit is lost silently.
@@ -143,16 +144,14 @@ save with no real change makes an empty diff (the server answers "No changes" an
   - **Prompt edits change ids** (section 5); learners' saved progress on that item is lost. The warning is the guard.
   - A bug in the editor code is not shipped to learners: it is in `editor/`, off the deploy path (below).
 
-## 8. Owner steps on the VPS (checklist only)
-- [ ] Make the service user `amc` (no login shell).
-- [ ] Copy the server binary and the compiled checker to `/opt/amc/`.
-- [ ] Make the GitHub token (game-content only, Contents read/write, expiry) and put it in `/etc/amc/github-token`, 0600.
-- [ ] Set the password hash: `/opt/amc/amc hash-password` prompts twice and prints a hash; put it with the user name in `/etc/amc/auth` (0600).
-- [ ] Install the `amc.service` systemd unit (listens on `127.0.0.1:7090`; restart on failure; reads the two files).
+## 8. Owner steps on the VPS (checklist only; the short version is `game-content/editor/deploy/README.md`)
+- [x] Make the GitHub token (game-content only, Contents read/write, expiry) and put it in `/etc/amc/github-token`, 0600. Done 16 Dec.
+- [ ] Run the deploy-editor workflow once (it builds the image and warns that `/etc/amc/auth` is missing).
+- [ ] Make the password line: `docker run --rm -it --user "$(stat -c %u:%g /etc/amc)" -v /etc/amc:/etc/amc amc-editor:latest node server.js hash-password /etc/amc/auth` (asks twice, writes `/etc/amc/auth`, 0600).
 - [ ] Add one route to the existing web server (Caddy): `/editor/*` to `127.0.0.1:7090`, with its HTTPS, and send `X-Forwarded-For`. No Cloudflare.
-- [ ] Open the page, sign in, and open a pack (browse only, slice 1).
-- [ ] Add the secret that lets the `game-content` workflow move the pin in `game-studio` (slice 2).
+- [ ] Run the deploy-editor workflow again, open the page, sign in, and open a pack.
 - [ ] Note the token expiry date in the owner's calendar.
+No service user, no systemd unit, no sudo rule, no binaries to copy (these were in the first Go design and are gone).
 
 ## 9. Keep editor changes from redeploying the sites
 Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.sh` (not changed here):
@@ -168,7 +167,7 @@ Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.
 - Also: when the studio pins `game-content` for editor code, expect one cheap no-op run; the script keeps it cheap.
 
 ## 10. Test plan
-- Unit tests (Go): each limit for every type (just inside, just outside); the `=` rule in category text; expression
+- Unit tests (`node --test`, Node 22): each limit for every type (just inside, just outside); the `=` rule in category text; expression
   rules; unique pair right sides; id stability (edit options keeps id, edit prompt changes it); CSV writer
   round trip against the real packs (read pack, write, diff is empty for all 160 packs); login lockout and
   CSRF; path checks; the staged-file allow list; conflict handling with a fake remote.
@@ -183,13 +182,12 @@ Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.
 1. **Read-only browse.** Server, login, rate limit, pack list with filters, pack view, history list. Proves the
    checker binary runs on the VPS (`validate` on all packs). No writes, no token needed.
 2. **Edit, validate, save.** Item editors for all seven types, add/remove/reorder, difficulty sort, validation
-   panel, save with message, token, commit to a test repo first and then `game-content`; the pin-moving workflow;
-   the `plan-games-web.sh` change.
+   panel, save with message, token, commit to a test repo first and then `game-content`; the `plan-games-web.sh` change.
 3. **History and undo.** Last 10 edits, diff on save, revert commits, the conflict page.
 4. **Polish** (only if asked): drag to reorder, search inside items, more subjects.
 
 ## 12. Open questions (only what blocks)
 1. **Going live. ANSWERED, CHANGED (owner, 16 Dec 2026): no second token, no pin workflow.** The `bump-content-pin` workflow in `game-studio` moves the `game-content` pin every day at 6:43 am AEDT (owner, 16 Dec; replaced the scheduled Claude session) and can be run by hand. Only the editor token exists, on the VPS. Sections 6 and 8 that mention a pin-moving workflow or pin token are superseded.
 2. **Checker on the VPS. ANSWERED (owner, 16 Dec 2026): compiled Dart program.**
-3. **Server language. ANSWERED (owner, 16 Dec 2026): Go.**
+3. **Server language. ANSWERED (owner, 16 Dec 2026): Node 22, standard library only, in a Docker container (first built in Go, then rewritten the same day; behaviour and page unchanged).**
 4. **Prompt edits. ANSWERED (owner, 16 Dec 2026): a new item id is fine; only that item's progress resets.**
