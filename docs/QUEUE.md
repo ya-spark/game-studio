@@ -26,7 +26,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [AMC content viewer and editor at /amc](queue/AMC-content-editor.md) | POSTED 16 Dec (owner); spec not written | Claude drafts spec and open questions; owner answers, then says start |
+| [AMC content viewer and editor at /amc](queue/AMC-content-editor.md) | Owner answered 5 questions 16 Dec; not started | Claude writes spec; owner sets up VPS server and GitHub token, then says start |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
