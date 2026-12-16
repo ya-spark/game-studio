@@ -1,0 +1,16 @@
+# Learn at /learn/: lessons to read, not only questions
+
+Owner, 16 Dec 2026: "learn is just asking questions now. It should also have things like content to read, understand the topic, etc."
+
+Status: NOT STARTED. Needs owner answers, then a spec, then the owner says start.
+
+Today `/learn/` (Quick quiz) only asks questions. Wanted: for each topic, short content to read first so the child understands it (explanation, worked examples, then practice).
+
+Open questions for the owner (ask one at a time):
+1. Which subjects first: Year 7 maths only, or Maths and English, all years?
+2. Shape of a lesson: short explanation + 2 worked examples + try-it questions?
+3. Who writes the lesson text: Claude drafts, owner reviews in the editor (/editor)?
+4. Where it lives: lesson text in game-content next to each topic pack (so the editor can edit it).
+5. Art: flat diagrams drawn in code, no people or animals.
+
+Links: W8 spec (`/learn/` address), content editor (`docs/queue/AMC-content-editor.md`).
