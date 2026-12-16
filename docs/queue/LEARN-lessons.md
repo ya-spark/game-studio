@@ -8,8 +8,8 @@ Today `/learn/` (Quick quiz) only asks questions. Wanted: for each topic, short 
 
 Open questions for the owner (ask one at a time):
 1. Subjects first: ANSWERED (owner, 16 Dec 2026): Year 7 maths first (13 topics), then widen.
-2. Shape of a lesson: short explanation + 2 worked examples + try-it questions?
-3. Who writes the lesson text: Claude drafts, owner reviews in the editor (/editor)?
+2. Shape: ANSWERED (owner, 16 Dec 2026): short explanation, worked examples, then try-it questions.
+3. Writer: ANSWERED (owner, 16 Dec 2026): Claude drafts, owner edits in /editor.
 4. Where it lives: lesson text in game-content next to each topic pack (so the editor can edit it).
 5. Art: flat diagrams drawn in code, no people or animals.
 
