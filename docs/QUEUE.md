@@ -67,7 +67,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 - B-17 Clipped letters (Word builder) and digits (Sudoku) under key hints; "1-4 tile" hint. DONE 8:10 PM AEDT 22 Nov.
 - B-18 Hide Remove ads and rewarded Continue on web game-over cards.
 - B-19 Wingy hero is a moth: replaced in G-22 rewrite.
-- B-20 Five journey proposals from SCREEN-REVIEW: owner to discuss, then spec.
+- B-20 Journey proposals (7 points in SCREEN-REVIEW): owner APPROVED all 7 (16 Dec 2026, 'fine for all'); point 3 done in W8, point 6 inside W7; next: owner says start (spec per point first).
 - B-05 Web bar overlap at 390 px; B-06 Bridge builder tile art; B-07 Figma art.
 - Specs ready, waiting for start: W5, M8, W7, G-13c content.
 - To discuss: W8 web naming (inside B-20), G-01..G-24 rewrites, Constellation wiring, U1 audit.
