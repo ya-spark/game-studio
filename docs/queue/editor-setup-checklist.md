@@ -6,8 +6,7 @@ Claude never holds a token or password. You do these steps. Do them when the edi
 1. **Editor token.** GitHub > Settings > Developer settings > Fine-grained tokens > Generate.
    - Only repository: `ya-spark/game-content`. Permission: Contents = Read and write. Nothing else.
    - Set an expiry (for example 90 days). Copy it once. Put the expiry date in your calendar.
-2. **Pin token (for going live).** Make a second fine-grained token for `ya-spark/game-studio` only, Contents = Read and write, with an expiry.
-   - Add it in the `game-content` repo: Settings > Secrets and variables > Actions > New secret. Name: `STUDIO_PIN_TOKEN` (Claude will confirm the exact name in the workflow it writes).
+2. **No second token (owner, 16 Dec).** Going live does not use a pin token or a workflow in `game-content`. A scheduled Claude session in `game-studio` moves the `game-content` pin once a day. Saved edits go live at the next daily run, or when you ask a session to move the pin now.
 
 ## B. On the VPS (SSH)
 3. Make a service user with no login: `useradd --system --shell /usr/sbin/nologin amc`.
