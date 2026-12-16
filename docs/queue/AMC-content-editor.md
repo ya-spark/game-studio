@@ -2,6 +2,7 @@
 
 - Status: OWNER ANSWERS IN 16 Dec 2026; spec to write; not started (nothing starts until the owner says start).
 - Owner request (16 Dec 2026, in session): "I want an interface to see the content, modify it. It will be hosted as activemindcraft.com/editor. There a person can see the content and edit it as needed."
+- Spec: docs/specs/content-editor.md, drafted 16 Dec 2026, 6:06 pm AEDT.
 - Next step: Claude writes the spec; owner sets up the VPS server and the GitHub token; owner says start.
 - Links: content lives in `game-content/` (packs `packs/<id>/<id>.csv` source, `.json`, `.ids`; `topics.yaml`, `skills.yaml`, `skill_names.yaml`); build and validate with `game_core` `content_cli` (`from-csv`, `validate`); web deploy is `deploy-games-web` (VPS, static files).
 

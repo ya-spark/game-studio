@@ -1,0 +1,197 @@
+# Content editor (activemindcraft.com/editor): spec
+
+Drafted 16 Dec 2026, 6:06 pm AEDT. Source of truth for the owner's words: `docs/queue/AMC-content-editor.md`.
+Nothing starts until the owner says start.
+
+## 1. Goal
+A web page where one person browses every Maths and English pack, edits items, sees the checker's
+errors, and saves. A save is a commit to `game-content` `main` and goes live by itself.
+Not a goal: new packs, new topics, images or audio, price tiers, apps, Science (later).
+
+## 2. Users
+- One person (the owner, or someone they give the password to). One username, one password.
+- Checked on the server only. No accounts, no roles, no sign-up, no reset by email.
+- Phone and laptop both work (390x844, 1280x720). The page shows no app names (Craft, Scout, Ranger,
+  Champion, Mind, Ember, Presto).
+
+## 3. Screens
+1. **Login.** Username, password, Sign in. Wrong password shows one plain line. Locked shows "Try again in N minutes".
+2. **Pack list.** Table of packs: title, subject, year, topic, item count, last edited. Filters: subject (Maths,
+   English), year (F to 12), topic (depends on year), a text box on title. Click a row to open it.
+3. **Pack view.** Header (id, title, counts per type). List of items in order, one line each: number,
+   type chip, difficulty, prompt (cut at 80 chars). Buttons: Add item, Save, Discard changes. A banner
+   shows "Unsaved changes" and the live validation state.
+4. **Item editor** (opens beside or under the line). Fields by type, same as the CSV columns:
+   - all: type (fixed after creation), difficulty (1 to 5 as in the pack), prompt, explanation.
+   - `mcq`: 2 to 4 options, a radio for the correct one.
+   - `numeric`: answer, unit, expression (cannot use `**`, `round()` or `//`), tolerance.
+   - `series`: 3 to 8 steps, in the right order; up and down buttons.
+   - `pairs`: 3 to 6 left and right boxes; right sides must differ.
+   - `category`: 2 to 4 category names; 3 to 12 items, each with a category; no `=` in item text.
+   - `word`: answer (letters only, 3 to 14), hint, letters (max 20, must hold every answer letter).
+   - `cloze`: prompt with `{{1}}` to `{{3}}`; for each gap 1 to 6 accepted words.
+   - Counters show the limit next to each field (for example "3 of 4 options").
+5. **Add, remove, reorder.** Add item: choose a type, get a blank form. Remove asks "Remove this item?".
+   Reorder by up and down buttons (drag is a later extra). Difficulty ordering: a "Sort by difficulty"
+   button (stable sort, easiest first). Note: item order is the release order (`seq`), and rungs are
+   cut from it by position, so the page warns when a move changes which rung an item falls in.
+6. **Validation panel.** Fixed panel listing errors and warnings from the checker: item number, field,
+   message. Click to jump to the item. Save is disabled while there is any error.
+7. **Save box.** A commit message (required, 3 to 120 chars, one line). Saving shows the commit link
+   and "Live in about 6 to 8 minutes".
+8. **History.** Last 10 edits (time in AEDT, message, pack, who). Each has Undo, which makes a revert commit
+   (never rewrites history). Undo runs the checker first; if the revert fails the checker, it is refused.
+
+## 4. API
+JSON over HTTPS under `/editor/api`. The page is static files served by the same program at `/editor/`.
+
+| Method and path | Body | Answer |
+|---|---|---|
+| `POST /session` | `{user, password}` | 200 `{csrf}` and a cookie; 401; 429 `{retryAfterSec}` |
+| `DELETE /session` | none | 204 |
+| `GET /packs?subject=&year=&topic=&q=` | none | `[{id, title, subject, year, topic, items, editedAt}]` |
+| `GET /topics` | none | the subject, year and topic tree from `topics.yaml` |
+| `GET /packs/:id` | none | `{id, title, subject, year, topic, version, base, items:[...]}` |
+| `POST /packs/:id/validate` | `{items}` | `{ok, errors:[{item, field, code, message}], warnings:[...]}` |
+| `PUT /packs/:id` | `{base, message, items}` | 200 `{commit, url}`; 422 `{errors}`; 409 `{theirs}`; 413 |
+| `GET /history` | none | last 10 `[{commit, time, message, pack, user}]` |
+| `POST /history/:commit/undo` | none | 200 `{commit}`; 422; 409 |
+
+- `items` use the pack JSON shape (see `packs/*/*.json`). `base` is the commit the page loaded from.
+  Each item keeps its `id` (for example `maths_7_fractions_ratios.0001`). A new item has no id; the server
+  makes it.
+- Session: random 32-byte id in a cookie `amc_session`, `Secure; HttpOnly; SameSite=Strict; Path=/editor`.
+  Idle timeout 2 hours, absolute 12 hours. Sessions live in server memory; a restart signs everyone out.
+- CSRF: every `POST`, `PUT`, `DELETE` needs header `X-CSRF` equal to the `csrf` from login. Also check
+  `Origin` is `https://activemindcraft.com`. JSON only (`Content-Type: application/json`).
+- Rate limit: 5 wrong logins per IP per 15 minutes, and 10 in a row overall locks login for 15 minutes
+  (so a spread-out attack is slowed too). Every login attempt waits 500 ms. API: 60 requests a minute
+  per session. The client IP comes from the Caddy `X-Forwarded-For` header only.
+- Errors never say whether the user name or the password was wrong.
+
+## 5. Server
+**Language: Go, one static binary** (recommended). Reasons: no runtime to install on the VPS, one file to
+copy, a small memory use, a good HTTP, cookie and crypto library built in. Alternative: Node 22, which
+the studio already uses for `serve-static.cjs`; fine, but needs `node_modules` or a bundle. Open to the
+owner's pick; the rest of the spec does not change. (Go is on this build machine; the VPS needs only the binary.)
+
+**The checker: run the real Dart tool, do not port it** (recommended). The rules live in `game_core`
+(`content_cli`: `from-csv`, `validate`; limits in `format_limits.dart`). A port would drift, and the
+studio's rule is one copy of the tool. How:
+- A GitHub Action in `game-factory` (or `game-content`) builds `dart compile exe` of `content_cli`
+  at the commit in `game-content/factory.lock` and publishes it as a build artifact. The owner copies the
+  binary to the VPS (a checklist step). Moving the tool is the same one-line `factory.lock` change as today.
+- If the compiled tool cannot read a topic or catalogue the same way as `scripts/cli.sh`, the fallback is
+  Dart SDK on the VPS (about 600 MB). Slice 1 proves which one works before any other work.
+- The server keeps a local clone of `game-content` (read-only fetch from GitHub) in `/var/lib/amc/repo`.
+  Per save it works in a temp copy of the clone, so a failed check leaves nothing behind.
+
+**Writing a save so results match the pipeline.** Same steps as `docs/ADD_A_PACK.md`:
+1. Take the pack's items from the page, put them into the CSV with the existing header row and `#meta` rows
+   (keep every `#meta` line as it was; the editor never changes id, version, subject, year, topic, title,
+   product or tier). Write all 23 columns, in the file's own column order.
+2. Run `content_cli from-csv` into the pack folder. This writes the `.json` and updates `.ids`. Item ids stay
+   stable because `.ids` keeps them by prompt key: so **editing a prompt makes a new key and so a new id**. The page
+   says so when the prompt text changes ("this counts as a new item for learners' history"); an edit to
+   options, answer, explanation or difficulty keeps the id. Removed items leave their id retired in `.ids`.
+3. Run `content_cli validate` on the whole `packs` folder (skills check needs the whole set).
+4. Run `python3 scripts/gen_skills.py` to rewrite `skills.yaml` (it reads pack sizes; a pack over 20 items
+   splits in thirds). Run it with `--check` afterwards. Only `skills.yaml` and the pack's three files may
+   change; anything else changed stops the save.
+5. If any step fails: nothing is committed, the errors go back to the page (code 422).
+Every file is written with LF line endings and UTF-8, and the CSV is quoted as the tool quotes it, so a
+save with no real change makes an empty diff (the server answers "No changes" and commits nothing).
+
+## 6. GitHub commit flow
+- The owner makes a fine-grained token for `game-content` only, permission Contents: read and write,
+  nothing else, with an expiry. It sits in `/etc/amc/github-token` (mode 0600, owner = the service user).
+  Claude never creates, holds or sees it.
+- Commit as author `Content editor <editor@activemindcraft.com>` (a fixed name; the commit message
+  ends with `Edited by: <login name>`). No bot with extra rights.
+- Push to `main` over HTTPS with the token (`git push`; or the REST "create commit" API). Never force.
+- Push conflict (someone else pushed to `main` since `base`): the server fetches. If the new commits
+  touched none of the same pack files, rebase the save on top, re-run the checks, and push. If they
+  touched the same pack, answer 409 with the other version; the page shows "This pack changed. Reload"
+  and keeps the person's edits in a copy they can read. Retry at most twice.
+- Only paths under `packs/<id>/<id>.csv`, `.json`, `.ids`, and `skills.yaml` can be in an editor commit.
+  The server checks the staged file list before pushing and refuses anything else.
+- **Going live** (a finding): `deploy-games-web` starts on a push to `game-studio` that moves the pin
+  `game-content`. A commit to `game-content` alone does not start it. So "live automatically" needs one more
+  piece: a small workflow in `game-content` (on push to `main` with changes under `packs/**` or the yaml
+  files) that moves the `game-content` pin in `game-studio` and pushes. It needs a token that can write to
+  `game-studio` as a secret in the `game-content` repo (the owner adds it; not the editor's token). Open question 1.
+
+## 7. Safety
+- Never edits: anything outside the four paths in section 6, `#meta` rows, `topics.yaml`, `catalogue.*`,
+  `skill_names.yaml`, assets, workflows, `factory.lock`, `editor/`.
+- Pack id in a URL is checked against the folder list (no `..`, no slashes). Never runs a shell string with
+  user text; the tool gets argument lists.
+- Limits: request body 512 KB; a pack at most 120 items; prompt 600 chars; one save at a time (a lock);
+  the checker times out at 60 s.
+- Backup is git history. Undo is a revert commit. The server also logs each save (time, user, pack,
+  commit) to `/var/log/amc/edits.log`.
+- Honest risks:
+  - **A valid but wrong edit goes live** about 6 to 8 minutes after save. The checker cannot judge a wrong
+    answer that is still well formed. Mitigation: a "Check your work" confirm on save listing what changed
+    (a diff view), the 10-edit undo, and git history.
+  - **Concurrent edits.** Two people on one pack: the second gets 409 and no edit is lost silently.
+  - **Lost or expired token.** Saves fail with a clear page message ("Saving is off: token problem");
+    browsing still works. The owner makes a new token and replaces the file. A leaked token can write to
+    `game-content` only; revoke it in GitHub.
+  - **Password guessing** on the open internet: hash, lockout, long password (16+ characters advised).
+  - **Server down** is not a content risk: the sites are static and do not need it.
+  - **Prompt edits change ids** (section 5); learners' saved progress on that item is lost. The warning is the guard.
+  - A bug in the editor code is not shipped to learners: it is in `editor/`, off the deploy path (below).
+
+## 8. Owner steps on the VPS (checklist only)
+- [ ] Make the service user `amc` (no login shell).
+- [ ] Copy the server binary and the compiled checker to `/opt/amc/`.
+- [ ] Make the GitHub token (game-content only, Contents read/write, expiry) and put it in `/etc/amc/github-token`, 0600.
+- [ ] Set the password hash: `/opt/amc/amc hash-password` prompts twice and prints a hash; put it with the user name in `/etc/amc/auth` (0600).
+- [ ] Install the `amc.service` systemd unit (listens on `127.0.0.1:7090`; restart on failure; reads the two files).
+- [ ] Add one route to the existing web server (Caddy): `/editor/*` to `127.0.0.1:7090`, with its HTTPS, and send `X-Forwarded-For`. No Cloudflare.
+- [ ] Open the page, sign in, and open a pack (browse only, slice 1).
+- [ ] Add the secret that lets the `game-content` workflow move the pin in `game-studio` (slice 2).
+- [ ] Note the token expiry date in the owner's calendar.
+
+## 9. Keep editor changes from redeploying the sites
+Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.sh` (not changed here):
+- The workflow `paths:` list holds the pin `game-content`. Any new `game-content` commit, even one under
+  `editor/`, moves that pin, and `plan-games-web.sh` line 15 sets `CONTENT_TIP` to the whole repo's `HEAD`.
+  So moving the pin for an editor-only change would redeploy Craft builds for nothing.
+- Change 1 (script): in `plan-games-web.sh`, set `CONTENT_TIP` to the last commit that touched content:
+  `git -C game-content log -1 --format=%H -- packs skills.yaml topics.yaml skill_names.yaml catalogue.yaml catalogue.json`.
+  Then an editor-only commit leaves `CONTENT_TIP` the same and the plan says "nothing behind", so no build.
+- Change 2 (workflow): the `paths:` filter cannot look inside a submodule, so leave it. The `game-content`
+  workflow from section 6 moves the pin only when the push touched `packs/**` or the yaml files; editor-only
+  pushes do not move it.
+- Also: when the studio pins `game-content` for editor code, expect one cheap no-op run; the script keeps it cheap.
+
+## 10. Test plan
+- Unit tests (Go): each limit for every type (just inside, just outside); the `=` rule in category text; expression
+  rules; unique pair right sides; id stability (edit options keeps id, edit prompt changes it); CSV writer
+  round trip against the real packs (read pack, write, diff is empty for all 160 packs); login lockout and
+  CSRF; path checks; the staged-file allow list; conflict handling with a fake remote.
+- Checker contract test: for a set of good and bad items, the server's answer equals the output of `scripts/cli.sh validate`.
+- Browser test (Playwright Chromium) at 390x844 and 1280x720: sign in, filter to Maths year 7, open
+  `maths_7_fractions_ratios`, edit one option, add a bad item and see the panel block Save, fix it, save to a
+  test repo (not the real one), see the history row, undo. LOOK at the screenshots; check `scrollHeight <= innerHeight`
+  on the login page and no horizontal scroll on the others; check no app name appears in the page text.
+- Test repo: a throwaway private repo copy of `game-content` with its own token, never the real `main`.
+
+## 11. Slices (each shippable and checked on its own)
+1. **Read-only browse.** Server, login, rate limit, pack list with filters, pack view, history list. Proves the
+   checker binary runs on the VPS (`validate` on all packs). No writes, no token needed.
+2. **Edit, validate, save.** Item editors for all seven types, add/remove/reorder, difficulty sort, validation
+   panel, save with message, token, commit to a test repo first and then `game-content`; the pin-moving workflow;
+   the `plan-games-web.sh` change.
+3. **History and undo.** Last 10 edits, diff on save, revert commits, the conflict page.
+4. **Polish** (only if asked): drag to reorder, search inside items, more subjects.
+
+## 12. Open questions (only what blocks)
+1. **Going live.** Is it fine for a workflow in `game-content` to move the pin in `game-studio`
+   (needs a token for `game-studio` as a secret in `game-content`, set by the owner)? Without it, a save is
+   committed but not live until the pin moves.
+2. **Checker on the VPS.** Compiled Dart binary (needs a build step and a copy) or the Dart SDK on the VPS? Default: the compiled binary.
+3. **Go or Node** for the server? Default: Go.
+4. **Prompt edits** make a new item id. Is that acceptable, or must a prompt fix keep its id (more work: a rename inside `.ids`)?
