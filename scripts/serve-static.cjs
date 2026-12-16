@@ -1,6 +1,14 @@
 'use strict';
 
 /**
+ * games-web (W8, owner 2026-12-16): when SERVE_PATH holds routes.json (written by games-web/scripts/make_catalog.py) the
+ * site is organised by GAME, not by build. The public address is /<game>/ (/memory-match/, /sudoku/, /learn/); the builds are
+ * internal folders _b/<id>/ that no player sees. A game address answers with the index.html of the right build (the learning
+ * games by the visitor's year in the cookie amc_year, the puzzle games by their fixed build), with the page's title, social
+ * tags and canonical link set for that game and a small script that keeps the cookie in step with the saved year. The old
+ * build addresses (/scout/ ...) answer a tiny redirect page that maps the old hash route to the new address. Without
+ * routes.json the plain layout below (SERVE_PATH/<game>/) is served as before.
+ *
  * Serves the Flutter web builds: SERVE_PATH/<game>/ per game, plus an index page listing them, all under
  * the URL prefix SERVE_BASE (e.g. /appgames, so a game is at /appgames/wingy/). Caddy forwards the prefix unchanged.
  * Flutter web uses hash URLs, so no SPA rewrite is needed; unknown paths are 404.
@@ -38,21 +46,13 @@ const MIME = {
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 function indexPage() {
-  const games = fs.readdirSync(rootAbs, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && fs.existsSync(path.join(rootAbs, d.name, 'index.html')))
-    .map((d) => d.name).sort();
-  const ver = (g) => {
-    try {
-      const v = JSON.parse(fs.readFileSync(path.join(rootAbs, g, 'build-info.json'), 'utf8'));
-      return ` <small>app ${String(v.appCommit).slice(0, 7)}, web ${String(v.gamesWebCommit).slice(0, 7)}, built ${v.builtAt}</small>`;
-    } catch { return ''; }
-  };
-  const items = games.map((g) => `<li><a href="${base}/${g}/">${g}</a>${ver(g)}</li>`).join('') || '<li>No games deployed yet</li>';
+  // Only reached while the site has no landing page (nothing deployed yet): never lists build folders.
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>Game Studio web</title><h1>Game Studio web</h1><ul>${items}</ul>`;
+    `<title>Active Mind Craft</title><h1>Active Mind Craft</h1><p>The games are being set up. Please come back soon.</p>`;
 }
 
 // Friendly page for unknown addresses (instead of a bare "Not Found").
@@ -83,6 +83,152 @@ function resolveFile(urlPath) {
   return null;
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// W8 router: one address per game, builds internal (see the header). Active only when routes.json is present.
+// ---------------------------------------------------------------------------------------------------------------
+let ROUTES = null;
+try { ROUTES = JSON.parse(fs.readFileSync(path.join(rootAbs, 'routes.json'), 'utf8')); } catch { /* old layout */ }
+const BRAND = 'Active Mind Craft';
+const ORIGIN = process.env.SITE_ORIGIN || 'https://activemindcraft.com';
+let ADSENSE_META = '';
+try {
+  const m = /<meta[^>]+name=["']google-adsense-account["'][^>]*>/i.exec(fs.readFileSync(path.join(rootAbs, 'index.html'), 'utf8'));
+  if (m) ADSENSE_META = m[0];
+} catch { /* no landing page */ }
+
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const buildDir = (id) => path.join(rootAbs, '_b', id);
+const buildHas = (id) => /^[a-z0-9]+$/.test(String(id)) && fs.existsSync(path.join(buildDir(id), 'index.html'));
+
+function cookieYear(req) {
+  const m = /(?:^|;\s*)amc_year=(\d{1,2})(?:;|$)/.exec(req.headers.cookie || '');
+  const y = m ? Number(m[1]) : null;
+  return y !== null && y >= 0 && y <= 12 ? y : null;
+}
+
+// The build for a year among [ids]: the band that holds it, else the nearest band; no year = the lowest band.
+function pickBuild(ids, year) {
+  const bands = ids.map((id) => ({ id, lo: ROUTES.builds[id]?.minYear ?? 0, hi: ROUTES.builds[id]?.maxYear ?? 12 }));
+  if (!bands.length) return null;
+  bands.sort((a, b) => a.lo - b.lo);
+  if (year === null) return bands[0].id;
+  let best = bands[0], bd = 1e9;
+  for (const b of bands) {
+    const d = year < b.lo ? b.lo - year : (year > b.hi ? year - b.hi : 0);
+    if (d < bd) { bd = d; best = b; }
+  }
+  return best.id;
+}
+
+function gameBuild(entry, year) {
+  const live = entry.builds.filter(buildHas);
+  if (!live.length) return null;
+  return entry.kind === 'mind' ? live[0] : pickBuild(live, year);
+}
+
+// Runs in the page before the app starts. Mirrors the saved year into the cookie the server reads, opens the game
+// when the address has no route, and reloads once when the year moves to another band (another build).
+const CLIENT = `(function(){
+  var C=__CFG__,KEY='amc.state';
+  function stored(){try{var s=JSON.parse(localStorage.getItem(KEY));var y=s&&s.year;if(typeof y==='number'&&y>=0&&y<=12&&y%1===0)return y;}catch(e){}return null;}
+  function hashYear(){var h=location.hash,m=/^#\\/play\\/[^\\/]+\\/[^\\/]+\\/(\\d{1,2})(?:\\/|$)/.exec(h)||/^#\\/learn\\/[^\\/]+\\/(\\d{1,2})(?:\\/|$)/.exec(h);return m?+m[1]:null;}
+  function pick(y){var b=C.bands;if(b.length<2)return C.build;var best=b[0],bd=1e9;if(y===null)return best.id;
+    b.forEach(function(x){var d=y<x.lo?x.lo-y:(y>x.hi?y-x.hi:0);if(d<bd){bd=d;best=x;}});return best.id;}
+  function cookie(y){try{document.cookie='amc_year='+y+'; Path=/; Max-Age=31536000; SameSite=Lax';}catch(e){}}
+  function reload(want){try{var v=(sessionStorage.getItem('amcRl')||'').split('@');if(v[0]===want&&Date.now()-(+v[1]||0)<10000)return;sessionStorage.setItem('amcRl',want+'@'+Date.now());}catch(e){return;}location.reload();}
+  function sync(saved){var y=saved?stored():(hashYear()!==null?hashYear():stored());if(y===null)return;cookie(y);var want=pick(y);if(want!==C.build){if(saved){try{var h=location.hash.replace(/^(#\\/play\\/[^\\/]+)\\/.*$/,'$1').replace(/^(#\\/learn)\\/.*$/,'$1');history.replaceState(null,'',location.pathname+location.search+h);}catch(e){}}reload(want);}}
+  try{if(C.route&&(!location.hash||location.hash==='#'||location.hash==='#/'))history.replaceState(null,'',location.pathname+location.search+'#'+C.route);}catch(e){}
+  try{Object.defineProperty(document,'title',{configurable:true,get:function(){return Object.getOwnPropertyDescriptor(Document.prototype,'title').get.call(document);},set:function(){}});}catch(e){}
+  try{sync(false);}catch(e){}
+  try{var set=Storage.prototype.setItem;Storage.prototype.setItem=function(k){var r=set.apply(this,arguments);
+    if(k===KEY&&this===window.localStorage)setTimeout(function(){try{sync(true);}catch(e){}},0);return r;};}catch(e){}
+})();`;
+
+function gameHtml(addr, entry, build, req) {
+  let html = fs.readFileSync(path.join(buildDir(build), 'index.html'), 'utf8');
+  const title = entry.kind === 'learn' ? 'Learn: quick quiz' : entry.title;
+  const desc = entry.kind === 'mind' ? `Play ${entry.title}, a calm puzzle game, free in your browser.`
+    : entry.kind === 'learn' ? 'Quick quiz questions in maths and English for Foundation to Year 12, free in your browser.'
+      : `Play ${entry.title}, a maths and English learning game for Foundation to Year 12, free in your browser.`;
+  const full = `${title} | ${BRAND}`;
+  const url = `${ORIGIN}/${addr}/`;
+  html = html.replace(/<title>[^<]*<\/title>/i, `<title>${esc(full)}</title>`)
+    .replace(/(<meta\s+name=["']description["']\s+content=")[^"]*(")/i, `$1${esc(desc)}$2`)
+    .replace(/(<meta\s+property=["']og:title["']\s+content=")[^"]*(")/i, `$1${esc(full)}$2`)
+    .replace(/(<meta\s+property=["']og:description["']\s+content=")[^"]*(")/i, `$1${esc(desc)}$2`)
+    .replace(/(<meta\s+name=["']twitter:title["']\s+content=")[^"]*(")/i, `$1${esc(full)}$2`)
+    .replace(/(<meta\s+name=["']twitter:description["']\s+content=")[^"]*(")/i, `$1${esc(desc)}$2`)
+    .replace(/(<meta\s+name=["']apple-mobile-web-app-title["']\s+content=")[^"]*(")/i, `$1${esc(BRAND)}$2`)
+    .replace(/<meta\s+name=["']robots["'][^>]*>\s*/i, '');
+  const bands = entry.builds.filter(buildHas).map((id) => ({ id, lo: ROUTES.builds[id]?.minYear ?? 0, hi: ROUTES.builds[id]?.maxYear ?? 12 }))
+    .sort((a, b) => a.lo - b.lo);
+  const cfg = { build, bands: entry.kind === 'mind' ? [] : bands, route: entry.route };
+  const head = `<meta name="robots" content="index, follow"><link rel="canonical" href="${url}">` +
+    `<meta property="og:url" content="${url}"><meta name="amc-build" content="${esc(build)}">${ADSENSE_META}` +
+    `<script>${CLIENT.replace('__CFG__', JSON.stringify(cfg))}</script>`;
+  const at = /<base\s[^>]*>/i.exec(html);
+  if (at) return html.slice(0, at.index + at[0].length) + head + html.slice(at.index + at[0].length);
+  return html.replace(/<head[^>]*>/i, (m) => m + head);
+}
+
+const BOT = /bot|crawl|spider|slurp|mediapartners|facebookexternalhit|preview/i;
+const KILL_SW = "self.addEventListener('install',function(){self.skipWaiting();});" +
+  "self.addEventListener('activate',function(e){e.waitUntil(self.registration.unregister().then(function(){return self.clients.matchAll();})" +
+  ".then(function(cs){cs.forEach(function(c){try{c.navigate(c.url);}catch(x){}});}));});";
+
+function redirectPage() {
+  const byId = {};
+  for (const [addr, g] of Object.entries(ROUTES.games)) if (g.kind !== 'learn') byId[g.gameId] = { a: addr, r: g.route };
+  const cfg = JSON.stringify({ ids: byId, renamed: ROUTES.renamed || {} });
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<meta name="robots" content="noindex"><link rel="canonical" href="${ORIGIN}/"><title>${BRAND}</title></head><body>` +
+    `<noscript><p><a href="/">Go to the games</a></p></noscript><script>(function(){var C=${cfg};var h=location.hash||'',to='/';` +
+    `var m=/^#\\/(play|game)\\/([^\\/?]+)(.*)$/.exec(h),q=/^#\\/(learn|quiz)(\\/.*)?$/.exec(h);` +
+    `if(m){var id=C.renamed[m[2]]||m[2];if(id==='quick_quiz')to='/learn/#/learn'+m[3];else if(C.ids[id])to='/'+C.ids[id].a+'/#'+C.ids[id].r+m[3];}` +
+    `else if(q){to='/learn/#/learn'+(q[2]||'');}location.replace(to);})();</script></body></html>`;
+}
+
+// Returns true when the request was answered. [pathname] is the path below SERVE_BASE.
+function route(req, res, pathname, headers) {
+  const m = /^(?:\/games)?\/([^/]+)(\/.*)?$/.exec(pathname);
+  if (!m) return false;
+  const seg = m[1], rest = m[2] || '';
+  const asLegacy = pathname.startsWith('/games/') || ROUTES.legacy[seg];
+  const oldId = ROUTES.legacy[seg];
+  if (oldId && asLegacy) {
+    if (rest === '') { res.writeHead(301, { ...headers, Location: base + pathname + '/' }).end(); return true; }
+    if (rest === '/' || rest === '/index.html') {
+      if (BOT.test(req.headers['user-agent'] || '')) { res.writeHead(301, { ...headers, Location: base + '/' }).end(); return true; }
+      res.writeHead(200, { ...headers, 'Content-Type': MIME['.html'], 'X-Robots-Tag': 'noindex' }).end(redirectPage());
+      return true;
+    }
+    if (rest === '/flutter_service_worker.js') {
+      res.writeHead(200, { ...headers, 'Content-Type': MIME['.js'] }).end(KILL_SW);
+      return true;
+    }
+    if (['/build-info.json', '/minigames.json', '/version.json'].includes(rest)) {
+      const f = path.join(buildDir(oldId), rest.slice(1));
+      if (fs.existsSync(f)) {
+        res.writeHead(200, { ...headers, 'Content-Type': MIME['.json'] });
+        fs.createReadStream(f).pipe(res);
+        return true;
+      }
+    }
+    notFound(res, headers);
+    return true;
+  }
+  const entry = ROUTES.games[seg];
+  if (!entry || pathname.startsWith('/games/')) return false;
+  if (rest === '' || rest === '/index.html') { res.writeHead(301, { ...headers, Location: base + '/' + seg + '/' }).end(); return true; }
+  if (rest !== '/') return false;
+  const b = gameBuild(entry, cookieYear(req));
+  if (!b) { notFound(res, headers); return true; }
+  const body = gameHtml(seg, entry, b, req);
+  res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'private, no-cache', Vary: 'Cookie' }).end(body);
+  return true;
+}
+
 http.createServer((req, res) => {
   const headers = { 'Cache-Control': 'no-cache' }; // public site: no noindex (owner yes, 2026-11-22, for AdSense)
   const full = (req.url || '/').split('?')[0];
@@ -106,6 +252,7 @@ http.createServer((req, res) => {
     res.writeHead(200, { ...headers, 'Content-Type': MIME['.html'] }).end(indexPage());
     return;
   }
+  if (ROUTES && route(req, res, pathname, headers)) return;
   // <base>/<game> without a trailing slash: redirect so relative asset URLs (base href) resolve.
   if (/^\/[^/]+$/.test(pathname) && resolveFile(pathname)?.endsWith('index.html')) {
     res.writeHead(301, { ...headers, Location: base + pathname + '/' }).end();

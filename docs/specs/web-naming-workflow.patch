@@ -1,0 +1,11 @@
+--- a/.github/workflows/deploy-games-web.yml	2026-12-15 16:11:23.205589226 +0000
++++ b/.github/workflows/deploy-games-web.yml	2026-12-16 12:17:36.379075960 +0000
+@@ -27,7 +27,7 @@
+   workflow_dispatch:
+     inputs:
+       games:
+-        description: "Slugs from games-web/games.yaml, space separated (empty = all), e.g. ember scout"
++        description: "Build ids from games-web/games.yaml, space separated (empty = all), e.g. y0 p1 (y0 y7 y11 learning builds, p1 p2 puzzle builds)"
+         required: false
+         default: ""
+       dry_run:

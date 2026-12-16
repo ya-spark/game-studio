@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build the public web versions of the games (games-web repo) and run them in their own container.
-# Usage: scripts/deploy-games-web.sh [<ssh-alias>] [slug ...]     (slugs are in games-web/games.yaml, e.g. ember scout)
-# Each slug is built by games-web/scripts/build_game.sh with base href <basePath>/<slug>/ and served at
-# https://<domain>/games/<slug>/. The container is games-web on 127.0.0.1:<gamesWeb.port> (config.json), image
+# Usage: scripts/deploy-games-web.sh [<ssh-alias>] [slug ...]     (slugs are the build ids in games-web/games.yaml: y0 y7 y11 p1 p2)
+# Each build is made by games-web/scripts/build_game.sh with base href <basePath>/_b/<id>/ (internal, W8). The public
+# addresses are the games (/memory-match/, /learn/), answered by serve-static.cjs from routes.json. The container is games-web on 127.0.0.1:<gamesWeb.port> (config.json), image
 # games-web, deploy dir <gamesWeb.vpsDeployPath>. It is separate from the game-studio UAT container: this script
 # never touches /appgames or the game-studio container. With no slugs, every game in games.yaml is built; with
 # some, only those are replaced and the rest are copied out of the running container. DRY_RUN=1 builds only.
@@ -52,8 +52,8 @@ mkdir -p "$STAGE_DIR/web"
 flutter config --enable-web >/dev/null
 built=(); failed=()
 for slug in "${slugs[@]}"; do
-  echo "==> Building $slug (base href $GW_BASE/$slug/)"
-  if APPS_DIR="$APPS_DIR" BASE_HREF="$GW_BASE/$slug/" bash "$GW/scripts/build_game.sh" "$slug" "" "$STAGE_DIR/web/$slug"; then
+  echo "==> Building $slug (base href $GW_BASE/_b/$slug/)"
+  if APPS_DIR="$APPS_DIR" BASE_HREF="$GW_BASE/_b/$slug/" bash "$GW/scripts/build_game.sh" "$slug" "" "$STAGE_DIR/web/_b/$slug"; then
     built+=("$slug")
   else
     echo "    build failed: $slug"; failed+=("$slug")
@@ -67,15 +67,17 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   echo "==> Making the catalog page"
   # The minigame lists (minigames.json) of the Craft games: from this deploy's builds, else from the live site.
   CATALOG_DIST="$(mktemp -d)"
-  for slug in $(awk '$1=="-" && $2=="slug:" {print $3}' "$GW/games.yaml"); do
+  while read -r slug legacy; do
     mkdir -p "$CATALOG_DIST/$slug"
-    if [ -f "$STAGE_DIR/web/$slug/minigames.json" ]; then
-      cp "$STAGE_DIR/web/$slug/minigames.json" "$CATALOG_DIST/$slug/"
+    if [ -f "$STAGE_DIR/web/_b/$slug/minigames.json" ]; then
+      cp "$STAGE_DIR/web/_b/$slug/minigames.json" "$CATALOG_DIST/$slug/"
     else
-      curl -fsS -m 20 "https://${DOMAIN}${GW_BASE}/$slug/minigames.json" -o "$CATALOG_DIST/$slug/minigames.json" 2>/dev/null \
+      # the live site: the internal path, else the old public path of the build (before the first W8 deploy)
+      curl -fsS -m 20 "https://${DOMAIN}${GW_BASE}/_b/$slug/minigames.json" -o "$CATALOG_DIST/$slug/minigames.json" 2>/dev/null \
+        || curl -fsS -m 20 "https://${DOMAIN}${GW_BASE}/$legacy/minigames.json" -o "$CATALOG_DIST/$slug/minigames.json" 2>/dev/null \
         || rm -f "$CATALOG_DIST/$slug/minigames.json"
     fi
-  done
+  done < <(awk '$1=="-" && $2=="slug:" {s=$3; l=$3} $1=="legacy:" {l=$2} $1=="family:" {print s, l}' "$GW/games.yaml")
   dist_args=()
   python3 "$GW/scripts/make_catalog.py" --help 2>&1 | grep -q -- '--dist' && dist_args=(--dist "$CATALOG_DIST")   # older games-web: none
   python3 "$GW/scripts/make_catalog.py" --apps "$APPS_DIR" --games "$GW/games.yaml" ${dist_args[@]+"${dist_args[@]}"} \
@@ -107,9 +109,9 @@ echo "Uploading ${built[*]}..."
 "$SCP" "${SSH_OPTS[@]}" "$STAGE_DIR.tgz" "$SSH_TARGET:/tmp/games-web-deploy.tgz"
 
 echo "Building the image and starting the container on the VPS..."
-"$SSH" "${SSH_OPTS[@]}" "$SSH_TARGET" bash -s -- "$GW_PATH" "$IMAGE" "$TAG" "$GW_PORT" "${GW_BASE:-/}" "$PARTIAL" "$(IFS=,; echo "${built[*]}")" <<'REMOTE'
+"$SSH" "${SSH_OPTS[@]}" "$SSH_TARGET" bash -s -- "$GW_PATH" "$IMAGE" "$TAG" "$GW_PORT" "${GW_BASE:-/}" "$PARTIAL" "$(IFS=,; echo "${built[*]}")" "$(awk '$1=="legacy:" {printf "%s%s", sep, $2; sep=","}' "$GW/games.yaml")" <<'REMOTE'
 set -euo pipefail
-DEPLOY="$1"; IMAGE="$2"; TAG="$3"; PORT="$4"; BASE="$5"; PARTIAL="$6"; BUILT="${7//,/ }"   # ssh joins its arguments, so the list travels comma-separated
+DEPLOY="$1"; IMAGE="$2"; TAG="$3"; PORT="$4"; BASE="$5"; PARTIAL="$6"; BUILT="${7//,/ }"; LEGACY="${8//,/ }"   # ssh joins its arguments, so the list travels comma-separated
 ARCHIVE=/tmp/games-web-deploy.tgz
 cd "$DEPLOY"
 rm -rf "${DEPLOY:?}/.build"; mkdir -p "$DEPLOY/.build"
@@ -120,9 +122,12 @@ if [ "$PARTIAL" = 1 ]; then
   if [ -n "$(docker ps -q -f name="^$IMAGE\$")" ]; then
     docker cp "$IMAGE:/app/web/." "$DEPLOY/.build/seed/"
   fi
+  # The old public build folders (/scout/ ...) are not served any more: the router answers those addresses with a redirect.
+  for l in $LEGACY; do rm -rf "${DEPLOY:?}/.build/seed/$l"; done
+  mkdir -p "$DEPLOY/.build/seed/_b"
   for g in $BUILT; do
-    rm -rf "${DEPLOY:?}/.build/seed/$g"
-    mv "$DEPLOY/.build/web/$g" "$DEPLOY/.build/seed/$g"
+    rm -rf "${DEPLOY:?}/.build/seed/_b/$g"
+    mv "$DEPLOY/.build/web/_b/$g" "$DEPLOY/.build/seed/_b/$g"
   done
   # The landing page files are always replaced (they are not games).
   if [ -f "$DEPLOY/.build/web/index.html" ]; then
@@ -159,5 +164,5 @@ docker image prune -f >/dev/null
 REMOTE
 echo "Deployed: ${built[*]}"
 [ "${#failed[@]}" -eq 0 ] || echo "NOT deployed: ${failed[*]}"
-echo "Served at https://${DOMAIN}${GW_BASE}/<slug>/ once Caddy routes /games/* to 127.0.0.1:${GW_PORT}."
+echo "Served at https://${DOMAIN}${GW_BASE}/ (game addresses /<game>/, builds under /_b/<id>/) once Caddy routes / to 127.0.0.1:${GW_PORT}."
 [ "${#failed[@]}" -eq 0 ]

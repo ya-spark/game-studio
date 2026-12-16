@@ -1,6 +1,6 @@
 # W8 Web shows games only (spec)
 
-Status: spec written 16 Dec 2026, nothing built. Owner says "start" to begin. Item file: `docs/queue/W8-web-naming.md`.
+Status: built 16 Dec 2026 (see docs/queue/W8-web-naming.md); the deploy workflow input text edit is in docs/specs/web-naming-workflow.patch, awaiting the owner. Owner says "start" to begin. Item file: `docs/queue/W8-web-naming.md`.
 Scope: `games-web` (site, overlay, scripts, `games.yaml`), `scripts/serve-static.cjs`, `scripts/plan-games-web.sh`, `scripts/deploy-games-web.sh`, the deploy workflow's path list. No `apps/*` change (paused); the app repos keep their names and only the web copy is re-labelled at build time.
 
 ## Owner answers (16 Dec 2026)

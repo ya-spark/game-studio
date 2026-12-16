@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Which live web games are behind? Run by deploy-games-web after the submodules are on their `main`.
-# For each slug in games-web/games.yaml that already has a build on the site, compare the commits in its
-# https://<domain>/games/<slug>/build-info.json (app commit, games-web commit) with the checked-out `main` of its app
+# For each build in games-web/games.yaml (slug = build id y0, y7, y11, p1, p2) that already has a build on the site, compare the commits in its
+# https://<domain>/_b/<id>/build-info.json (W8; before the first W8 deploy: the old public path of the build, `legacy:` in games-web/games.yaml) (app commit, games-web commit) with the checked-out `main` of its app
 # repo (apps/<repo name>) and of games-web. Prints the slugs to rebuild, space separated (nothing = up to date).
 # A slug with no build on the site is NOT picked up (a new game is deployed by hand once first). Safe to run any
 # number of times: it only looks at what is live, so a deploy that was replaced in the queue is caught by the next one.
@@ -13,9 +13,16 @@ YAML="$ROOT/games-web/games.yaml"
 [ -f "$YAML" ] || { echo "no games-web/games.yaml" >&2; exit 1; }
 WEB_TIP="$(git -C "$ROOT/games-web" rev-parse HEAD)"
 CONTENT_TIP="$(git -C "$ROOT/game-content" rev-parse HEAD 2>/dev/null || true)"
+# build-info.json of build $1 ($2 = its old public address): the internal path first, then the old one.
+info_of() {
+  local i
+  i="$(curl -fsS -m 20 "$SITE/_b/$1/build-info.json" 2>/dev/null || true)"
+  [[ "$i" == '{"slug"'* ]] || i="$(curl -fsS -m 20 "$SITE/${2:-$1}/build-info.json" 2>/dev/null || true)"
+  printf '%s' "$i"
+}
 out=()
-while read -r slug repo family; do
-  info="$(curl -fsS -m 20 "$SITE/$slug/build-info.json" 2>/dev/null || true)"
+while read -r slug repo family legacy; do
+  info="$(info_of "$slug" "$legacy")"
   [[ "$info" == '{"slug"'* ]] || continue   # not live yet: leave it to a manual first deploy
   live_app="$(sed -n 's/.*"appCommit":"\([0-9a-f]*\)".*/\1/p' <<<"$info")"
   live_web="$(sed -n 's/.*"gamesWebCommit":"\([0-9a-f]*\)".*/\1/p' <<<"$info")"
@@ -25,14 +32,14 @@ while read -r slug repo family; do
   content_behind=no
   if [ "$family" = craft ] && [ -n "$CONTENT_TIP" ] && [ "$live_content" != "$CONTENT_TIP" ]; then content_behind=yes; fi
   if [ "$live_app" != "$app_tip" ] || [ "$live_web" != "$WEB_TIP" ] || [ "$content_behind" = yes ]; then out+=("$slug"); fi
-done < <(awk '$1=="-" && $2=="slug:" {s=$3} $1=="app:" {a=$2} $1=="family:" {print s, a, $2}' "$YAML")
+done < <(awk '$1=="-" && $2=="slug:" {s=$3; l=$3} $1=="legacy:" {l=$2} $1=="app:" {a=$2} $1=="family:" {print s, a, $2, l}' "$YAML")
 # A landing-page file (site/trail.html) that is in games-web but not live (a partial deploy once dropped it, 404): rebuild
 # one live game, which also replaces the landing files.
 if [ "${#out[@]}" -eq 0 ] && [ -f "$ROOT/games-web/site/trail.html" ]; then
   code="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/trail.html" || true)"
   if [ "$code" = 404 ]; then
     first="$(awk '$1=="-" && $2=="slug:" {print $3}' "$YAML" | while read -r s; do
-      curl -fsS -m 20 "$SITE/$s/build-info.json" 2>/dev/null | grep -q '^{"slug"' && { echo "$s"; break; }
+      curl -fsS -m 20 "$SITE/_b/$s/build-info.json" 2>/dev/null | grep -q '^{"slug"' && { echo "$s"; break; }
     done)"
     [ -n "$first" ] && out+=("$first")
   fi
