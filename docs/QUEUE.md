@@ -26,7 +26,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | Owner asked 16 Dec; Q1-3 answered; not started | Ask 2 more questions, write spec, owner says start |
+| [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | Owner asked 16 Dec; All 5 questions answered; not started | Claude writes spec; owner says start, write spec, owner says start |
 | [Content editor at /editor (code in game-content/editor)](queue/AMC-content-editor.md) | Owner answered 6 questions 16 Dec (pin move: yes); not started | Claude writes spec; owner sets up VPS server and GitHub token, then says start |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
