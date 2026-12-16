@@ -1,8 +1,8 @@
 # M8 Rung opening by purchase or ad, coins
 
-- Status: SPEC DRAFTED 2:21 PM 22 Nov
+- Status: DROPPED FOR THE WEB (owner, 16 Dec 2026): "No coins on the web". Was: SPEC DRAFTED 2:21 PM 22 Nov
 - Owner decisions: Owner 22 Nov noon: M8 coins live only in the browser (local storage, no backend, no sign-in).
-- Next step: Owner answers 4 questions
+- Next step: none for the web. Questions 2 to 4 (rewarded ads, caps, coin chip) no longer apply: without coins there is nothing to earn or show. Apps (paused, iteration 4) may still need a coin decision later.
 - Links: Spec: `docs/FEATURE-SPECS.md` (M8). Child-directed ad check (C9) is the owner's.
 
 ## Detail (verbatim from the old queue row, 22 Nov 2026)
