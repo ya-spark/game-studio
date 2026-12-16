@@ -189,9 +189,8 @@ Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.
 4. **Polish** (only if asked): drag to reorder, search inside items, more subjects.
 
 ## 12. Open questions (only what blocks)
-1. **Going live.** Is it fine for a workflow in `game-content` to move the pin in `game-studio`
-   (needs a token for `game-studio` as a secret in `game-content`, set by the owner)? Without it, a save is
-   committed but not live until the pin moves.
+1. **Going live. ANSWERED (owner, 16 Dec 2026): yes.** A workflow in `game-content` may move the pin in
+   `game-studio`. The owner sets the `game-studio` token as a secret in `game-content`; Claude never holds it.
 2. **Checker on the VPS.** Compiled Dart binary (needs a build step and a copy) or the Dart SDK on the VPS? Default: the compiled binary.
 3. **Go or Node** for the server? Default: Go.
 4. **Prompt edits** make a new item id. Is that acceptable, or must a prompt fix keep its id (more work: a rename inside `.ids`)?
