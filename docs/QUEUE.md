@@ -26,13 +26,14 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
+| [AMC content viewer and editor at /amc](queue/AMC-content-editor.md) | POSTED 16 Dec (owner); spec not written | Claude drafts spec and open questions; owner answers, then says start |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [M8 Rung opening by purchase or ad, coins](queue/M8-rung-opening-coins.md) | SPEC DRAFTED 2:21 PM 22 Nov | Owner answers 4 questions |
 | [W5 Browser notifications](queue/W5-notifications.md) | SPEC DRAFTED 1:56 PM 22 Nov; owner confirmed proposals 2:00 PM | Owner child-directed check, then says start |
 | [U2 Owner change list (22 Nov 1:20 PM)](queue/U2-owner-change-list.md) | Items 1, 2, 3 DONE; item 4 dropped | None open |
-| [W7 Web game layout: side panels](queue/W7-web-game-layout.md) | Spec drafted 2:54 PM; left panel: overall then game scores; game score highlighted in play (4:10 PM) | Owner answers 4 questions, then says start |
+| [W7 Web game layout: side panels](queue/W7-web-game-layout.md) | Spec drafted 2:54 PM; 4 questions answered 22 Nov ("your choice") | Owner says start |
 | [W8 Web shows games only, no app names](queue/W8-web-naming.md) | Owner rule 22 Nov | Discuss URLs and wording, then spec |
 | [U3 Bridge builder (rewrite of the sum game)](queue/U3-bridge-builder.md) | Renamed bridge_builder, pushed 3:07 PM AEDT 22 Nov | Owner looks live, sends changes |
 | [Trail look: Constellation](queue/TRAIL-constellation.md) | Web page built 1:05 PM 22 Nov; Flutter component pushed | Push when site is up, W3 progress store, then apps (iteration 4) |
