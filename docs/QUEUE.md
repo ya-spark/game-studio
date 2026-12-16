@@ -27,7 +27,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | Item | Status | Next |
 |---|---|---|
 | [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | Spec written 16 Dec 11:00 pm AEDT (docs/specs/learn-lessons.md); not started | Owner says start; 3 small open questions in the spec |
-| [Content editor at /editor (code in game-content/editor)](queue/AMC-content-editor.md) | Spec written; all questions answered 16 Dec; not started | Owner sets up VPS server and GitHub token, then says start |
+| [Content editor at /editor (code in game-content/editor)](queue/AMC-content-editor.md) | Built and tested 16 Dec 11:21 pm AEDT (game-content 34421ef); not deployed | Owner does VPS steps in editor/README.md; approve patch |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
