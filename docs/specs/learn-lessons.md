@@ -192,6 +192,6 @@ Each step is pushed and checked live before the next (queue loop rule).
 - **Prompt-text edits** in questions are unaffected by lessons (lessons have no `.ids`).
 
 ## 14. Open questions (real ones only)
-1. **Hold-back until reviewed:** should a Claude draft go live straight away (recommended: yes, as the studio rule is "saves go live" and the owner edits after), or stay `hidden` until the owner has read it?
-2. **First-visit behaviour:** open the lesson first with a visible Skip (recommended), or open the quiz first with a "Read the lesson" button? Changes only step 3.
-3. **English sentences with living beings:** the no-people-or-animals rule is clear for maths diagrams; for Year 7 English lessons (later), may an example sentence mention a person or animal in text? (Not needed until Year 7 English starts.)
+1. **Hold-back: ANSWERED (owner, 16 Dec 2026): yes, Claude drafts go live straight away; owner edits after in /editor.**
+2. **First visit: ANSWERED (owner, 16 Dec 2026): lesson first with a visible Skip.**
+3. **English sentences: ANSWERED (owner, 16 Dec 2026): text may mention people or animals; no images of any living being.**
