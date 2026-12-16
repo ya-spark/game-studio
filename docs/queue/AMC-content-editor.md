@@ -15,6 +15,12 @@ A web page under `/amc` where a person browses every content pack (subject, year
 4. First version scope: Maths and English, all years, all item types.
 5. A save that fails the content checker is refused and the errors are shown; nothing is committed.
 
+## Owner decisions (16 Dec 2026, later in session)
+- A small server on the VPS is fine for /amc (the owner approved it).
+- The GitHub token: the owner puts it on the VPS. Claude never creates, holds or sees it.
+- /amc is served straight from the VPS, no Cloudflare in front.
+- Consequence: the VPS itself must serve HTTPS for the login (a certificate on the VPS, for example Let's Encrypt), rate-limit and lock out repeated wrong passwords, and keep the password as a hash set by the owner. Open: who writes the VPS server setup steps (Claude writes the code and a short setup note; the owner runs the VPS-side steps).
+
 ## What this needs (to settle before building)
 - A small server on the VPS (no backend exists today; the owner approved one for this tool): login, the content checker, the GitHub commit. The checker is `dart run game_core:content_cli validate` plus `from-csv`; ids must stay stable.
 - A GitHub token with write access to `game-content` only. It is a secret: it must be set by the owner on the VPS (never in the repo, never by Claude). Claude does not create or hold it. Same for the password hash.
