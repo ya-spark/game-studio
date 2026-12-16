@@ -38,7 +38,7 @@ A web page under `/editor` where a person browses every content pack (subject, y
 ## Progress (16 Dec 2026, 11:21 pm AEDT)
 - Built slices 1 to 3 in `game-content/editor/`: Go server, web page, history and undo, deploy files, `build-checker.sh`.
 - Checker: compiled Dart `content_cli` works without Flutter (scratch pubspec with yaml, crypto, cryptography; `dart compile exe`), checks all 160 packs in 0.4 s.
-- Owner decision (16 Dec): no pin-moving workflow and no second token; a once-a-day game-studio session moves the `game-content` pin. Edits go live at the next daily pin move (or when a session is asked to move it).
+- Owner decision (16 Dec): no pin-moving workflow and no second token; the `bump-content-pin` workflow in game-studio (daily 6:43 am AEDT, existing `CROSS_REPO_TOKEN`) moves the `game-content` pin. Edits go live at the next daily run (or run it by hand). The scheduled session was deleted. 16 Dec: owner asked to rewrite the editor in Node instead of Go (not started; design question open).
 - Patch awaiting approval: `game-content/editor/patches/content-tip-ignores-editor.patch` (plan-games-web.sh and build_game.sh use the last content commit, so editor-only commits do not redeploy).
 - Tested: Go tests against the real checker and a throwaway remote; Playwright at 390x844 and 1280x720 (login no scroll, filter, edit, bad item blocks Save, save, history, undo, no app names).
 - Owner still: VPS user, binaries, GitHub token (game-content only), password line, systemd unit, Caddy route.

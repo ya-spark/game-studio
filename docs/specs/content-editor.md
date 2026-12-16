@@ -189,7 +189,7 @@ Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.
 4. **Polish** (only if asked): drag to reorder, search inside items, more subjects.
 
 ## 12. Open questions (only what blocks)
-1. **Going live. ANSWERED, CHANGED (owner, 16 Dec 2026): no second token, no pin workflow.** A scheduled Claude session in `game-studio` moves the `game-content` pin once a day (and on request). Only the editor token exists, on the VPS. Sections 6 and 8 that mention a pin-moving workflow or pin token are superseded.
+1. **Going live. ANSWERED, CHANGED (owner, 16 Dec 2026): no second token, no pin workflow.** The `bump-content-pin` workflow in `game-studio` moves the `game-content` pin every day at 6:43 am AEDT (owner, 16 Dec; replaced the scheduled Claude session) and can be run by hand. Only the editor token exists, on the VPS. Sections 6 and 8 that mention a pin-moving workflow or pin token are superseded.
 2. **Checker on the VPS. ANSWERED (owner, 16 Dec 2026): compiled Dart program.**
 3. **Server language. ANSWERED (owner, 16 Dec 2026): Go.**
 4. **Prompt edits. ANSWERED (owner, 16 Dec 2026): a new item id is fine; only that item's progress resets.**

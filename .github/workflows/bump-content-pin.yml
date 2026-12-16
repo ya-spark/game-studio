@@ -1,0 +1,50 @@
+# Once a day, move the game-content pin to the tip of game-content main, so content saved in the editor
+# (https://activemindcraft.com/editor/) goes live. Commits that only change the editor's own code are ignored.
+# The push uses CROSS_REPO_TOKEN (a personal token, not GITHUB_TOKEN), so the push starts deploy-games-web.
+# 19:43 UTC = 6:43 am AEDT. By hand: Actions, bump-content-pin, Run workflow (owner only).
+name: bump-content-pin
+
+on:
+  schedule:
+    - cron: "43 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bump-content-pin
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    if: github.event_name == 'schedule' || github.actor == 'yaseengem'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          submodules: false
+
+      - name: Move the game-content pin if packs or yaml changed
+        run: |
+          set -euo pipefail
+          git submodule update --init game-content
+          cd game-content
+          git fetch origin main
+          pin=$(git rev-parse HEAD)
+          tip=$(git rev-parse origin/main)
+          if [ "$pin" = "$tip" ]; then echo "Pin is already at the tip ($tip). Nothing to do."; exit 0; fi
+          git merge-base --is-ancestor "$pin" "$tip" || { echo "Pin is not an ancestor of main; leaving it."; exit 1; }
+          changed=$(git diff --name-only "$pin" "$tip" -- packs skills.yaml topics.yaml skill_names.yaml catalogue.yaml catalogue.json)
+          if [ -z "$changed" ]; then echo "New commits only touch editor code or docs. Nothing to do."; exit 0; fi
+          echo "Content changed:"; echo "$changed" | head -20
+          git checkout --quiet "$tip"
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add game-content
+          git commit -m "Move game-content pin to ${tip:0:7} (daily, editor changes)"
+          git pull --rebase origin main
+          git push origin HEAD:main
