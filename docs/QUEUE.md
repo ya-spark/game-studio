@@ -26,7 +26,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | Wave 1 built 16 Dec 11:45 pm AEDT: checker, kit (7 kinds), lesson screen, 7 of 13 Year 7 lessons; deploy and live check next | Owner reads the lessons; kit waves 2 and 3 for the other 6 |
+| [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | Waves 2 and 3 built 17 Dec: 13 lessons, 20 diagram kinds, topic page, read again; live check in log | Owner reads the lessons; editor Lesson tab; Year 7 English |
 | [Content editor at /editor (code in game-content/editor)](queue/AMC-content-editor.md) | Rewritten in Node and Docker 17 Dec 12:20 am AEDT; not deployed | Owner: run deploy-editor, make /etc/amc/auth, add Caddy route |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
