@@ -172,7 +172,7 @@ If `/etc/amc/auth` is missing it builds the image, starts nothing and ends green
 - [x] ~~GitHub token on the VPS~~ no longer used (owner, 17 Dec 2026, 5:10 pm AEDT). The file `/etc/amc/github-token` from 16 Dec can be deleted; nothing reads it.
 - [ ] Run the deploy-editor workflow once (it builds the image and warns that `/etc/amc/auth` is missing).
 - [ ] Make the password line: `docker run --rm -it --user "$(stat -c %u:%g /etc/amc)" -v /etc/amc:/etc/amc amc-editor:latest node server.js hash-password /etc/amc/auth` (asks twice, writes `/etc/amc/auth`, 0600).
-- [ ] Add one route to the existing web server (Caddy): `/editor/*` to `127.0.0.1:7100`, with its HTTPS, and send `X-Forwarded-For`. No Cloudflare.
+- [x] (already on the VPS, 17 Dec) Add one route to the existing web server (Caddy): `/editor/*` to `127.0.0.1:7100`, with its HTTPS, and send `X-Forwarded-For`. No Cloudflare.
 - [ ] Run the deploy-editor workflow again, open the page, sign in, and open a pack.
 - [ ] To publish saved edits: Actions > publish-content-edits > Run workflow (owner only).
 No service user, no systemd unit, no sudo rule, no binaries to copy (these were in the first Go design and are gone).
