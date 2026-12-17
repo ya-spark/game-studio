@@ -162,3 +162,7 @@ table.hist th { font-size: .82rem; color: var(--muted); background: var(--bg); t
 }
 .editor .ed-errs:empty { display: none; }
 #banner-area { display: contents; }
+a.btn { text-decoration: none; color: inherit; }
+a.btn.cur { border-color: var(--accent); background: var(--accent-soft); }
+a.rowlink { color: inherit; text-decoration: none; }
+a.rowlink:hover, a.rowlink:focus-visible { text-decoration: underline; }

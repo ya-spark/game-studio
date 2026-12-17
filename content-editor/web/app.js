@@ -26,7 +26,7 @@
       else if (k === "checked" || k === "disabled" || k === "selected") el[k] = !!v;
       else el.setAttribute(k, v === true ? "" : v);
     }
-    for (const kid of kids.flat()) {
+    for (const kid of kids.flat(Infinity)) {
       if (kid == null || kid === false) continue;
       el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
     }
@@ -48,7 +48,7 @@
   const uid = () => "u" + ++uidn;
 
   const S = {
-    csrf: "", user: "", view: "login",
+    csrf: "", user: "", view: "login", loc: "",
     topics: {}, packs: [], filters: { subject: "", year: "", topic: "", q: "" },
     pack: null, items: [], orig: [], open: null,
     val: { state: "idle", errors: [], warnings: [] }, valSeq: 0, valTimer: null,
@@ -99,26 +99,76 @@
       h("h1", {}, "Content editor"),
       extra,
       h("span", { class: "who" }, S.user),
-      h("button", { class: "btn small", onclick: () => go("history") }, "History"),
-      h("button", { class: "btn small", onclick: () => go("list") }, "Packs"),
+      link("/editor/history", "btn small" + (S.view === "history" ? " cur" : ""), "History"),
+      link("/editor/", "btn small" + (S.view === "list" ? " cur" : ""), "Packs"),
       h("button", { class: "btn small", onclick: signOut }, "Sign out"));
   }
   async function signOut() {
     if (!(await leaveOK())) return;
     await api("DELETE", "/session");
-    S.csrf = ""; S.view = "login"; S.pack = null; render();
+    S.csrf = ""; S.view = "login"; S.pack = null;
+    history.replaceState(null, "", "/editor/"); S.loc = "/editor/";
+    render();
   }
   async function leaveOK() {
     if (S.pack && isDirty()) return confirmBox("You have unsaved changes", "Leave and lose them?", "Leave");
     return true;
   }
-  async function go(view) {
-    if (view === S.view) { if (view === "list") await loadPacks(); return; }
+
+  // ---------- routing: every view has its own address under /editor/ (history API; the server serves this page for them)
+  //   /editor/                 the pack list (filters in the query: ?subject=&year=&topic=&q=)
+  //   /editor/packs/<id>       one pack
+  //   /editor/history          the last edits
+  // Sign-in does not redirect: it shows at the same address and, once signed in, the same view opens.
+  const PACK_PATH = /^\/editor\/packs\/([A-Za-z0-9._-]{1,80})\/?$/;
+  const here = () => location.pathname + location.search;
+  function link(href, cls, text) {
+    return h("a", { href, class: cls, onclick: (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault(); nav(href);
+    } }, text);
+  }
+  function listUrl() {
+    const qs = new URLSearchParams();
+    for (const k of ["subject", "year", "topic", "q"]) if (S.filters[k] !== "") qs.set(k, S.filters[k]);
+    const t = qs.toString();
+    return "/editor/" + (t ? "?" + t : "");
+  }
+  async function nav(url, replace) {
     if (!(await leaveOK())) return;
-    S.view = view;
-    if (view === "list") { S.pack = null; await loadPacks(); }
-    if (view === "history") await loadHistory();
+    if (url !== here()) history[replace ? "replaceState" : "pushState"](null, "", url);
+    await showRoute();
+  }
+  // opens the view the address bar names (signed in)
+  async function showRoute() {
+    clearTimeout(S.valTimer); S.valSeq++;
+    const path = location.pathname;
+    const m = PACK_PATH.exec(path);
+    if (m) { S.loc = here(); await openPack(m[1]); return; }
+    S.pack = null;
+    if (path === "/editor/" || path === "/editor") {
+      const q = new URLSearchParams(location.search);
+      for (const k of ["subject", "year", "topic", "q"]) S.filters[k] = q.get(k) || "";
+      S.view = "list"; document.title = "Packs · Content editor";
+      await loadPacks();
+    } else if (path === "/editor/history") {
+      S.view = "history"; document.title = "History · Content editor";
+      await loadHistory();
+    } else {
+      S.view = "notfound"; document.title = "Not found · Content editor";
+    }
+    S.loc = here();
     render();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("popstate", async () => {
+    if (!S.csrf) { S.loc = here(); return; }
+    if (S.pack && isDirty() && !(await confirmBox("You have unsaved changes", "Leave and lose them?", "Leave"))) { history.pushState(null, "", S.loc); return; }
+    await showRoute();
+  });
+  function viewNotFound() {
+    return h("div", {}, topbar(), h("main", { class: "wrap" }, h("div", { class: "head" }, h("h2", {}, "Page not found")),
+      h("p", {}, "There is no such page in the editor. ", link("/editor/", "", "Go to the packs"), ".")));
   }
 
   // ---------- modal ----------
@@ -176,15 +226,15 @@
       }
       return out;
     };
-    const refresh = async () => { await loadPacks(); render(); };
+    const refresh = async () => { history.replaceState(null, "", listUrl()); S.loc = here(); await loadPacks(); render(); };
     const sel = (label, key, opts) => h("label", {}, label,
       h("select", { onchange: (e) => { f[key] = e.target.value; if (key === "subject") { f.year = ""; f.topic = ""; } if (key === "year") f.topic = ""; refresh(); } },
         h("option", { value: "" }, "All"), opts.map(([v, t]) => h("option", { value: v, selected: String(f[key]) === String(v) }, t))));
     let timer;
-    const q = h("input", { type: "search", value: f.q, placeholder: "Search titles", oninput: (e) => { f.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { await loadPacks(); const pos = q.selectionStart; render(); const nq = document.querySelector("#q"); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } }, 250); } });
+    const q = h("input", { type: "search", value: f.q, placeholder: "Search titles", oninput: (e) => { f.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { history.replaceState(null, "", listUrl()); S.loc = here(); await loadPacks(); const pos = q.selectionStart; render(); const nq = document.querySelector("#q"); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } }, 250); } });
     q.id = "q";
-    const rows = S.packs.map((p) => h("tr", { class: "row", tabindex: "0", onclick: () => openPack(p.id), onkeydown: (e) => { if (e.key === "Enter") openPack(p.id); } },
-      h("td", { class: "t" }, p.title, p.lesson ? h("span", { class: "tag" }, "lesson") : null),
+    const rows = S.packs.map((p) => h("tr", { class: "row", tabindex: "0", onclick: (e) => { if (!e.target.closest("a")) nav("/editor/packs/" + encodeURIComponent(p.id)); }, onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) nav("/editor/packs/" + encodeURIComponent(p.id)); } },
+      h("td", { class: "t" }, link("/editor/packs/" + encodeURIComponent(p.id), "rowlink", p.title), p.lesson ? h("span", { class: "tag" }, "lesson") : null),
       h("td", { class: "o" }, subjName(p.subject)),
       h("td", { class: "o" }, yearName(p.year)),
       h("td", { class: "o" }, topicName(p.subject, p.year, p.topic)),
@@ -206,10 +256,17 @@
   // ---------- pack view ----------
   async function openPack(id) {
     const r = await api("GET", "/packs/" + id);
-    if (r.status !== 200) { alert(r.data.error || "Cannot open that pack."); return; }
+    if (r.status === 401) return;
+    if (r.status !== 200) {
+      S.pack = null; S.view = "notfound"; document.title = "Not found · Content editor";
+      render();
+      return;
+    }
     loadDoc(r.data);
     S.view = "pack";
+    document.title = r.data.title + " · Content editor";
     render();
+    window.scrollTo(0, 0);
     validateSoon(0);
   }
   function loadDoc(doc) {
@@ -387,9 +444,9 @@
     if (S.view !== "pack") return;
     const $ = (id) => document.getElementById(id);
     if (!$("chips")) return;
-    $("chips").replaceChildren(...chipsKids().flat());
-    $("banner-area").replaceChildren(...bannerKids().flat());
-    $("side-issues").replaceChildren(...issuePanel().flat().filter(Boolean));
+    $("chips").replaceChildren(...chipsKids().flat(Infinity));
+    $("banner-area").replaceChildren(...bannerKids().flat(Infinity));
+    $("side-issues").replaceChildren(...issuePanel().flat(Infinity).filter(Boolean));
     $("mob").replaceChildren(mobileIssues());
     S.items.forEach((it, i) => {
       const li = document.querySelector('[data-uid="' + it._uid + '"]');
@@ -668,18 +725,16 @@
 
   // ---------- render ----------
   function render() {
-    $app.replaceChildren(S.view === "login" ? viewLogin() : S.view === "list" ? viewList() : S.view === "pack" ? viewPack() : viewHistory());
+    $app.replaceChildren(S.view === "login" ? viewLogin() : S.view === "list" ? viewList() : S.view === "pack" ? viewPack() : S.view === "notfound" ? viewNotFound() : viewHistory());
   }
   async function start() {
     await loadTopics();
-    S.view = "list";
-    await loadPacks();
-    render();
+    await showRoute();
   }
   window.addEventListener("beforeunload", (e) => { if (S.pack && isDirty()) { e.preventDefault(); e.returnValue = ""; } });
   (async function init() {
     const r = await api("GET", "/session");
     if (r.status === 200) { S.csrf = r.data.csrf; S.user = r.data.user; await start(); }
-    else { S.view = "login"; render(); }
+    else { S.view = "login"; S.loc = here(); document.title = "Sign in · Content editor"; render(); }
   })();
 })();

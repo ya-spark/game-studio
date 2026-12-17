@@ -134,6 +134,35 @@ withEnv('cookie flags and headers', async (e) => {
   assert.strictEqual((await fetch(e.base + '/editor/nothing.js')).status, 404);
 });
 
+withEnv('deep addresses serve the app shell; files and traversal stay 404', async (e) => {
+  const shell = await (await fetch(e.base + '/editor/')).text();
+  for (const p of ['/editor/history', `/editor/packs/${TEST_PACK}`, '/editor/packs/nope', '/editor/some/deep/page']) {
+    const r = await fetch(e.base + p);
+    assert.strictEqual(r.status, 200, p);
+    assert.match(r.headers.get('content-type'), /text\/html/);
+    assert.strictEqual(await r.text(), shell, p);
+  }
+  const head = await fetch(e.base + '/editor/history', { method: 'HEAD' });
+  assert.strictEqual(head.status, 200);
+  assert.strictEqual((await fetch(e.base + '/editor/packs/x.js')).status, 404);
+  assert.strictEqual((await fetch(e.base + '/editor/packs/..%2F..%2Fserver.js')).status, 404);
+  assert.strictEqual((await fetch(e.base + '/editor/%2e%2e/server.js')).status, 404);
+  assert.strictEqual((await fetch(e.base + '/editor/..%2Fserver')).status, 404);
+  assert.strictEqual((await fetch(e.base + '/editor/api/nothing')).headers.get('content-type').includes('json'), true);
+  // the page loads its assets by absolute address, so a deep path still finds them
+  assert.match(shell, /href="\/editor\/style\.css"/);
+  assert.match(shell, /src="\/editor\/app\.js"/);
+  assert.strictEqual((await fetch(e.base + '/editor/app.js')).status, 200);
+  // a deep address never carries data: no session needed, no pack content in the shell
+  assert.ok(!shell.includes(TEST_PACK));
+});
+
+withEnv('the client routes by the address and returns to it after sign-in (no redirect parameter)', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.js'), 'utf8');
+  assert.ok(!/[?&]next=|[?&]return=|[?&]redirect=/.test(src), 'no return address is taken from the query');
+  assert.match(src, /PACK_PATH = \/\^\\\/editor\\\/packs\\\//);
+});
+
 withEnv('oversized body is refused', async (e) => {
   await e.login();
   const r = await e.do('POST', `/packs/${TEST_PACK}/validate`, { items: [{ prompt: 'x'.repeat(600 * 1024) }] });

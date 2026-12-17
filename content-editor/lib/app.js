@@ -227,6 +227,15 @@ function createApp(cfg) {
     return { pathHit };
   }
 
+  function serveShell(req, res) {
+    const file = path.join(WEB_DIR, 'index.html');
+    const st = fs.statSync(file);
+    res.writeHead(200, { 'Content-Type': MIME['.html'], 'Content-Length': st.size, 'Cache-Control': 'no-cache' });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+    return undefined;
+  }
+
   function serveStatic(req, res, pathname) {
     let rel = pathname.slice('/editor/'.length);
     if (rel === '') rel = 'index.html';
@@ -234,7 +243,11 @@ function createApp(cfg) {
     try { file = path.resolve(WEB_DIR, decodeURIComponent(rel)); } catch { res.writeHead(400); return res.end(); }
     if (!file.startsWith(WEB_DIR + path.sep)) { res.writeHead(404); return res.end('404 page not found\n'); }
     let st;
-    try { st = fs.statSync(file); if (st.isDirectory()) { file = path.join(file, 'index.html'); st = fs.statSync(file); } } catch { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404 page not found\n'); }
+    try { st = fs.statSync(file); if (st.isDirectory()) { file = path.join(file, 'index.html'); st = fs.statSync(file); } } catch {
+      // A deep address of the app (/editor/packs/<id>, /editor/history): the same app shell, which routes in the browser.
+      // Paths that name a file (with an extension) stay a plain 404.
+      if (!path.extname(rel)) return serveShell(req, res);
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('404 page not found\n'); }
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': 'no-cache' });
     if (req.method === 'HEAD') return res.end();
