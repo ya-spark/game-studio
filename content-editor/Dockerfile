@@ -21,7 +21,7 @@ COPY web ./web
 COPY content_cli /opt/amc/content_cli
 RUN chmod 0755 /opt/amc/content_cli
 
-ENV AMC_LISTEN=0.0.0.0:7090 \
+ENV AMC_LISTEN=0.0.0.0:7100 \
     AMC_REPO_DIR=/var/lib/amc/repo \
     AMC_TMP=/var/lib/amc/tmp \
     AMC_AUTH_FILE=/etc/amc/auth \
@@ -30,5 +30,5 @@ ENV AMC_LISTEN=0.0.0.0:7090 \
     AMC_ORIGIN=https://activemindcraft.com
 
 USER amc
-EXPOSE 7090
+EXPOSE 7100
 CMD ["node", "server.js", "serve"]

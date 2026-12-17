@@ -104,7 +104,7 @@ remote_main() {
   local ok=0 status
   for _ in $(seq 1 150); do
     status="$(d inspect --type container -f '{{.State.Health.Status}}' "$NAME" 2>/dev/null || echo none)"
-    if [ "$status" = healthy ] && curl -fsS -o /dev/null "http://127.0.0.1:7090/editor/"; then ok=1; break; fi
+    if [ "$status" = healthy ] && curl -fsS -o /dev/null "http://127.0.0.1:7100/editor/"; then ok=1; break; fi
     sleep 1
   done
   if [ "$ok" != 1 ]; then
@@ -119,7 +119,7 @@ remote_main() {
     fi
     return 1
   fi
-  echo "Healthy: $NAME runs $IMAGE:$TAG on 127.0.0.1:7090."
+  echo "Healthy: $NAME runs $IMAGE:$TAG on 127.0.0.1:7100."
   # Old amc-editor images only (never a global prune: other containers' images are not ours).
   local t
   while read -r t; do d rmi "$IMAGE:$t" || true; done < <(d images "$IMAGE" --format '{{.Tag}}' | grep -v -e "^$TAG\$" -e '^latest$' || true)
@@ -201,4 +201,4 @@ if [ "$rc" -eq "$EXIT_NOT_READY" ]; then
   exit 0
 fi
 [ "$rc" -eq 0 ] || exit "$rc"
-echo "Deployed the editor. Caddy routes https://${DOMAIN:-activemindcraft.com}/editor/* to 127.0.0.1:7090."
+echo "Deployed the editor. Caddy routes https://${DOMAIN:-activemindcraft.com}/editor/* to 127.0.0.1:7100."

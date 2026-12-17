@@ -1,6 +1,6 @@
 # Add inside the existing activemindcraft.com site block. Caddy sets X-Forwarded-For to the client address.
 handle /editor/* {
-	reverse_proxy 127.0.0.1:7090 {
+	reverse_proxy 127.0.0.1:7100 {
 		header_up X-Forwarded-For {remote_host}
 	}
 }

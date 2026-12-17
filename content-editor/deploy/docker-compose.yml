@@ -13,7 +13,7 @@ services:
     user: "${AMC_UID:-10001}:${AMC_GID:-10001}"
     restart: unless-stopped
     ports:
-      - "127.0.0.1:7090:7090"   # Caddy proxies /editor/* to this; nothing else is published
+      - "127.0.0.1:7100:7100"   # Caddy proxies /editor/* to this; nothing else is published
     environment:
       AMC_ORIGIN: https://activemindcraft.com
     volumes:
@@ -28,7 +28,7 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7090/editor/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7100/editor/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 3

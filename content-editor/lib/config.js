@@ -9,7 +9,7 @@ const env = (k, d) => (process.env[k] ? process.env[k] : d);
 function loadConfig() {
   const repoDir = env('AMC_REPO_DIR', '/var/lib/amc/repo');
   const c = {
-    listen: env('AMC_LISTEN', '127.0.0.1:7090'),
+    listen: env('AMC_LISTEN', '127.0.0.1:7100'),
     repoDir,
     authFile: env('AMC_AUTH_FILE', '/etc/amc/auth'),
     checker: env('AMC_CHECKER', '/opt/amc/content_cli'),

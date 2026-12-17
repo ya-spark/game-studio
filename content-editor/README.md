@@ -34,7 +34,7 @@ See `deploy/README.md`: five short steps, no sudo rule and no service to install
 game-studio does the rest.
 
 ## Settings (environment variables, none is a secret)
-`AMC_LISTEN` (0.0.0.0:7090 in the container, 127.0.0.1:7090 otherwise), `AMC_REPO_DIR`, `AMC_AUTH_FILE`,
+`AMC_LISTEN` (0.0.0.0:7100 in the container, 127.0.0.1:7100 otherwise), `AMC_REPO_DIR`, `AMC_AUTH_FILE`,
 `AMC_CHECKER` (a command line), `AMC_PYTHON`, `AMC_LOG`, `AMC_PUBLISHED` (the list of edit ids marked published), `AMC_ORIGIN`,
 `AMC_TMP`. Local tests only: `AMC_INSECURE_COOKIE=1`, `AMC_LOGIN_DELAY_MS`. There is no token, remote or branch setting.
 
@@ -45,7 +45,7 @@ Strict, path /editor; 2 h idle, 12 h absolute, in memory). Every change needs th
 minutes; each attempt waits 500 ms; 60 API calls a minute per session. There is no GitHub token and no
 push in this program. The changed file list is checked against the allow list before every commit. One save at a time. The edit log
 is `/var/log/amc/edits.log` inside the container (volume `amc-log`).
-The container runs as a non-root user, read-only, all capabilities dropped, published on `127.0.0.1:7090` only.
+The container runs as a non-root user, read-only, all capabilities dropped, published on `127.0.0.1:7100` only.
 
 ## Run it locally
 ```
@@ -53,7 +53,7 @@ mkdir -p /tmp/amc && git clone --bare ../game-content /tmp/amc/remote.git     # 
 node server.js hash-password > /tmp/amc/auth                       # asks for a name and a password
 export AMC_REPO_DIR=/tmp/amc/state/repo AMC_TMP=/tmp/amc/tmp AMC_CHECKER=/path/to/content_cli
 node server.js sync /tmp/amc/remote.git                            # what the deploy does: load the working copy
-AMC_AUTH_FILE=/tmp/amc/auth AMC_LOG=/tmp/amc/edits.log AMC_ORIGIN=http://127.0.0.1:7090 AMC_INSECURE_COOKIE=1 node server.js
+AMC_AUTH_FILE=/tmp/amc/auth AMC_LOG=/tmp/amc/edits.log AMC_ORIGIN=http://127.0.0.1:7100 AMC_INSECURE_COOKIE=1 node server.js
 ```
 
 ## Tests
