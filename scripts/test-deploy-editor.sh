@@ -27,6 +27,8 @@ case "$1" in
       *"unpublished --count"*) echo "${FAKE_UNPUBLISHED:-0}" ;;
       *"server.js unpublished"*) echo "2026-12-17T10:00:00+11:00  maths_7_fractions_ratios  An edit  (owner)" ;;
       *"server.js sync"*) exit "${FAKE_SYNC_RC:-0}" ;;
+      *"amc-editor:"*" -s "*) [ -s "$FAKE_ETC/auth" ] ;;   # the probe: the file exists (only docker can see it)
+      *"amc-editor:"*" -r "*) [ "${FAKE_UNREADABLE:-0}" != 1 ] ;;
       *) exit 0 ;;
     esac ;;
   images) printf 'latest\nOLD\nNEW\n' ;;
@@ -44,7 +46,7 @@ fresh() {
   : > "$FAKE_LOG"
 }
 run() { PATH="$T/bin:$PATH" AMC_ETC="$T/etc" bash "$SCRIPT" remote "$T/deploy" NEW 2>&1; }
-export FAKE_LOG="$T/log"
+export FAKE_LOG="$T/log" FAKE_ETC="$T/etc"
 
 echo "pw-hash-line" > "$T/etc/auth"
 
@@ -81,6 +83,15 @@ fresh; out="$(FAKE_VOLUME=0 FAKE_PREV=0 run)" && rc=0 || rc=$?
 rm "$T/etc/auth"; fresh; out="$(run)" && rc=0 || rc=$?
 [ "$rc" = 3 ] && ok "auth missing: exit 3 (the caller turns it into a green warning)" || bad "auth missing exit $rc"
 ! grep -q 'server.js sync\|up -d' "$FAKE_LOG" && ok "auth missing: nothing started" || bad "started without auth"
+
+# 6b. /etc/amc unreadable for the SSH user (0700, owned by another uid): the check goes through docker, not a shell test
+echo "pw-hash-line" > "$T/etc/auth"; chmod 000 "$T/etc/auth"; fresh; out="$(run)" && rc=0 || rc=$?
+[ "$rc" = 0 ] && ok "auth present but invisible to the shell: deploy goes ahead (checked through docker)" || bad "invisible auth exit $rc: $out"
+grep -q "run --rm --user [0-9]*:[0-9]* .*--entrypoint test .* -s " "$FAKE_LOG" && ok "existence probe runs in docker as the owner of the directory" || bad "no docker probe: $(cat "$FAKE_LOG")"
+chmod 600 "$T/etc/auth"
+fresh; out="$(FAKE_UNREADABLE=1 run)" && rc=0 || rc=$?
+{ [ "$rc" = 3 ] && grep -q "must be readable" <<<"$out"; } && ok "auth not readable by its owner: exit 3 with the fix" || bad "unreadable exit $rc: $out"
+rm "$T/etc/auth"
 
 # 7. editor-vps.sh: only known commands and edit ids go over SSH, the key is a temporary file
 printf '#!/bin/sh\necho "ssh $*" >> "$FAKE_LOG"\n' > "$T/bin/ssh"; chmod +x "$T/bin/ssh"

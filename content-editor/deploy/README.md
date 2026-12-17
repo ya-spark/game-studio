@@ -21,6 +21,6 @@ the edits over SSH, commits them to `game-content` as `Content editor`, runs the
 4. Add `Caddyfile.snippet` to the activemindcraft.com block of the Caddy config and reload Caddy.
 5. Run the deploy-editor workflow again (step 2), then open `https://activemindcraft.com/editor/` and sign in.
 
-The container runs as the owner of `/etc/amc/auth`, so both files must belong to that user (the deploy checks this and says what to fix).
+The container runs as the owner of `/etc/amc` (mode 0700, so the SSH user cannot look inside it: the deploy checks the file through docker), so both files must belong to that user (the deploy checks this and says what to fix).
 Check it: `docker ps --filter name=amc-editor`, `docker logs amc-editor`, edit log `docker exec amc-editor cat /var/log/amc/edits.log`.
 Unpublished edits: `docker exec amc-editor node server.js unpublished`.

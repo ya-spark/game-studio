@@ -39,20 +39,23 @@ remote_main() {
   rm -rf "${DEPLOY:?}/.build"
 
   # The owner's VPS step: the sign-in file. Without it the editor cannot start. (There is no GitHub token on the VPS.)
-  if [ ! -s "$AUTH" ]; then
+  # /etc/amc is owned by the container user (0700), so the SSH user cannot see inside it: every check on the file
+  # goes through docker, run as the directory's owner. Only stat of the directory itself is done here (it needs no access).
+  local ETC="${AMC_ETC:-/etc/amc}" uid gid
+  uid="$(stat -c %u "$ETC" 2>/dev/null || true)"; gid="$(stat -c %g "$ETC" 2>/dev/null || true)"
+  probe() {   # probe -s|-r: test the auth file inside a throwaway container run as the owner of /etc/amc
+    d run --rm --user "$uid:$gid" --network none --cap-drop ALL --entrypoint test \
+      -v "$ETC:$ETC:ro" "$IMAGE:$TAG" "$1" "$AUTH"
+  }
+  if [ -z "$uid" ] || ! probe -s; then
     echo "NOT STARTED: missing on the VPS: $AUTH"
     echo "The image $IMAGE:$TAG is built. Finish the owner steps in content-editor/deploy/README.md"
     echo "(the password line: docker run --rm -it --user \"\$(stat -c %u:%g /etc/amc)\" -v /etc/amc:/etc/amc $IMAGE:latest node server.js hash-password /etc/amc/auth),"
     echo "then run the deploy-editor workflow again."
     return "$EXIT_NOT_READY"
   fi
-
-  # The container runs as the owner of the auth file, so it can read it (mode 0600).
-  local uid gid
-  uid="$(stat -c %u "$AUTH")"; gid="$(stat -c %g "$AUTH")"
-  if ! d run --rm --user "$uid:$gid" --network none --cap-drop ALL --entrypoint test \
-        -v "$AUTH:$AUTH:ro" "$IMAGE:$TAG" -r "$AUTH"; then
-    echo "NOT STARTED: $AUTH must be readable by user $uid:$gid (its owner)."
+  if ! probe -r; then
+    echo "NOT STARTED: $AUTH must be readable by user $uid:$gid (the owner of $ETC)."
     echo "Fix with: sudo chown $uid:$gid $AUTH && sudo chmod 600 $AUTH, then run the deploy-editor workflow again."
     return "$EXIT_NOT_READY"
   fi
