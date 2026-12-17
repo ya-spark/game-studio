@@ -68,6 +68,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 - B-18 Hide Remove ads and rewarded Continue on web game-over cards.
 - B-19 Wingy hero is a moth: replaced in G-22 rewrite.
 - B-20 Journey proposals (7 points in SCREEN-REVIEW): owner APPROVED all 7; points 1 to 7 built (3 W8, 6 W7, 1 2 7 site, 4 5 in-game 17 Dec 2026); left: grey topics with reason.
+- B-21 Finish the lesson offer after a low quiz score (unfinished edits in games-web, needs Flutter; owner added 17 Dec 2026).
 - B-05 Web bar overlap at 390 px; B-06 Bridge builder tile art; B-07 Figma art.
 - Specs ready, waiting for start: W5, M8, W7, G-13c content.
 - To discuss: W8 web naming (inside B-20), G-01..G-24 rewrites, Constellation wiring, U1 audit.
