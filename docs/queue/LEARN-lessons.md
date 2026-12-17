@@ -2,7 +2,7 @@
 
 Owner, 16 Dec 2026: "learn is just asking questions now. It should also have things like content to read, understand the topic, etc."
 
-Status: WAVES 2 AND 3 BUILT 17 Dec 2026 (game-factory 12cc7e5, game-content b4287cf, games-web 38cdb5b): all 13 Year 7 maths lessons, 20 diagram kinds, topic page, Read the lesson again, Lesson updated dot. Deploy and live check in `docs/QUEUE-LOG.md`. Not done: editor Lesson tab (step 6), Year 7 English (step 7), app games (paused).
+Status: WAVES 2 AND 3 BUILT 17 Dec 2026 (game-factory 12cc7e5, game-content b4287cf, games-web 38cdb5b): all 13 Year 7 maths lessons, 20 diagram kinds, topic page, Read the lesson again, Lesson updated dot. Deploy and live check in `docs/QUEUE-LOG.md`. Editor Lesson tab built 17 Dec 2026 (local, awaiting review/push; see docs/specs/content-editor.md). Not done: Year 7 English (step 7), diagram preview in the editor, app games (paused).
 
 ## Waves 2 and 3 done (17 Dec 2026)
 - Diagram kit: 13 more kinds (fraction_circle, pie_chart, dot_plot, balance, tile_pattern, factor_tree, coord_plane, coins_notes, price_compare, spinner_dice, probability_bar, clock_face, rate_table), all in `game_core/lib/kit/lesson/lesson_diagram.dart` with their rules in `lesson_validator.dart` and a sample each. Hatch or labels on shaded parts, no living beings. A spinner sector of size n shows the n equal cuts. fraction_circle, clock_face and rate_table are built and tested but no lesson uses them yet.

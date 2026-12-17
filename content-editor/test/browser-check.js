@@ -148,6 +148,103 @@ const PACK = 'maths_7_fractions_ratios';
       await page.unroute('**/editor/api/packs/*');
       ok(name + ': late response cannot overwrite the current view');
 
+      // topbar title and compact rows on a phone
+      await page.goto(`${base}/editor/?subject=maths`); await page.waitForSelector('table.packs a.rowlink');
+      const title = (await page.innerText('header.top h1')).trim();
+      assert.strictEqual(title, name === 'phone' ? 'Editor' : 'Content editor');
+      if (name === 'phone') {
+        const meta = await page.textContent('table.packs td.m >> nth=0');
+        assert.match(meta, /^Maths \u00b7 (Foundation|Year \d+) \u00b7 \d+ items$/);
+        const rowH = await page.evaluate(() => document.querySelector('table.packs tr.row').getBoundingClientRect().height);
+        assert.ok(rowH < 90, 'compact pack row, got ' + rowH);
+      }
+      await page.click('table.packs a.rowlink >> nth=0'); await page.waitForSelector('ol.items');
+      const lineH = await page.evaluate(() => document.querySelector('ol.items .line').getBoundingClientRect().height);
+      assert.ok(lineH < 60, 'item line stays on one line, got ' + lineH);
+      await noScrollX('pack lines');
+      await shot('7-packlines');
+      ok(name + ': title and compact rows');
+
+      // drafts: a refresh restores unsaved edits with a notice; discard clears them
+      await page.click('ol.items li.item >> nth=0 >> button.main');
+      await page.fill('.editor textarea >> nth=0', 'draft text survives');
+      await page.waitForTimeout(700);
+      await page.reload(); await page.waitForSelector('ol.items');
+      await page.waitForSelector('#restored');
+      assert.match(await page.textContent('#restored'), /Restored unsaved edits/);
+      assert.match(await page.textContent('.banner'), /Unsaved changes/);
+      await shot('8-restored');
+      await page.click('#restored button'); await page.click('.scrim button:has-text("Discard")');
+      await page.waitForTimeout(300);
+      await page.reload(); await page.waitForSelector('ol.items');
+      assert.strictEqual(await page.locator('#restored').count(), 0);
+      assert.match(await page.textContent('.banner'), /No changes/);
+      ok(name + ': drafts restore after refresh and clear on discard');
+
+      // lesson tab: deep link, tabs without a prompt, errors, JSON fallback, draft, save with "mark as updated"
+      await page.goto(`${base}/editor/packs/${PACK}/lesson`); await page.waitForSelector('nav.tabs');
+      assert.strictEqual(path_(), `/editor/packs/${PACK}/lesson`);
+      await page.waitForSelector('ol.items li.item');
+      await shot('9-lesson'); await noScrollX('lesson');
+      const t0 = await page.inputValue('.lhead input');
+      await page.fill('.lhead input', 'x');
+      await page.waitForSelector('.banner .state.err', { timeout: 8000 });
+      assert.match(await page.textContent('#side-issues, #mob'), /title|Lesson/i);
+      await page.fill('.lhead input', t0 + ' edited');
+      await page.waitForSelector('.banner .state.ok', { timeout: 8000 });
+      await page.click('nav.tabs a:has-text("Questions")');           // same pack: no prompt, edits kept
+      await page.waitForSelector('ol.items');
+      assert.strictEqual(await page.locator('.scrim').count(), 0);
+      assert.strictEqual(path_(), `/editor/packs/${PACK}`);
+      await page.click('nav.tabs a:has-text("Lesson")'); await page.waitForSelector('.lhead');
+      assert.strictEqual(await page.inputValue('.lhead input'), t0 + ' edited');
+      await page.waitForTimeout(700);
+      await page.reload(); await page.waitForSelector('#restored');           // draft restored on the lesson tab
+      assert.strictEqual(await page.inputValue('.lhead input'), t0 + ' edited');
+      // invalid diagram JSON blocks saving
+      await page.click('ol.items li.item >> nth=0 >> button.main');
+      await page.locator('details.diagram summary').first().click();
+      const ta = page.locator('details.diagram textarea').first();
+      if (await ta.count()) {
+        const orig = await ta.inputValue();
+        await ta.fill('{not json'); await page.waitForSelector('.banner .state.err', { timeout: 8000 });
+        assert.ok(await page.isDisabled('#save'));
+        await ta.fill(orig); await page.waitForSelector('.banner .state.ok', { timeout: 8000 });
+      }
+      await page.reload(); await page.waitForSelector('.lhead');
+      // JSON fallback round trip
+      await page.click('button:has-text("Edit as JSON")'); await page.waitForSelector('#rawjson');
+      assert.ok(await page.isDisabled('#save'));
+      await page.click('button:has-text("Apply to the form")'); await page.waitForSelector('.lhead');
+      await shot('10-lesson-open');
+      await page.click('ol.items li.item >> nth=1 >> button.main'); await page.locator('ol.items li.item.open details.diagram summary').first().click(); await shot('10b-example-open');
+      await page.click('ol.items li.item.open >> button.main >> nth=0');
+      // save with the box
+      await page.waitForSelector('.banner .state.ok', { timeout: 8000 });
+      await page.click('#save');
+      await page.waitForSelector('#markupd');
+      const note = await page.textContent('.modal .hint');
+      assert.match(note, /version goes from \d+ to \d+/);
+      await page.check('#markupd');
+      await page.fill('input[aria-label="Commit message"]', 'Browser check: title');
+      await shot('11-lesson-save');
+      await page.click('.modal button.primary:has-text("Save")');
+      await page.waitForSelector('.modal h2:has-text("Saved")');
+      await page.click('.modal button:has-text("OK")');
+      const disk = JSON.parse(fs.readFileSync(path.join(cfg.repoDir, 'packs', PACK, PACK + '.lesson.json'), 'utf8'));
+      assert.strictEqual(disk.title, t0 + ' edited');
+      assert.ok(disk.version >= 2);
+      assert.strictEqual(await page.locator('#restored').count(), 0);
+      // history: the entry links to the lesson and the unpublished note links to the list
+      await page.click('header.top a:has-text("History")'); await page.waitForSelector('table.hist');
+      assert.ok(await page.locator('table.hist a.rowlink[href$="/lesson"]').count() >= 1);
+      await page.click('#unpub-note a'); await page.waitForSelector('h2:has-text("Unpublished edits")');
+      assert.strictEqual(path_(), '/editor/history?show=unpublished');
+      assert.ok(await page.locator('table.hist a.rowlink').count() >= 1);
+      await shot('12-unpublished'); await noScrollX('unpublished');
+      await page.reload(); await page.waitForSelector('h2:has-text("Unpublished edits")');
+      ok(name + ': lesson tab (deep link, check, tabs, draft, JSON, save with version) and history links');
+
       // unknown pack and unknown page
       await page.goto(`${base}/editor/packs/nope`); await page.waitForSelector('h2');
       assert.match(await page.textContent('h2'), /not found/i);

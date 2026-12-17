@@ -61,6 +61,9 @@ AMC_AUTH_FILE=/tmp/amc/auth AMC_LOG=/tmp/amc/edits.log AMC_ORIGIN=http://127.0.0
 same app shell for any extension-less path under `/editor/`; the browser routes (history API). Sign-in shows at the same
 address and the same view opens afterwards (no return parameter). Added 17 Dec 2026, 6:10 pm AEDT.
 
+## Lessons, drafts and history (17 Dec 2026, 10:50 pm AEDT)
+Packs with a lesson have a Lesson tab (`/editor/packs/<id>/lesson`): a form for the sections, diagram data as JSON, and "Edit as JSON". Saving runs the same flow as questions (work copy, `validate-lessons`, refused on error, local commit, undo, History). The version rises only when "Mark as updated (shows the dot)" is ticked. Unsaved edits are kept in the browser (localStorage) and restored after a refresh. History links to the pack, pages by 10, and lists the unpublished edits at `/editor/history?show=unpublished`.
+
 ## Tests
 Browser checks (Playwright Chromium, phone and laptop, deep links, back/forward, unsaved warning):
 `NODE_PATH=$(npm root -g) AMC_TEST_CHECKER=... node test/browser-check.js [screenshot dir]`.
