@@ -10,7 +10,7 @@ Claude never holds a token or password. You do these steps. Reworked 17 Dec 2026
 3. In game-studio on GitHub: Actions > **deploy-editor** > Run workflow. It builds the checker and the image on the VPS, loads the latest `game-content` into the editor's working copy, and ends green with a warning: `/etc/amc/auth` is missing.
 4. Make the password line (asks for a user name and a password twice, at least 9 characters, 12 or more advised; nothing is shown or logged; writes `/etc/amc/auth`, mode 0600):
    `docker run --rm -it --user "$(stat -c %u:%g /etc/amc)" -v /etc/amc:/etc/amc amc-editor:latest node server.js hash-password /etc/amc/auth`
-5. **Caddy:** add `content-editor/deploy/Caddyfile.snippet` to the activemindcraft.com block and reload Caddy: `/editor/*` goes to `127.0.0.1:7100`, with HTTPS and `X-Forwarded-For` passed on. No Cloudflare for this route (your decision).
+5. **Caddy:** DONE (owner, 17 Dec). The route already exists in `/home/track/pro/_infra/Caddyfile.prod`: `/editor/*` goes to `127.0.0.1:7100` with `X-Forwarded-For`, and `/editor` redirects to `/editor/`. Port 7090 is the /writer app, not the editor. Reference: `content-editor/deploy/Caddyfile.snippet`.
 6. Run **deploy-editor** again (step 3). It starts the container `amc-editor`, checks it is healthy, and rolls back to the previous image if not.
 
 ## C. First test

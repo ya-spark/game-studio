@@ -1,4 +1,4 @@
-# Add inside the existing activemindcraft.com site block. Caddy sets X-Forwarded-For to the client address.
+# Already live in the VPS Caddyfile (/home/track/pro/_infra/Caddyfile.prod, activemindcraft.com block; checked 17 Dec). Kept as a reference. Port 7090 belongs to /writer, so the editor uses 7100.
 handle /editor/* {
 	reverse_proxy 127.0.0.1:7100 {
 		header_up X-Forwarded-For {remote_host}
