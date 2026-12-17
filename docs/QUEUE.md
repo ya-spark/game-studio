@@ -34,7 +34,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [M8 Rung opening by purchase or ad, coins](queue/M8-rung-opening-coins.md) | DROPPED for the web (owner 16 Dec: no coins) | None for the web; apps later (iteration 4) |
 | [W5 Browser notifications](queue/W5-notifications.md) | SPEC DRAFTED 1:56 PM 22 Nov; owner confirmed proposals 2:00 PM | Owner child-directed check, then says start |
 | [U2 Owner change list (22 Nov 1:20 PM)](queue/U2-owner-change-list.md) | Items 1, 2, 3 DONE; item 4 dropped | None open |
-| [W7 Web game layout: side panels](queue/W7-web-game-layout.md) | BUILT 4:34 PM AEDT 17 Dec 2026 (games-web d6c8939, game-factory e2d4226); live check pending | Live check, then right column waits for C9 |
+| [W7 Web game layout: side panels](queue/W7-web-game-layout.md) | BUILT 4:34 PM AEDT 17 Dec 2026 (games-web d6c8939, game-factory e2d4226); LIVE checked (run 49984750252) | Right column waits for C9 |
 | [W8 Web shows games only, no app names](queue/W8-web-naming.md) | Live 16 Dec 11:45 pm AEDT; workflow text patch awaits owner | Owner approves patch; text sweep of dialogs |
 | [U3 Bridge builder (rewrite of the sum game)](queue/U3-bridge-builder.md) | Renamed bridge_builder, pushed 3:07 PM AEDT 22 Nov | Owner looks live, sends changes |
 | [Trail look: Constellation](queue/TRAIL-constellation.md) | Web page built 1:05 PM 22 Nov; Flutter component pushed | Push when site is up, W3 progress store, then apps (iteration 4) |
