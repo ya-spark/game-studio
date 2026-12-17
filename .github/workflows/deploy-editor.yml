@@ -38,8 +38,17 @@ jobs:
         with:
           token: ${{ secrets.CROSS_REPO_TOKEN }}
           submodules: false
-      - name: Check out game-content at the pin
-        run: git submodule update --init game-content
+      - name: Read the game-content pin
+        id: pin
+        run: echo "sha=$(git rev-parse HEAD:game-content)" >> "$GITHUB_OUTPUT"
+
+      # game-content is private: check it out with the token (a plain `git submodule update` has no credentials).
+      - uses: actions/checkout@v4
+        with:
+          repository: ya-spark/game-content
+          ref: ${{ steps.pin.outputs.sha }}
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          path: game-content
 
       - name: Read the pinned game-factory commit
         id: lock
