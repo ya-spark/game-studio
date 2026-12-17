@@ -163,7 +163,7 @@ If `/etc/amc/auth` is missing it builds the image, starts nothing and ends green
     which the owner reads in the History page and in the publish run's log before they go anywhere.
   - **Edits waiting too long, or the VPS volume lost.** Unpublished edits exist only on the VPS volume until published;
     deploy-editor refuses to overwrite them. Publish often.
-  - **Password guessing** on the open internet: hash, lockout, long password (16+ characters advised).
+  - **Password guessing** on the open internet: hash, lockout, password of at least 9 characters (12+ advised; owner, 2026-12-17).
   - **Server down** is not a content risk: the sites are static and do not need it.
   - **Prompt edits change ids** (section 5); learners' saved progress on that item is lost. The warning is the guard.
   - A bug in the editor code is not shipped to learners: it is in `content-editor/`, a different repo from the content, off the games' deploy path (below).

@@ -34,7 +34,7 @@ test('hash-password reads stdin, prints only the line, never the password', asyn
   assert.ok(await checkPassword(h, pw));
   // refused: short, mismatch
   let s = spawnSync('node', [path.join(__dirname, '..', 'server.js'), 'hash-password'], { input: 'owner\nshort\nshort\n', encoding: 'utf8' });
-  assert.notStrictEqual(s.status, 0); assert.match(s.stderr, /at least 12/);
+  assert.notStrictEqual(s.status, 0); assert.match(s.stderr, /at least 9/);
   s = spawnSync('node', [path.join(__dirname, '..', 'server.js'), 'hash-password'], { input: `owner\n${pw}\n${pw}x\n`, encoding: 'utf8' });
   assert.notStrictEqual(s.status, 0); assert.match(s.stderr, /differ/);
   // to a file: mode 0600

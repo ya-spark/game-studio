@@ -68,7 +68,7 @@ async function run(args) {
   }
   if (user === '' || /[:\r\n]/.test(user)) throw new Error('the user name is empty or has a colon');
   if (a !== b) throw new Error('the two passwords differ');
-  if (Array.from(a).length < 12) throw new Error('use at least 12 characters (16 or more is advised)');
+  if (Array.from(a).length < 9) throw new Error('use at least 9 characters (12 or more is advised)');
   const line = `${user}:${await hashPassword(a, PBKDF2_ITERATIONS)}\n`;
   if (outFile) {
     fs.writeFileSync(outFile, line, { mode: 0o600 });
