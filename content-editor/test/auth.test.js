@@ -81,7 +81,7 @@ test('message form', () => {
 test('allow list', () => {
   const want = {
     'skills.yaml': true, 'packs/a/a.csv': true, 'packs/a/a.json': true, 'packs/a/a.ids': true,
-    'packs/a/a.lesson.json': false, 'packs/b/a.csv': false, 'topics.yaml': false, 'factory.lock': false,
+    'packs/a/a.lesson.json': true, 'packs/b/a.lesson.json': false, 'packs/a/b.lesson.json': false, 'packs/a/a.lesson.json.bak': false, 'packs/b/a.csv': false, 'topics.yaml': false, 'factory.lock': false,
     'editor/server.js': false, 'packs/a/assets/x.png': false, '../x': false, 'catalogue.json': false,
   };
   for (const [p, ok] of Object.entries(want)) assert.strictEqual(allowedPath('a', p), ok, p);

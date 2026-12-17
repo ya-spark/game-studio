@@ -100,7 +100,7 @@ class Repo {
 // The allow list (spec section 6): the pack's own three files and skills.yaml.
 function allowedPath(packID, p) {
   if (p === 'skills.yaml') return true;
-  return ['.csv', '.json', '.ids'].some((ext) => p === `packs/${packID}/${packID}${ext}`);
+  return ['.csv', '.json', '.ids', '.lesson.json'].some((ext) => p === `packs/${packID}/${packID}${ext}`);
 }
 
 module.exports = { Repo, OK_SHA, UPSTREAM_REF, allowedPath };

@@ -46,10 +46,10 @@ async function readLog(repo, ...args) {
     if (rec.trim() === '') continue;
     const parts = rec.split(FS);
     if (parts.length < 4) continue;
-    const e = { commit: parts[0], time: parts[1], pack: '', ...parseBody(parts[2]) };
+    const e = { commit: parts[0], time: parts[1], pack: '', lesson: false, ...parseBody(parts[2]) };
     for (const f of parts.slice(3).join(FS).split('\n')) {
       const m = PACK_PATH.exec(f.trim());
-      if (m) { e.pack = m[1]; break; }
+      if (m) { e.pack = e.pack || m[1]; if (f.trim().endsWith('.lesson.json')) e.lesson = true; }
     }
     all.push(e);
   }
@@ -76,7 +76,7 @@ async function unpublished(repo) {
   return list.reverse().filter((e) => !(e.editId && done.has(e.editId)));
 }
 
-const publicEdit = (e) => ({ commit: e.commit, editId: e.editId, time: e.time, message: e.message, pack: e.pack, user: e.user, isUndo: e.isUndo });
+const publicEdit = (e) => ({ commit: e.commit, editId: e.editId, time: e.time, message: e.message, pack: e.pack, user: e.user, isUndo: e.isUndo, lesson: !!e.lesson });
 
 // What the publish workflow reads over SSH: the edits and one patch stream (git am) with all of them.
 async function exportEdits(repo) {

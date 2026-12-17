@@ -15,6 +15,17 @@ const ROW_NO = /^row (\d+):\s*(.*)$/;
 const FIELD_NAMES = ['prompt', 'options', 'correct', 'steps', 'pairs', 'answer', 'hint', 'letters', 'categories', 'items', 'tolerance', 'unit', 'expression', 'explanation', 'difficulty', 'gaps', 'text', 'type', 'topic', 'image', 'audio', 'skill', 'id'];
 const FIELD_RES = FIELD_NAMES.map((f) => [f, new RegExp(`(^|[^a-z_])"?${f}"?([^a-z_]|$)`)]);
 
+// Lesson checker lines: `ERROR [code] [section N ][lesson ]<path>.lesson.json message` (no colon after the path).
+const LESSON_LINE = /^(ERROR|WARN)\s+\[([A-Za-z0-9_]+)\]\s+(?:section (\d+)\s+)?(?:lesson\s+)?(\S+\.lesson\.json)\s+(.*)$/;
+const LESSON_FIELDS = [['title', 'title'], ['summary', 'summary'], ['heading', 'heading'], ['paragraph', 'text'], ['step', 'steps'], ['problem', 'problem'], ['answer', 'answer'],
+  ['tip', 'text'], ['term', 'keyTerms'], ['meaning', 'keyTerms'], ['alt', 'alt'], ['diagram', 'diagram'], ['readMinutes', 'readMinutes'], ['count', 'count']];
+function lessonField(msg) {
+  const low = msg.toLowerCase();
+  let best = '', at = low.length + 1;
+  for (const [w, f] of LESSON_FIELDS) { const i = low.indexOf(w.toLowerCase()); if (i >= 0 && i < at) { best = f; at = i; } }
+  return best;
+}
+
 function guessField(msg) {
   let best = '', at = msg.length + 1;
   for (const [f, re] of FIELD_RES) {
@@ -29,6 +40,15 @@ function parseIssues(out, packID, rowBase, scope) {
   const errs = [], warns = [], others = [];
   for (let line of out.split('\n')) {
     line = line.replace(/\r+$/, '');
+    const lm = LESSON_LINE.exec(line);
+    if (lm) {
+      const is = issue(lm[2], lm[5], { item: lm[3] ? parseInt(lm[3], 10) : 0, where: lm[4], lesson: true });
+      is.field = lessonField(is.message);
+      is.pack = is.where.endsWith(`/${packID}.lesson.json`);
+      if (lm[1] === 'ERROR') (is.pack ? errs : others).push(is);
+      else if (is.pack) warns.push(is);
+      continue;
+    }
     const m = ISSUE_LINE.exec(line);
     if (!m) continue;
     const is = issue(m[2], m[4], { where: m[3] });
@@ -104,4 +124,12 @@ async function checkPack(cfg, work, packID, csvText, rowBase, scope) {
   return res2;
 }
 
-module.exports = { issue, pub, pubList, parseIssues, guessField, checkPack, validateWork, packJSONFiles };
+// Runs `validate-lessons` over one lesson file in the work copy. Returns { errors, warnings, raw } (this lesson only).
+async function validateLessonFile(cfg, work, packID) {
+  const file = path.join(work, 'packs', packID, packID + '.lesson.json');
+  const { out } = await runTool(work, [...checkerArgs(cfg), 'validate-lessons', file, '--root', work]);
+  if (!/lesson\(s\):/.test(out)) throw new Error('the checker gave no summary line: ' + firstLines(out, 3));
+  return { raw: out, ...parseIssues(out, packID, 0, '') };
+}
+
+module.exports = { validateLessonFile, issue, pub, pubList, parseIssues, guessField, checkPack, validateWork, packJSONFiles };

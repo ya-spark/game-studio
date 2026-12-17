@@ -11,6 +11,7 @@ const { validMessage, checkItemsShape, validateItems, save } = require('./save')
 const { history, undo } = require('./history');
 const { unpublished, publicEdit } = require('./edits');
 const { isObj } = require('./items');
+const { readLesson, validateLesson, saveLesson } = require('./lesson');
 
 const COOKIE = 'amc_session';
 const MAX_BODY = 512 * 1024;
@@ -194,8 +195,35 @@ function createApp(cfg) {
       }
       return outcome(res, await save(svc, s.user, p.id, b.base, b.message, b.items));
     })],
-    ['GET', '/history', guard(false, async (req, res) => {
-      try { return sendJSON(res, 200, await history(svc, 10)); } catch { return fail(res, 500, 'Cannot read the history.'); }
+    ['GET', '/packs/:id/lesson', guard(false, async (req, res, s, p) => {
+      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      let d;
+      try { d = await repo.rw.withRead(async () => { const l = readLesson(cfg.repoDir, p.id); return l ? { lesson: l, base: repo.tipSHA } : null; }); } catch { return fail(res, 500, 'Cannot read the lesson.'); }
+      if (!d) return fail(res, 404, 'This pack has no lesson.');
+      return sendJSON(res, 200, d);
+    })],
+    ['POST', '/packs/:id/lesson/validate', guard(true, async (req, res, s, p) => {
+      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      const v = await jsonBody(req, res);
+      if (!v) return undefined;
+      let r;
+      try { r = await validateLesson(svc, p.id, v.lesson, v.markUpdated === true); } catch (e) { return fail(res, 500, 'The checker could not run: ' + e.message); }
+      return sendJSON(res, 200, { ok: r.errors.length === 0, errors: pubList(r.errors), warnings: pubList(r.warnings) });
+    })],
+    ['PUT', '/packs/:id/lesson', guard(true, async (req, res, s, p) => {
+      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      const v = await jsonBody(req, res);
+      if (!v) return undefined;
+      const message = typeof v.message === 'string' ? v.message : '';
+      if (!validMessage(message)) {
+        return sendJSON(res, 422, { errors: pubList([issue('message', 'The commit message needs 3 to 120 characters on one line.', { field: 'message' })]), warnings: [] });
+      }
+      return outcome(res, await saveLesson(svc, s.user, p.id, typeof v.base === 'string' ? v.base : '', message, v.lesson, v.markUpdated === true));
+    })],
+    ['GET', '/history', guard(false, async (req, res, s, p, url) => {
+      const num = (k, d, max) => { const n = parseInt(url.searchParams.get(k) || '', 10); return Number.isInteger(n) && n >= 0 ? Math.min(n, max) : d; };
+      const limit = Math.max(1, num('limit', 10, 51)), offset = num('offset', 0, 900);
+      try { return sendJSON(res, 200, await history(svc, limit, offset)); } catch { return fail(res, 500, 'Cannot read the history.'); }
     })],
     ['GET', '/unpublished', guard(false, async (req, res) => {
       try {

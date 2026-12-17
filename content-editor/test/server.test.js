@@ -431,3 +431,100 @@ withEnv('items that are not objects are a bad request', async (e) => {
   const r = await e.do('POST', `/packs/${TEST_PACK}/validate`, { items: [1, 2] });
   assert.strictEqual(r.code, 400);
 });
+
+// ---------- lessons and history paging ----------
+const LESSON_FILE = (e) => path.join(e.cfg.repoDir, 'packs', TEST_PACK, TEST_PACK + '.lesson.json');
+
+withEnv('lesson: read, check, save (version only when asked), history, undo, only the lesson file changes', async (e) => {
+  assert.strictEqual((await e.do('GET', `/packs/${TEST_PACK}/lesson`)).code, 401);
+  await e.login();
+  let r = await e.do('GET', `/packs/${TEST_PACK}/lesson`);
+  assert.strictEqual(r.code, 200, JSON.stringify(r.m));
+  const { lesson, base } = r.m;
+  const v0 = lesson.version;
+  assert.ok(Array.isArray(lesson.sections));
+  // a pack without a lesson, and an unknown pack
+  const nolesson = fs.readdirSync(path.join(e.cfg.repoDir, 'packs')).find((d) => /^maths_/.test(d) && !fs.existsSync(path.join(e.cfg.repoDir, 'packs', d, d + '.lesson.json')) && fs.existsSync(path.join(e.cfg.repoDir, 'packs', d, d + '.json')));
+  assert.strictEqual((await e.do('GET', `/packs/${nolesson}/lesson`)).code, 404);
+  assert.strictEqual((await e.do('GET', '/packs/nope/lesson')).code, 404);
+  // CSRF and origin on the changing calls
+  assert.strictEqual((await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base, message: 'abc', lesson }, { 'X-CSRF': 'nope' })).code, 403);
+  assert.strictEqual((await e.do('POST', `/packs/${TEST_PACK}/lesson/validate`, { lesson }, { Origin: 'https://evil.test' })).code, 403);
+  // a bad lesson: the checker says which section, and a save is refused (nothing committed)
+  const bad = JSON.parse(JSON.stringify(lesson));
+  bad.sections[0].heading = 'x';
+  r = await e.do('POST', `/packs/${TEST_PACK}/lesson/validate`, { lesson: bad });
+  assert.strictEqual(r.code, 200);
+  assert.strictEqual(r.m.ok, false);
+  assert.ok(r.m.errors.some((x) => x.item === 1 && /heading/i.test(x.message)), JSON.stringify(r.m.errors));
+  r = await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base, message: 'Bad one', lesson: bad });
+  assert.strictEqual(r.code, 422);
+  assert.strictEqual(e.svc.repo.tip(), base);
+  // a good edit without the version box: version stays; the id and pack the page sent are ignored
+  const good = JSON.parse(JSON.stringify(lesson));
+  good.title = lesson.title + ' (edited)';
+  good.id = 'other.lesson'; good.pack = 'other'; good.version = 99;
+  r = await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base, message: 'Reword the title', lesson: good });
+  assert.strictEqual(r.code, 200, JSON.stringify(r.m));
+  let disk = JSON.parse(fs.readFileSync(LESSON_FILE(e), 'utf8'));
+  assert.strictEqual(disk.version, v0);
+  assert.strictEqual(disk.id, TEST_PACK + '.lesson');
+  assert.strictEqual(disk.pack, TEST_PACK);
+  assert.strictEqual(disk.title, good.title);
+  assert.strictEqual(sh(e.cfg.repoDir, 'git', 'show', '--name-only', '--format=', 'HEAD'), `packs/${TEST_PACK}/${TEST_PACK}.lesson.json`);
+  // with the box: version + 1
+  const r2 = await e.do('GET', `/packs/${TEST_PACK}/lesson`);
+  const again = r2.m.lesson; again.title = lesson.title + ' (edited twice)';
+  r = await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base: r2.m.base, message: 'Mark updated', lesson: again, markUpdated: true });
+  assert.strictEqual(r.code, 200, JSON.stringify(r.m));
+  disk = JSON.parse(fs.readFileSync(LESSON_FILE(e), 'utf8'));
+  assert.strictEqual(disk.version, v0 + 1);
+  // no change is a no-change
+  const r3 = await e.do('GET', `/packs/${TEST_PACK}/lesson`);
+  r = await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base: r3.m.base, message: 'Nothing', lesson: r3.m.lesson });
+  assert.strictEqual(r.code, 200);
+  assert.strictEqual(r.m.noChange, true);
+  // history shows it as a lesson edit and it appears as unpublished; undo reverts the file
+  const hist = (await e.do('GET', '/history')).m;
+  assert.strictEqual(hist[0].lesson, true);
+  assert.strictEqual(hist[0].pack, TEST_PACK);
+  assert.ok((await e.do('GET', '/unpublished')).m.edits.some((x) => x.lesson === true));
+  r = await e.do('POST', `/history/${hist[0].commit}/undo`, {});
+  assert.strictEqual(r.code, 200, JSON.stringify(r.m));
+  assert.strictEqual(JSON.parse(fs.readFileSync(LESSON_FILE(e), 'utf8')).version, v0);
+  // a lesson save while the file changed after the page's base: 409
+  const st = await e.do('GET', `/packs/${TEST_PACK}/lesson`);
+  const stale = st.m.base;
+  const x = st.m.lesson; x.title = 'Another title';
+  assert.strictEqual((await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base: stale, message: 'First', lesson: x })).code, 200);
+  const y = JSON.parse(JSON.stringify(x)); y.title = 'A third title';
+  r = await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base: stale, message: 'Second', lesson: y });
+  assert.strictEqual(r.code, 409);
+  assert.ok(r.m.theirs && r.m.theirs.lesson);
+  // not an object / no sections / not a commit id
+  assert.strictEqual((await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base: stale, message: 'abc', lesson: 'x' })).code, 422);
+  assert.strictEqual((await e.do('PUT', `/packs/${TEST_PACK}/lesson`, { base: 'zz', message: 'abc', lesson: x })).code, 422);
+});
+
+withEnv('lesson: a question save does not touch the lesson and the lesson file is not read as a pack', async (e) => {
+  await e.login();
+  const before = fs.readFileSync(LESSON_FILE(e), 'utf8');
+  const [items, base] = await e.pack(TEST_PACK);
+  items[0].explanation += ' (q)';
+  assert.strictEqual((await e.do('PUT', '/packs/' + TEST_PACK, { base, message: 'Question edit', items })).code, 200);
+  assert.strictEqual(fs.readFileSync(LESSON_FILE(e), 'utf8'), before);
+});
+
+withEnv('history pages with offset and limit', async (e) => {
+  await e.login();
+  for (let i = 0; i < 3; i++) {
+    const [items, base] = await e.pack(TEST_PACK);
+    items[0].explanation = 'edit ' + i;
+    assert.strictEqual((await e.do('PUT', '/packs/' + TEST_PACK, { base, message: 'Edit number ' + i, items })).code, 200);
+  }
+  const all = (await e.do('GET', '/history?limit=50')).m;
+  assert.strictEqual(all.length, 3);
+  const page = (await e.do('GET', '/history?limit=2&offset=1')).m;
+  assert.deepStrictEqual(page.map((x) => x.commit), all.slice(1, 3).map((x) => x.commit));
+  assert.strictEqual((await e.do('GET', '/history?limit=abc&offset=-5')).m.length, 3);
+});

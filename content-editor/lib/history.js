@@ -8,15 +8,15 @@ const { readLog, unpublished, newEditId, editMessage } = require('./edits');
 
 // The last n commits made by the editor (author editor@activemindcraft.com), newest first. Each says whether it
 // is published yet (published: it is in the content loaded from GitHub, or the publish workflow marked it).
-async function history(svc, n) {
+async function history(svc, n, offset = 0) {
   const pending = new Set((await unpublished(svc.repo)).map((e) => e.commit));
   return svc.repo.rw.withRead(async () => {
-    let all = await readLog(svc.repo, '-n', '200', '--author=editor@activemindcraft.com');
+    let all = await readLog(svc.repo, '-n', '1000', '--author=editor@activemindcraft.com');
     const revertedEdit = new Set(all.map((e) => e.revertsEdit).filter(Boolean));
     const revertedSha = all.map((e) => e.revertsSha).filter(Boolean);
-    if (all.length > n) all = all.slice(0, n);
+    all = all.slice(offset, offset + n);
     return all.map((e) => ({
-      commit: e.commit, editId: e.editId, time: e.time, message: e.message, pack: e.pack, user: e.user, isUndo: e.isUndo,
+      commit: e.commit, editId: e.editId, time: e.time, message: e.message, pack: e.pack, user: e.user, isUndo: e.isUndo, lesson: !!e.lesson,
       undone: (e.editId !== '' && revertedEdit.has(e.editId)) || revertedSha.some((s) => e.commit.startsWith(s)),
       published: !pending.has(e.commit),
     }));
