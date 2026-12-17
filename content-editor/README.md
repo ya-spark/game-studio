@@ -56,7 +56,15 @@ node server.js sync /tmp/amc/remote.git                            # what the de
 AMC_AUTH_FILE=/tmp/amc/auth AMC_LOG=/tmp/amc/edits.log AMC_ORIGIN=http://127.0.0.1:7100 AMC_INSECURE_COOKIE=1 node server.js
 ```
 
+## Addresses
+`/editor/` (pack list, filters in `?subject=&year=&topic=&q=`), `/editor/packs/<id>`, `/editor/history`. The server returns the
+same app shell for any extension-less path under `/editor/`; the browser routes (history API). Sign-in shows at the same
+address and the same view opens afterwards (no return parameter). Added 17 Dec 2026, 6:10 pm AEDT.
+
 ## Tests
+Browser checks (Playwright Chromium, phone and laptop, deep links, back/forward, unsaved warning):
+`NODE_PATH=$(npm root -g) AMC_TEST_CHECKER=... node test/browser-check.js [screenshot dir]`.
+
 `AMC_TEST_CHECKER=/path/to/content_cli node --test test/*.test.js` (`AMC_TEST_CONTENT` names the game-content checkout the tests copy; default `../game-content`; build the checker with `build-checker.sh`; without
 `AMC_TEST_CHECKER` the tests that need it are skipped; they also need `git` and `python3` with PyYAML). Tests use a
 throwaway bare repo cloned from the local checkout, never GitHub. They cover: all 160 packs write back byte for

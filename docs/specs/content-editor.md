@@ -16,6 +16,15 @@ Not a goal: new packs, new topics, images or audio, price tiers, apps, Science (
   Champion, Mind, Ember, Presto).
 
 ## 3. Screens
+
+**Addresses (17 Dec 2026, 6:10 pm AEDT).** Every view has its own address, clean paths via the history API:
+`/editor/` (pack list; filters in the query: `?subject=&year=&topic=&q=`), `/editor/packs/<id>` (one pack),
+`/editor/history`. Anything else under `/editor/` shows "Page not found". The server answers any extension-less
+GET under `/editor/` that is not an API path or a file with the same app shell (files with an extension that do
+not exist stay 404; the page loads its css and js by absolute path). Links are real anchors (open in a new tab,
+copy the link); back and forward work; refresh or a pasted link reopens that view. A signed-out visitor sees
+sign-in at the same address and, after signing in, the same view opens: there is no return parameter, so no open
+redirect. Leaving a pack with unsaved changes (link, back button) asks first; closing the tab already warned.
 1. **Login.** Username, password, Sign in. Wrong password shows one plain line. Locked shows "Try again in N minutes".
 2. **Pack list.** Table of packs: title, subject, year, topic, item count, last edited. Filters: subject (Maths,
    English), year (F to 12), topic (depends on year), a text box on title. Click a row to open it.
