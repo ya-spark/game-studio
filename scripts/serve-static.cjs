@@ -55,14 +55,19 @@ function indexPage() {
     `<title>Active Mind Craft</title><h1>Active Mind Craft</h1><p>The games are being set up. Please come back soon.</p>`;
 }
 
-// Friendly page for unknown addresses (instead of a bare "Not Found").
+// Styled page for unknown addresses: the logo, a short sentence and a way home (B-20 point 7).
 function notFound(res, headers) {
-  const body = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>Page not found</title><style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;` +
-    `background:#0f1226;color:#eef;font-family:system-ui,sans-serif;text-align:center}a{display:inline-block;margin-top:18px;` +
-    `padding:12px 28px;border-radius:999px;background:#ffd166;color:#222;font-weight:700;text-decoration:none}</style>` +
-    `<main><h1>We could not find that page</h1><p>It may have moved, or the address is mistyped.</p>` +
-    `<a href="${base}/">Games</a></main></html>`;
+  const body = `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<meta name="robots" content="noindex"><title>Page not found | Active Mind Craft</title><style>` +
+    `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;` +
+    `background:#101820;color:#eef2ff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}` +
+    `main{max-width:420px}img{display:block;margin:0 auto 24px;width:min(220px,56vw,30vh);height:auto}h1{margin:0 0 8px;font-size:1.6rem}` +
+    `p{margin:0 0 24px;color:#b9c3dd}a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 32px;` +
+    `border-radius:999px;background:#ffc24d;color:#101820;font-weight:800;font-size:1.1rem;text-decoration:none}` +
+    `a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head><body><main>` +
+    `<img src="${base}/_site/art/brand/logo-vertical-dark.svg" alt="Active Mind Craft" width="220" height="220">` +
+    `<h1>We could not find that page</h1><p>It may have moved, or the address has a typing mistake.</p>` +
+    `<a href="${base}/">All games</a></main></body></html>`;
   res.writeHead(404, { ...headers, 'Content-Type': MIME['.html'] }).end(body);
 }
 
