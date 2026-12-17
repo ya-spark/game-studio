@@ -25,6 +25,11 @@ not exist stay 404; the page loads its css and js by absolute path). Links are r
 copy the link); back and forward work; refresh or a pasted link reopens that view. A signed-out visitor sees
 sign-in at the same address and, after signing in, the same view opens: there is no return parameter, so no open
 redirect. Leaving a pack with unsaved changes (link, back button) asks first; closing the tab already warned.
+Round 2 (17 Dec 2026): the Packs link keeps the last list filters; `/editor/history/` also works; cancelling the
+leave prompt on back/forward restores the entry with `history.go` (no extra entries); one leave prompt at a time; a
+late answer of an earlier navigation cannot overwrite the current view; "Page not found" only for a 404 (other
+errors show the server's message with Try again); if the session runs out mid-edit, signing in again keeps the
+edited items.
 1. **Login.** Username, password, Sign in. Wrong password shows one plain line. Locked shows "Try again in N minutes".
 2. **Pack list.** Table of packs: title, subject, year, topic, item count, last edited. Filters: subject (Maths,
    English), year (F to 12), topic (depends on year), a text box on title. Click a row to open it.

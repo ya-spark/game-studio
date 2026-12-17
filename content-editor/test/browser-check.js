@@ -94,6 +94,60 @@ const PACK = 'maths_7_fractions_ratios';
       assert.match(path_(), /^\/editor\/(\?.*)?$/);
       ok(name + ': unsaved-change warning on link and on back');
 
+      // Packs link keeps the last list filters; /editor/history/ (trailing slash) opens History
+      await page.goto(`${base}/editor/?subject=maths`); await page.waitForSelector('table.packs');
+      await page.click('table.packs a.rowlink >> nth=0'); await page.waitForSelector('ol.items');
+      assert.strictEqual(await page.getAttribute('header.top a:has-text("Packs")', 'href'), '/editor/?subject=maths');
+      await page.click('header.top a:has-text("Packs")'); await page.waitForSelector('table.packs');
+      assert.strictEqual(path_(), '/editor/?subject=maths');
+      await page.goto(`${base}/editor/history/`); await page.waitForSelector('table.hist');
+      ok(name + ': Packs link keeps filters; trailing-slash history works');
+
+      // cancelling the leave prompt on back adds no history entries
+      await page.goto(`${base}/editor/?subject=maths`); await page.waitForSelector('table.packs');
+      await page.click('table.packs a.rowlink >> nth=0'); await page.waitForSelector('ol.items');
+      await page.click('ol.items li.item >> nth=0 >> button.main');
+      await page.fill('.editor textarea >> nth=0', 'edit to keep');
+      const hl = await page.evaluate(() => history.length);
+      const here0 = path_();
+      for (let k = 0; k < 2; k++) { await page.goBack(); await page.waitForSelector('.scrim'); await page.click('.scrim button:has-text("Cancel")'); await page.waitForTimeout(200); }
+      assert.strictEqual(path_(), here0);
+      assert.strictEqual(await page.evaluate(() => history.length), hl);
+      // forward must still be empty: a further forward does nothing, back still leaves after Leave
+      await page.goBack(); await page.waitForSelector('.scrim'); await page.click('.scrim button:has-text("Leave")'); await page.waitForSelector('table.packs');
+      assert.strictEqual(path_(), '/editor/?subject=maths');
+      ok(name + ': cancelled back adds no entries');
+
+      // session expires mid-edit: after signing in again the edited items are kept
+      await page.click('table.packs a.rowlink >> nth=0'); await page.waitForSelector('ol.items');
+      const packPath = path_();
+      await page.click('ol.items li.item >> nth=0 >> button.main');
+      await page.fill('.editor textarea >> nth=0', 'edit survives expiry');
+      await page.waitForTimeout(900); // let the check finish
+      await ctx.clearCookies();
+      await page.fill('.editor textarea >> nth=0', 'edit survives expiry 2'); // the next check gets 401
+      await page.waitForSelector('input[name=user]');
+      assert.strictEqual(path_(), packPath);
+      await page.fill('input[name=user]', 'owner'); await page.fill('input[name=password]', 'correct horse battery');
+      await page.click('button[type=submit]'); await page.waitForSelector('ol.items');
+      assert.match(await page.textContent('ol.items li.item >> nth=0'), /edit survives expiry 2/);
+      assert.match(await page.textContent('.banner'), /Unsaved changes/);
+      await page.click('button:has-text("Discard changes")'); await page.click('.scrim button:has-text("Discard")');
+      ok(name + ': edits survive session expiry and sign-in');
+
+      // a late answer of an earlier navigation does not overwrite the current view
+      await page.route('**/editor/api/packs/*', async (route) => { if (route.request().method() === 'GET') await new Promise((r) => setTimeout(r, 1200)); await route.continue(); });
+      await page.click('header.top a:has-text("History")');
+      await page.waitForSelector('table.hist');
+      await page.evaluate(() => { history.back(); });   // back to the pack (slow answer)
+      await page.waitForTimeout(150);
+      await page.click('header.top a:has-text("History")');
+      await page.waitForTimeout(1800);
+      assert.strictEqual(path_(), '/editor/history');
+      assert.ok(await page.isVisible('table.hist'), 'history still shown after the late pack answer');
+      await page.unroute('**/editor/api/packs/*');
+      ok(name + ': late response cannot overwrite the current view');
+
       // unknown pack and unknown page
       await page.goto(`${base}/editor/packs/nope`); await page.waitForSelector('h2');
       assert.match(await page.textContent('h2'), /not found/i);
