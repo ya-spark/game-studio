@@ -1,9 +1,9 @@
 # Content editor at activemindcraft.com/editor
 
-- Status: REWRITTEN IN NODE (Docker) 17 Dec 2026, 12:20 am AEDT (owner decision 16 Dec). Built, tested locally, not deployed: owner does the steps in `docs/queue/editor-setup-checklist.md`. (First Go build: game-content `34421ef`, 16 Dec 11:21 pm AEDT.)
+- Status: REWORKED TO PULL-AND-PUBLISH 17 Dec 2026, 5:10 pm AEDT (owner, in chat: "Yes, rework the editor now"). Built, tested locally, not deployed: owner does the steps in `docs/queue/editor-setup-checklist.md`. (First Go build: game-content `34421ef`, 16 Dec 11:21 pm AEDT; Node and Docker rewrite 17 Dec 12:20 am AEDT.)
 - Owner request (16 Dec 2026, in session): "I want an interface to see the content, modify it. It will be hosted as activemindcraft.com/editor. There a person can see the content and edit it as needed."
 - Spec: docs/specs/content-editor.md, drafted 16 Dec 2026, 6:06 pm AEDT.
-- Next step: owner runs the deploy-editor workflow, makes `/etc/amc/auth` (hash-password in a container), adds the Caddy route, runs the workflow again.
+- Next step: owner runs the deploy-editor workflow, makes `/etc/amc/auth` (hash-password in a container), adds the Caddy route, runs the workflow again; later runs publish-content-edits to make saved edits live.
 - Links: content lives in `game-content/` (packs `packs/<id>/<id>.csv` source, `.json`, `.ids`; `topics.yaml`, `skills.yaml`, `skill_names.yaml`); build and validate with `game_core` `content_cli` (`from-csv`, `validate`); web deploy is `deploy-games-web` (VPS, static files).
 
 ## What it is
@@ -17,8 +17,8 @@ A web page under `/editor` where a person browses every content pack (subject, y
 5. A save that fails the content checker is refused and the errors are shown; nothing is committed.
 
 ## Owner decisions (16 Dec 2026, later in session)
-- Code lives in `game-content/editor/` (private repo `ya-spark/game-content`, so the code stays private). The URL is `activemindcraft.com/editor` (not /amc).
-- Note: the editor's own commits go to `game-content`, which is the repo it lives in and the one `deploy-games-web` watches; the build must ignore `editor/` changes so editing the program does not redeploy the sites, and the editor commits only under `packs/` and the yaml files.
+- (Superseded 17 Dec 2026, 5:15 pm AEDT: code now lives in `content-editor/` in game-studio, see the Move section at the end.) Code lived in `game-content/editor/`. The URL is `activemindcraft.com/editor` (not /amc).
+- Note: the editor's own commits go to `game-content`, which is the repo it lives in and the one `deploy-games-web` watches; (moot since the move) the editor commits only under `packs/` and the yaml files.
 - A small server on the VPS is fine for /editor (the owner approved it).
 - The GitHub token: the owner puts it on the VPS. Claude never creates, holds or sees it.
 - /editor is served straight from the VPS, no Cloudflare in front.
@@ -39,7 +39,7 @@ A web page under `/editor` where a person browses every content pack (subject, y
 - Built slices 1 to 3 in `game-content/editor/`: server, web page, history and undo, deploy files, `build-checker.sh`.
 - Checker: compiled Dart `content_cli` works without Flutter (scratch pubspec with yaml, crypto, cryptography; `dart compile exe`), checks all 160 packs in 0.4 s.
 - Owner decision (16 Dec): no pin-moving workflow and no second token; the `bump-content-pin` workflow in game-studio (daily 6:43 am AEDT, existing `CROSS_REPO_TOKEN`) moves the `game-content` pin. Edits go live at the next daily run (or run it by hand). The scheduled session was deleted. 
-- Patch awaiting approval: `game-content/editor/patches/content-tip-ignores-editor.patch` (plan-games-web.sh and build_game.sh use the last content commit, so editor-only commits do not redeploy).
+- (Patch for editor-only commits dropped on 17 Dec 2026: the editor is not in game-content any more.)
 - Tested: Go tests against the real checker and a throwaway remote; Playwright at 390x844 and 1280x720 (login no scroll, filter, edit, bad item blocks Save, save, history, undo, no app names).
 - Owner still: VPS user, binaries, GitHub token (game-content only), password line, systemd unit, Caddy route.
 
@@ -50,3 +50,19 @@ A web page under `/editor` where a person browses every content pack (subject, y
 - The git token reaches git only through `GIT_ASKPASS` (`askpass.js` reads the file); `node server.js hash-password` never echoes or logs the password.
 - Daily pin move: the `bump-content-pin` workflow (6:43 am AEDT). Editor sudo rule and `install-release.sh` are gone.
 - Checked against the Go program on the same data: `/topics`, `/packs` and all 160 `/packs/<id>` answers equal; saves of 23 packs (every item type, edits, a new item, reorder) gave byte-identical csv, json, ids and skills.yaml.
+
+## Rework: pull and publish, no token on the VPS (17 Dec 2026, 5:10 pm AEDT)
+- Owner decision (in chat, 17 Dec 2026): the editor code is served by Node (page and API); `game-content` is pulled onto the VPS by a workflow; a separate manual workflow commits and pushes content changes to GitHub. "Yes, rework the editor now."
+- Why: the VPS held a GitHub token that could write `game-content`. Now a break-in on the VPS cannot push anything.
+- Editor (`game-content/editor`): `askpass.js`, the token file and every push are gone (`lib/repo.js`, `save.js`, `history.js`). Saves and undos run the real checker (`content_cli` plus `gen_skills.py`) in a temp worktree and, only if it passes, commit to the VPS working copy's `main` (refused with the errors otherwise). Each commit has `Edit-Id:`; an undo has `Reverts-Edit:`.
+- New commands in the container: `node server.js unpublished [--json|--count]`, `export` (JSON with a patch), `mark-published ID...`, `sync SOURCE` (loads a bundle, refuses with exit 4 if edits are unpublished), `check-tree DIR`. New API `GET /unpublished`; History shows Published or Not published.
+- deploy-editor (workflow and `scripts/deploy-editor.sh`): checks out `game-content` main with history, ships a git bundle, refuses before touching anything if edits are unpublished (exit 4, red run), else stops the editor, runs `sync`, starts it, health check and rollback as before. Missing `/etc/amc/auth`: still exit 0 with a warning. Tested with a stubbed docker: `scripts/test-deploy-editor.sh`.
+- publish-content-edits (new, `.github/workflows/publish-content-edits.yml`): manual, owner only; reads edits over SSH (`scripts/editor-vps.sh`), `git am` as `Content editor <editor@activemindcraft.com>`, checker over the whole tree, pushes `game-content` main, moves and pushes the pin, marks the edits published. `bump-content-pin` stays as a fallback.
+- Tests: `node --test` (27, with the real checker) includes: no remote and no token, refused bad save leaves HEAD unchanged, unpublished list, export, `git am` on a clone, mark-published, deploy sync refusing then accepting, undo across a publish, `check-tree` pass and fail. Playwright Chromium at 390x844 and 1280x720: sign in, edit, save, History with the unpublished note, undo; login does not scroll.
+- Not tested here: a real Docker build and run, SSH to the VPS, the two workflows on GitHub (first runs are the test), Caddy, a real `git am` conflict on GitHub.
+
+## Move to content-editor/ (17 Dec 2026, 5:15 pm AEDT)
+- Owner (in chat): "Create a folder in games studio for now"; "I wanted editor code and content separated so that the deploy, push pull works independently".
+- The editor code (`server.js`, `lib/`, `web/`, `test/`, `Dockerfile`, `deploy/`, `build-checker.sh`) is `content-editor/` at the root of game-studio. `game-content/editor/` is deleted (game-content main first, then the pin here). The patches folder is dropped.
+- deploy-editor: also runs on `content-editor/**` and `scripts/deploy-editor.sh` changes and on game-content pin moves; unpublished edits on such a push give a green warning, by hand a red run (`DEPLOY_REFUSAL=warn`). publish-content-edits and the tests use the new paths (`AMC_TEST_CONTENT` names the game-content checkout for the tests).
+- Tests: `node --test` 27 of 27 with the real checker (Dart 3.13.7), `scripts/test-deploy-editor.sh` 26 checks (stubbed docker, ssh and scp), Playwright Chromium at 390x844 and 1280x720 (details in `docs/QUEUE-LOG.md`).

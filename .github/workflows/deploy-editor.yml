@@ -1,10 +1,17 @@
-# Builds the content editor (game-content/editor: Node server + compiled Dart checker), tests it and runs it in a Docker
-# container on the VPS. Starts by hand (Actions, deploy-editor, Run workflow) or when the game-content pin moves (the
-# daily pin move). Owner decision 16 Dec 2026: lives here, so the VPS secrets stay in this repo only. Uses the same repo
+# Builds the content editor (content-editor/ in this repo: Node server + compiled Dart checker), tests it and runs it in a
+# Docker container on the VPS. Starts by hand (Actions, deploy-editor, Run workflow), when the editor code changes
+# (content-editor/**), or when the game-content pin moves (new content, including a publish-content-edits push): the
+# editor must always work on the content that is live, or its edits would not apply cleanly later. Editor code and
+# content are separate (owner, 17 Dec 2026), so a code change redeploys only the editor, never the games.
+# A pin move or a code push that finds unpublished edits ends green with a warning (nothing changed on the VPS; a red
+# run on every content pin would be noise); by hand it is a red run with the same message. Uses the same repo
 # secrets as deploy-games-web (CROSS_REPO_TOKEN, VPS_SSH_KEY, VPS_SSH_HOST, VPS_SSH_USER, VPS_SSH_KNOWN_HOSTS).
 # No sudo and no systemd: scripts/deploy-editor.sh does what scripts/deploy-games-web.sh does for the games (scp a bundle,
 # docker build and `docker compose up -d` on the VPS, health check, roll back to the previous image if it is not healthy).
-# If /etc/amc/auth or /etc/amc/github-token is missing on the VPS the run ends green with a warning.
+# The VPS holds NO GitHub token (owner decision 16 Dec 2026, pull-and-publish): this workflow pulls the latest game-content
+# (main, with history, as a git bundle) onto the VPS working copy and restarts the container. It refuses, with a clear
+# message and nothing changed, if edits saved in the editor are not published yet; the manual publish-content-edits
+# workflow publishes them. If /etc/amc/auth is missing on the VPS the run ends green with a warning.
 name: deploy-editor
 
 on:
@@ -12,6 +19,8 @@ on:
     branches: [main]
     paths:
       - game-content
+      - content-editor/**
+      - scripts/deploy-editor.sh
       - .github/workflows/deploy-editor.yml
   workflow_dispatch:
     inputs:
@@ -38,15 +47,13 @@ jobs:
         with:
           token: ${{ secrets.CROSS_REPO_TOKEN }}
           submodules: false
-      - name: Read the game-content pin
-        id: pin
-        run: echo "sha=$(git rev-parse HEAD:game-content)" >> "$GITHUB_OUTPUT"
-
-      # game-content is private: check it out with the token (a plain `git submodule update` has no credentials).
+      # game-content is private: check out main (the latest published content) with its whole history, using the
+      # token here on the runner. The VPS never gets a token; it gets a git bundle of this checkout.
       - uses: actions/checkout@v4
         with:
           repository: ya-spark/game-content
-          ref: ${{ steps.pin.outputs.sha }}
+          ref: main
+          fetch-depth: 0
           token: ${{ secrets.CROSS_REPO_TOKEN }}
           path: game-content
 
@@ -74,20 +81,24 @@ jobs:
           FACTORY_DIR: ${{ github.workspace }}/factory-for-editor
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          bash game-content/editor/build-checker.sh "$RUNNER_TEMP/out/content_cli"
+          bash content-editor/build-checker.sh "$RUNNER_TEMP/out/content_cli"
 
       # The server tests use the real checker, and gen_skills.py (python3 with PyYAML, which the runner has).
       - name: Test the server
-        working-directory: game-content/editor
+        working-directory: content-editor
         env:
+          AMC_TEST_CONTENT: ${{ github.workspace }}/game-content
           AMC_TEST_CHECKER: ${{ runner.temp }}/out/content_cli
         run: |
           python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y python3-yaml
           node --version
           node --test test/*.test.js
 
-      - name: Check the deploy script
-        run: bash -n scripts/deploy-editor.sh && DRY_RUN=1 bash scripts/deploy-editor.sh "$RUNNER_TEMP/out/content_cli"
+      - name: Check the deploy script (syntax, stubbed-docker test, dry run)
+        run: |
+          bash -n scripts/deploy-editor.sh
+          bash scripts/test-deploy-editor.sh
+          DRY_RUN=1 bash scripts/deploy-editor.sh "$RUNNER_TEMP/out/content_cli"
 
       - name: Deploy to the VPS (docker build and compose up, over SSH)
         if: ${{ !inputs.dry_run }}
@@ -103,6 +114,8 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/web_vps_key
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # On a push (a pin move or a code change) unpublished edits are a warning; by hand they are a failure.
+          [ "${{ github.event_name }}" = push ] && export DEPLOY_REFUSAL=warn
           export VPS_HOST="$SSH_HOST" VPS_USER="$SSH_USER" VPS_SSH_KEY_PATH="$HOME/.ssh/web_vps_key"
           bash scripts/deploy-editor.sh "$RUNNER_TEMP/out/content_cli"
           rm -f ~/.ssh/web_vps_key

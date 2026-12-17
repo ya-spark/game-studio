@@ -1,0 +1,183 @@
+# Publishes the content edits saved in the editor (https://activemindcraft.com/editor/). By hand only (Actions,
+# publish-content-edits, Run workflow), owner only.
+#
+# The editor on the VPS holds no GitHub token: saves are commits in its working copy of game-content. This workflow
+#   1. reads the unpublished edits from the VPS over SSH (scripts/editor-vps.sh, secrets VPS_SSH_*),
+#   2. applies them on top of game-content main as 'Content editor <editor@activemindcraft.com>' (git am),
+#   3. runs the real checker over the whole result (content_cli validate on every pack, gen_skills.py --check),
+#   4. pushes game-content main, then moves the game-content pin here and pushes it (CROSS_REPO_TOKEN, so the push
+#      starts deploy-games-web and deploy-editor),
+#   5. tells the editor those edits are published.
+# Nothing is pushed if the checker fails. dry_run stops after step 3. bump-content-pin stays as a fallback.
+name: publish-content-edits
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Apply and check only; push nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-content-edits
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.actor == 'yaseengem'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          submodules: false
+
+      # game-content is private: main with its whole history, checked out with the token (also used for the push).
+      - uses: actions/checkout@v4
+        with:
+          repository: ya-spark/game-content
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.CROSS_REPO_TOKEN }}
+          path: game-content
+
+      - name: Read the unpublished edits from the VPS
+        id: edits
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+          SSH_USER: ${{ secrets.VPS_SSH_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          bash scripts/editor-vps.sh export > "$RUNNER_TEMP/edits.json"
+          node -e '
+            const fs = require("fs"), t = process.env.RUNNER_TEMP;
+            const e = JSON.parse(fs.readFileSync(t + "/edits.json", "utf8"));
+            fs.writeFileSync(t + "/edits.mbox", e.patch);
+            fs.writeFileSync(t + "/edit-ids.txt", e.editIds.join("\n") + (e.editIds.length ? "\n" : ""));
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "count=" + e.count + "\n");
+            for (const x of e.edits) console.log(`${x.time}  ${x.pack || "-"}  ${x.message}  (${x.user})`);
+            console.log(e.count + " unpublished edit(s)");
+          '
+
+      - name: Nothing to publish
+        if: steps.edits.outputs.count == '0'
+        run: |
+          echo "Nothing to publish: every saved edit is already on GitHub." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Apply the edits on top of game-content main
+        if: steps.edits.outputs.count != '0'
+        working-directory: game-content
+        env:
+          COUNT: ${{ steps.edits.outputs.count }}
+        run: |
+          set -euo pipefail
+          git config user.name "Content editor"
+          git config user.email "editor@activemindcraft.com"
+          before=$(git rev-parse HEAD)
+          if ! git am --quiet --3way "$RUNNER_TEMP/edits.mbox"; then
+            git am --abort || true
+            echo "::error title=Edits do not apply::The saved edits no longer apply cleanly on game-content main (it changed the same files). Nothing was pushed. Resolve by hand, or undo the edit in the editor."
+            exit 1
+          fi
+          made=$(git rev-list --count "$before..HEAD")
+          [ "$made" = "$COUNT" ] || { echo "::error::expected $COUNT commits, git am made $made"; exit 1; }
+          for id in $(cat "$RUNNER_TEMP/edit-ids.txt"); do
+            git log "$before..HEAD" --format=%B | grep -qx "Edit-Id: $id" || { echo "::error::edit $id is missing after git am"; exit 1; }
+          done
+          git log --format='%h %an <%ae> %s' "$before..HEAD"
+
+      - name: Read the pinned game-factory commit
+        if: steps.edits.outputs.count != '0'
+        id: lock
+        run: echo "sha=$(tr -d '[:space:]' < game-content/factory.lock)" >> "$GITHUB_OUTPUT"
+
+      # game-factory is public: no token needed.
+      - uses: actions/checkout@v4
+        if: steps.edits.outputs.count != '0'
+        with:
+          repository: ya-spark/game-factory
+          ref: ${{ steps.lock.outputs.sha }}
+          path: factory-for-editor
+
+      - uses: actions/setup-node@v4
+        if: steps.edits.outputs.count != '0'
+        with:
+          node-version: "22"
+
+      - uses: dart-lang/setup-dart@v1
+        if: steps.edits.outputs.count != '0'
+        with:
+          sdk: stable
+
+      - name: Build the checker
+        if: steps.edits.outputs.count != '0'
+        env:
+          FACTORY_DIR: ${{ github.workspace }}/factory-for-editor
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          bash content-editor/build-checker.sh "$RUNNER_TEMP/out/content_cli"
+
+      - name: Check the result (every pack, then skills.yaml)
+        if: steps.edits.outputs.count != '0'
+        env:
+          AMC_CHECKER: ${{ runner.temp }}/out/content_cli
+        run: |
+          set -euo pipefail
+          python3 -c 'import yaml' 2>/dev/null || sudo apt-get install -y python3-yaml
+          node content-editor/server.js check-tree game-content
+
+      - name: Push game-content main
+        if: steps.edits.outputs.count != '0' && !inputs.dry_run
+        id: push
+        working-directory: game-content
+        run: |
+          set -euo pipefail
+          if ! git push origin HEAD:main; then
+            echo "::error title=Push refused::game-content main moved while this ran. Nothing was lost; run the workflow again."
+            exit 1
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Move the game-content pin and push it
+        if: steps.edits.outputs.count != '0' && !inputs.dry_run
+        env:
+          SHA: ${{ steps.push.outputs.sha }}
+          COUNT: ${{ steps.edits.outputs.count }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git update-index --add --cacheinfo "160000,$SHA,game-content"
+          git commit -m "Move game-content pin to ${SHA:0:7} (published $COUNT content edit(s) from the editor)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      # The edits are on GitHub now. If this step fails nothing is wrong: the next deploy finds them by their Edit-Id.
+      - name: Tell the editor these edits are published
+        if: steps.edits.outputs.count != '0' && !inputs.dry_run
+        continue-on-error: true
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          SSH_HOST: ${{ secrets.VPS_SSH_HOST }}
+          SSH_USER: ${{ secrets.VPS_SSH_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: bash scripts/editor-vps.sh mark-published $(cat "$RUNNER_TEMP/edit-ids.txt")
+
+      - name: Summary
+        if: always() && steps.edits.outputs.count != '0'
+        env:
+          SHA: ${{ steps.push.outputs.sha }}
+          COUNT: ${{ steps.edits.outputs.count }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          now=$(TZ=Australia/Sydney date '+%-I:%M %p %Z on %-d %b %Y')
+          if [ "$DRY" = true ]; then echo "Dry run at $now: $COUNT edit(s) applied and checked; nothing pushed." >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$SHA" ]; then echo "Published $COUNT edit(s) at $now: game-content main is ${SHA:0:7}, the pin moved. deploy-games-web and deploy-editor start from the pin push." >> "$GITHUB_STEP_SUMMARY"
+          else echo "Not published ($now): see the failed step." >> "$GITHUB_STEP_SUMMARY"; fi

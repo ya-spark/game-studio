@@ -1,0 +1,39 @@
+# The content editor container on the VPS. Started by scripts/deploy-editor.sh (the deploy-editor workflow);
+# it sets AMC_IMAGE_TAG, AMC_UID and AMC_GID. Nothing here is a secret: the password hash is a file in /etc/amc,
+# mounted read-only. There is no GitHub token on the VPS and the container has no way to reach GitHub; the
+# working copy of game-content in the amc-data volume is loaded by the deploy and read out by the publish workflow.
+name: amc-editor
+
+services:
+  amc-editor:
+    image: amc-editor:${AMC_IMAGE_TAG:-latest}
+    container_name: amc-editor
+    init: true
+    # The owner of /etc/amc/auth on the VPS, so the container can read the password file (0600).
+    user: "${AMC_UID:-10001}:${AMC_GID:-10001}"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7090:7090"   # Caddy proxies /editor/* to this; nothing else is published
+    environment:
+      AMC_ORIGIN: https://activemindcraft.com
+    volumes:
+      - /etc/amc/auth:/etc/amc/auth:ro
+      - amc-data:/var/lib/amc     # the working copy of game-content (saved edits are commits in it), the work copies, published-ids
+      - amc-log:/var/log/amc      # edits.log
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7090/editor/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  amc-data:
+  amc-log:

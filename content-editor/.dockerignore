@@ -1,0 +1,7 @@
+test
+patches
+deploy
+README.md
+build-checker.sh
+.dockerignore
+Dockerfile

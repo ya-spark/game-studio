@@ -1,11 +1,12 @@
 # Content editor (activemindcraft.com/editor): spec
 
-Drafted 16 Dec 2026, 6:06 pm AEDT. Source of truth for the owner's words: `docs/queue/AMC-content-editor.md`.
-Nothing starts until the owner says start.
+Drafted 16 Dec 2026, 6:06 pm AEDT. Reworked to pull-and-publish 17 Dec 2026, 5:10 pm AEDT (owner, in chat: "Yes, rework the editor now"):
+the VPS holds no GitHub token. Editor code moved to `content-editor/` in game-studio, apart from the content, 17 Dec 2026, 5:15 pm AEDT (owner, in chat: "Create a folder in games studio for now"; "I wanted editor code and content separated so that the deploy, push pull works independently"). Sections 1, 3.7, 3.8, 4, 5, 6, 7, 8 and 12 below describe that design. Source of truth for the owner's words: `docs/queue/AMC-content-editor.md`.
 
 ## 1. Goal
 A web page where one person browses every Maths and English pack, edits items, sees the checker's
-errors, and saves. A save is a commit to `game-content` `main` and goes live by itself.
+errors, and saves. A save is checked, then committed to the editor's own working copy of `game-content` on the VPS
+(never to GitHub). It goes live only when the owner runs the manual `publish-content-edits` workflow.
 Not a goal: new packs, new topics, images or audio, price tiers, apps, Science (later).
 
 ## 2. Users
@@ -37,10 +38,11 @@ Not a goal: new packs, new topics, images or audio, price tiers, apps, Science (
    cut from it by position, so the page warns when a move changes which rung an item falls in.
 6. **Validation panel.** Fixed panel listing errors and warnings from the checker: item number, field,
    message. Click to jump to the item. Save is disabled while there is any error.
-7. **Save box.** A commit message (required, 3 to 120 chars, one line). Saving shows the commit link
-   and "Live at the next daily update".
-8. **History.** Last 10 edits (time in AEDT, message, pack, who). Each has Undo, which makes a revert commit
-   (never rewrites history). Undo runs the checker first; if the revert fails the checker, it is refused.
+7. **Save box.** A commit message (required, 3 to 120 chars, one line). Saving says "Saved on the editor server. It is
+   not live yet: it goes live when the owner publishes the saved edits".
+8. **History.** Last 10 edits (time in AEDT, message, pack, who, status Published or Not published). Each has Undo, which
+   makes a revert commit (never rewrites history). Undo runs the checker first; if the revert fails the checker, it is
+   refused. A note above the table counts the edits that are saved but not published yet.
 
 ## 4. API
 JSON over HTTPS under `/editor/api`. The page is static files served by the same program at `/editor/`.
@@ -53,8 +55,9 @@ JSON over HTTPS under `/editor/api`. The page is static files served by the same
 | `GET /topics` | none | the subject, year and topic tree from `topics.yaml` |
 | `GET /packs/:id` | none | `{id, title, subject, year, topic, version, base, items:[...]}` |
 | `POST /packs/:id/validate` | `{items}` | `{ok, errors:[{item, field, code, message}], warnings:[...]}` |
-| `PUT /packs/:id` | `{base, message, items}` | 200 `{commit, url}`; 422 `{errors}`; 409 `{theirs}`; 413 |
-| `GET /history` | none | last 10 `[{commit, time, message, pack, user}]` |
+| `PUT /packs/:id` | `{base, message, items}` | 200 `{commit}` (a commit in the working copy, not on GitHub); 422 `{errors}`; 409 `{theirs}`; 413 |
+| `GET /history` | none | last 10 `[{commit, editId, time, message, pack, user, isUndo, undone, published}]` |
+| `GET /unpublished` | none | `{count, edits:[{commit, editId, time, message, pack, user, isUndo}]}`, newest first |
 | `POST /history/:commit/undo` | none | 200 `{commit}`; 422; 409 |
 
 - `items` use the pack JSON shape (see `packs/*/*.json`). `base` is the commit the page loaded from.
@@ -80,12 +83,14 @@ plus `git`, `python3` and `python3-yaml`, the server code, `web/` and the compil
 (`content_cli`: `from-csv`, `validate`; limits in `format_limits.dart`). A port would drift, and the
 studio's rule is one copy of the tool. How:
 - The deploy-editor workflow (game-studio) builds `dart compile exe` of `content_cli` at the commit in
-  `game-content/factory.lock` (`game-content/editor/build-checker.sh`) and puts it into the image build. Nothing is copied
+  `game-content/factory.lock` (`content-editor/build-checker.sh`) and puts it into the image build. Nothing is copied
   by hand. Moving the tool is the same one-line `factory.lock` change as today.
 - If the compiled tool cannot read a topic or catalogue the same way as `scripts/cli.sh`, the fallback is
   Dart SDK on the VPS (about 600 MB). Slice 1 proves which one works before any other work.
-- The server keeps a local clone of `game-content` (fetch from GitHub) in `/var/lib/amc/repo` (a Docker volume).
-  Per save it works in a temp copy of the clone, so a failed check leaves nothing behind.
+- The server keeps a working copy of `game-content` in `/var/lib/amc/repo` (a Docker volume). It has no remote and
+  no credentials; the deploy loads published content into it (section 6). Per save it works in a temp copy (a git
+  worktree), so a failed check leaves nothing behind; only after the checker passes is the commit moved onto the
+  working copy's `main`. A save or undo that fails the checker is refused (422) and changes nothing.
 
 **Writing a save so results match the pipeline.** Same steps as `docs/ADD_A_PACK.md`:
 1. Take the pack's items from the page, put them into the CSV with the existing header row and `#meta` rows
@@ -103,80 +108,98 @@ studio's rule is one copy of the tool. How:
 Every file is written with LF line endings and UTF-8, and the CSV is quoted as the tool quotes it, so a
 save with no real change makes an empty diff (the server answers "No changes" and commits nothing).
 
-## 6. GitHub commit flow
-- The owner makes a fine-grained token for `game-content` only, permission Contents: read and write,
-  nothing else, with an expiry. It sits in `/etc/amc/github-token` (mode 0600) on the VPS and is mounted read-only into the container.
-  git reads it through `GIT_ASKPASS` (the helper `askpass.js` reads the file), so it is never in an argument, an environment value or a log.
-  Claude never creates, holds or sees it.
-- Commit as author `Content editor <editor@activemindcraft.com>` (a fixed name; the commit message
-  ends with `Edited by: <login name>`). No bot with extra rights.
-- Push to `main` over HTTPS with the token (`git push`; or the REST "create commit" API). Never force.
-- Push conflict (someone else pushed to `main` since `base`): the server fetches. If the new commits
-  touched none of the same pack files, rebase the save on top, re-run the checks, and push. If they
-  touched the same pack, answer 409 with the other version; the page shows "This pack changed. Reload"
-  and keeps the person's edits in a copy they can read. Retry at most twice.
-- Only paths under `packs/<id>/<id>.csv`, `.json`, `.ids`, and `skills.yaml` can be in an editor commit.
-  The server checks the staged file list before pushing and refuses anything else.
-- **Going live** (owner, 16 Dec 2026: no second token, no workflow in `game-content`): a commit to `game-content` alone does
-  not start `deploy-games-web`; it starts when the game-studio pin of `game-content` moves. The `bump-content-pin` workflow in
-  game-studio moves it every day at 6:43 am AEDT (existing `CROSS_REPO_TOKEN`) and can be run by hand. So a saved edit is
-  live at the next daily run, not in minutes. The page says "next daily update".
+## 6. Pull and publish (no token on the VPS; owner, 17 Dec 2026, 5:10 pm AEDT)
+The VPS never talks to GitHub and holds no GitHub token. Content moves in two directions by two workflows in
+`game-studio`, which already hold the secrets (`CROSS_REPO_TOKEN`, `VPS_SSH_*`):
+
+**Pull (deploy-editor).** On a push that moves the `game-content` pin, or by hand, the workflow checks out
+`game-content` `main` with its history, builds the checker, runs the tests, and `scripts/deploy-editor.sh` uploads the
+image bundle plus a git bundle of `game-content`. On the VPS it builds the image, then:
+1. Counts unpublished edits (`node server.js unpublished --count` in a one-off container on the data volume). If there are
+   any it **refuses** (exit 4, red run, "Run the publish-content-edits workflow first") before stopping anything.
+2. Stops `amc-editor`, runs `node server.js sync` (loads the bundle, moves `main` and `refs/amc/upstream` to it; it
+   re-checks for unpublished edits and refuses again if one was saved meanwhile, then the old container is restarted).
+3. Starts the new container, waits for healthy, rolls back to the previous image if it is not.
+If `/etc/amc/auth` is missing it builds the image, starts nothing and ends green with a warning (exit 0).
+
+**Publish (publish-content-edits, manual, owner only: `github.actor == 'yaseengem'`).**
+1. Reads the edits over SSH: `docker exec amc-editor node server.js export` (JSON with a `git format-patch` stream).
+2. Applies them with `git am --3way` on top of `game-content` `main`, as `Content editor <editor@activemindcraft.com>`.
+3. Builds the checker and runs it over the whole result (`node server.js check-tree`: `content_cli validate` on every pack,
+   then `gen_skills.py --check`). Any error stops the run; nothing is pushed.
+4. Pushes `game-content` `main` (`CROSS_REPO_TOKEN`), then moves the `game-content` pin in `game-studio` and pushes it
+   (a push with that token, so `deploy-games-web` and `deploy-editor` start).
+5. Runs `node server.js mark-published <edit ids>` so the page shows the edits as published. If that step fails
+   nothing is wrong: the next deploy finds the edits on GitHub by their `Edit-Id`.
+`dry_run` stops after step 3. The `bump-content-pin` workflow stays as a fallback that moves the pin to the `main` tip.
+
+**Rules that make this safe.**
+- Every editor commit has `Edited by: <login>` and `Edit-Id: <uuid>` lines. The Edit-Id survives `git am`, so an edit is
+  recognised on GitHub even though its commit id changed. An undo carries `Reverts-Edit: <id>`.
+- Unpublished = commits in `refs/amc/upstream..main` whose Edit-Id is not in the published list and not found in the content
+  being loaded. The list is the file `/var/lib/amc/published-ids`.
+- Only `packs/<id>/<id>.csv`, `.json`, `.ids` and `skills.yaml` can be in an editor commit; the server checks the changed
+  file list before committing and refuses anything else.
+- Push conflict is no longer the server's problem: if `game-content` `main` changed the same files, `git am` fails, the
+  workflow stops with a clear message and pushes nothing. Two browser tabs on one pack still give 409 as before.
+- Going live: a commit to `game-content` alone does not start `deploy-games-web`; the pin move does. Publishing moves the pin,
+  so an edit is live minutes after the owner runs the workflow (the web deploy takes a few minutes).
 
 ## 7. Safety
 - Never edits: anything outside the four paths in section 6, `#meta` rows, `topics.yaml`, `catalogue.*`,
-  `skill_names.yaml`, assets, workflows, `factory.lock`, `editor/`.
+  `skill_names.yaml`, assets, workflows, `factory.lock`.
 - Pack id in a URL is checked against the folder list (no `..`, no slashes). Never runs a shell string with
   user text; the tool gets argument lists.
 - Limits: request body 512 KB; a pack at most 120 items; prompt 600 chars; one save at a time (a lock);
   the checker times out at 60 s.
 - Backup is git history. Undo is a revert commit. The server also logs each save (time, user, pack,
-  commit) to `/var/log/amc/edits.log` inside the container (volume `amc-log`).
+  commit, edit id) to `/var/log/amc/edits.log` inside the container (volume `amc-log`).
 - Honest risks:
-  - **A valid but wrong edit goes live** at the next daily pin move (or sooner if the owner runs `bump-content-pin`). The checker cannot judge a wrong
+  - **A valid but wrong edit goes live** when the owner publishes (nothing is automatic any more). The checker cannot judge a wrong
     answer that is still well formed. Mitigation: a "Check your work" confirm on save listing what changed
     (a diff view), the 10-edit undo, and git history.
   - **Concurrent edits.** Two people on one pack: the second gets 409 and no edit is lost silently.
-  - **Lost or expired token.** Saves fail with a clear page message ("Saving is off: token problem");
-    browsing still works. The owner makes a new token and replaces the file. A leaked token can write to
-    `game-content` only; revoke it in GitHub.
+  - **No token on the VPS.** A break-in on the VPS cannot push to GitHub; the worst case is wrong edits sitting unpublished,
+    which the owner reads in the History page and in the publish run's log before they go anywhere.
+  - **Edits waiting too long, or the VPS volume lost.** Unpublished edits exist only on the VPS volume until published;
+    deploy-editor refuses to overwrite them. Publish often.
   - **Password guessing** on the open internet: hash, lockout, long password (16+ characters advised).
   - **Server down** is not a content risk: the sites are static and do not need it.
   - **Prompt edits change ids** (section 5); learners' saved progress on that item is lost. The warning is the guard.
-  - A bug in the editor code is not shipped to learners: it is in `editor/`, off the deploy path (below).
+  - A bug in the editor code is not shipped to learners: it is in `content-editor/`, a different repo from the content, off the games' deploy path (below).
 
-## 8. Owner steps on the VPS (checklist only; the short version is `game-content/editor/deploy/README.md`)
-- [x] Make the GitHub token (game-content only, Contents read/write, expiry) and put it in `/etc/amc/github-token`, 0600. Done 16 Dec.
+## 8. Owner steps on the VPS (checklist only; the short version is `content-editor/deploy/README.md`)
+- [x] ~~GitHub token on the VPS~~ no longer used (owner, 17 Dec 2026, 5:10 pm AEDT). The file `/etc/amc/github-token` from 16 Dec can be deleted; nothing reads it.
 - [ ] Run the deploy-editor workflow once (it builds the image and warns that `/etc/amc/auth` is missing).
 - [ ] Make the password line: `docker run --rm -it --user "$(stat -c %u:%g /etc/amc)" -v /etc/amc:/etc/amc amc-editor:latest node server.js hash-password /etc/amc/auth` (asks twice, writes `/etc/amc/auth`, 0600).
 - [ ] Add one route to the existing web server (Caddy): `/editor/*` to `127.0.0.1:7090`, with its HTTPS, and send `X-Forwarded-For`. No Cloudflare.
 - [ ] Run the deploy-editor workflow again, open the page, sign in, and open a pack.
-- [ ] Note the token expiry date in the owner's calendar.
+- [ ] To publish saved edits: Actions > publish-content-edits > Run workflow (owner only).
 No service user, no systemd unit, no sudo rule, no binaries to copy (these were in the first Go design and are gone).
 
-## 9. Keep editor changes from redeploying the sites
-Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.sh` (not changed here):
-- The workflow `paths:` list holds the pin `game-content`. Any new `game-content` commit, even one under
-  `editor/`, moves that pin, and `plan-games-web.sh` line 15 sets `CONTENT_TIP` to the whole repo's `HEAD`.
-  So moving the pin for an editor-only change would redeploy Craft builds for nothing.
-- Change 1 (script): in `plan-games-web.sh`, set `CONTENT_TIP` to the last commit that touched content:
-  `git -C game-content log -1 --format=%H -- packs skills.yaml topics.yaml skill_names.yaml catalogue.yaml catalogue.json`.
-  Then an editor-only commit leaves `CONTENT_TIP` the same and the plan says "nothing behind", so no build.
-- Change 2 (workflow): the `paths:` filter cannot look inside a submodule, so leave it. The `game-content`
-  workflow from section 6 moves the pin only when the push touched `packs/**` or the yaml files; editor-only
-  pushes do not move it.
-- Also: when the studio pins `game-content` for editor code, expect one cheap no-op run; the script keeps it cheap.
+## 9. Editor code and content are separate (17 Dec 2026, 5:15 pm AEDT)
+- The editor (Node, page and API, Dockerfile, tests) is `content-editor/` at the root of game-studio: an owner-approved exception to
+  "no application code in game-studio", "for now" (it can move to its own repo later). It is no longer in `game-content`, so a code
+  change never touches the content repo, never moves the game-content pin and never redeploys the games.
+- Three independent routes: (1) editor code or new content: `deploy-editor` (push to `content-editor/**`, `scripts/deploy-editor.sh`, a
+  game-content pin move, or by hand) rebuilds the image and loads the latest `game-content` main into the VPS working copy; (2) saved
+  edits to GitHub: the manual `publish-content-edits`; (3) content to the sites: `deploy-games-web` from the game-content pin.
+- Why a pin move also deploys the editor: new content (the Learn agent's packs) must reach the editor's working copy, or later edits
+  would conflict with it. If unpublished edits exist, a pin or code push ends green with a warning and changes nothing on the VPS; by
+  hand it is a red run. A pin move made by `publish-content-edits` finds its edits by `Edit-Id` and goes through.
+- `plan-games-web.sh` keeps `CONTENT_TIP` as the last commit that changed content (packs and yaml), so a docs-only commit in game-content builds nothing.
 
 ## 10. Test plan
 - Unit tests (`node --test`, Node 22): each limit for every type (just inside, just outside); the `=` rule in category text; expression
   rules; unique pair right sides; id stability (edit options keeps id, edit prompt changes it); CSV writer
   round trip against the real packs (read pack, write, diff is empty for all 160 packs); login lockout and
-  CSRF; path checks; the staged-file allow list; conflict handling with a fake remote.
+  CSRF; path checks; the staged-file allow list; conflict handling (two tabs on one pack); the unpublished list, export, `git am` on a clone, mark-published, and the deploy sync (refuses with unpublished edits, accepts after publishing) against a throwaway bare repository.
 - Checker contract test: for a set of good and bad items, the server's answer equals the output of `scripts/cli.sh validate`.
 - Browser test (Playwright Chromium) at 390x844 and 1280x720: sign in, filter to Maths year 7, open
   `maths_7_fractions_ratios`, edit one option, add a bad item and see the panel block Save, fix it, save to a
   test repo (not the real one), see the history row, undo. LOOK at the screenshots; check `scrollHeight <= innerHeight`
   on the login page and no horizontal scroll on the others; check no app name appears in the page text.
-- Test repo: a throwaway private repo copy of `game-content` with its own token, never the real `main`.
+- Test repo: a throwaway bare repository cloned from `game-content` (it stands for GitHub), never the real `main`; no token is involved.
 
 ## 11. Slices (each shippable and checked on its own)
 1. **Read-only browse.** Server, login, rate limit, pack list with filters, pack view, history list. Proves the
@@ -187,6 +210,7 @@ Checked in `.github/workflows/deploy-games-web.yml` and `scripts/plan-games-web.
 4. **Polish** (only if asked): drag to reorder, search inside items, more subjects.
 
 ## 12. Open questions (only what blocks)
+0. **Going live. ANSWERED, CHANGED AGAIN (owner, 17 Dec 2026): pull and publish.** No token on the VPS; deploy-editor pulls, the manual publish-content-edits pushes and moves the pin (section 6). Items 1 and 5 below are superseded.
 1. **Going live. ANSWERED, CHANGED (owner, 16 Dec 2026): no second token, no pin workflow.** The `bump-content-pin` workflow in `game-studio` moves the `game-content` pin every day at 6:43 am AEDT (owner, 16 Dec; replaced the scheduled Claude session) and can be run by hand. Only the editor token exists, on the VPS. Sections 6 and 8 that mention a pin-moving workflow or pin token are superseded.
 2. **Checker on the VPS. ANSWERED (owner, 16 Dec 2026): compiled Dart program.**
 3. **Server language. ANSWERED (owner, 16 Dec 2026): Node 22, standard library only, in a Docker container (first built in Go, then rewritten the same day; behaviour and page unchanged).**

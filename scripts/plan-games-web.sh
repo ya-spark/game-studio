@@ -12,7 +12,7 @@ SITE="${SITE:-https://activemindcraft.com}"
 YAML="$ROOT/games-web/games.yaml"
 [ -f "$YAML" ] || { echo "no games-web/games.yaml" >&2; exit 1; }
 WEB_TIP="$(git -C "$ROOT/games-web" rev-parse HEAD)"
-# The last commit that changed content, not the repo HEAD: an editor-only commit (game-content/editor/) leaves it the same.
+# The last commit that changed content, not the repo HEAD: a docs or script commit in game-content leaves it the same.
 CONTENT_TIP="$(git -C "$ROOT/game-content" log -1 --format=%H -- packs skills.yaml topics.yaml skill_names.yaml catalogue.yaml catalogue.json 2>/dev/null || true)"
 # build-info.json of build $1 ($2 = its old public address): the internal path first, then the old one.
 info_of() {

@@ -1,4 +1,4 @@
-# Once a day, move the game-content pin to the tip of game-content main, so content saved in the editor
+# FALLBACK (the normal route is the manual publish-content-edits workflow, which moves the pin itself). Once a day, move the game-content pin to the tip of game-content main, so content saved in the editor
 # (https://activemindcraft.com/editor/) goes live. Commits that only change the editor's own code are ignored.
 # The push uses CROSS_REPO_TOKEN (a personal token, not GITHUB_TOKEN), so the push starts deploy-games-web.
 # 19:43 UTC = 6:43 am AEDT. By hand: Actions, bump-content-pin, Run workflow (owner only).
