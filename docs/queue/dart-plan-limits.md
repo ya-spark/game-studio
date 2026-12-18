@@ -232,7 +232,7 @@ Checks in a browser after the push (Playwright Chromium, per the studio rule, on
 - Balloon pop 390x844 and 844x390 still play (landscape was fine).
 
 Open questions for the owner:
-1. Is the 500 px height the right line for "landscape and short" (blocks phones sideways, never laptops, tablets or the usual browser window)? Or block any landscape window (even laptops)?
+1. ANSWERED (owner, 19 Dec 2026, AEDT): "Block only short wide screens". Door runner shows the 'Turn your phone upright' message only when the screen is landscape (width greater than height) AND height is under 500; laptops and tablets still play.
 2. Door runner series (rolling question): declare it now (and not play it), or only when the rolling-series game rules are built? This plan says only when built.
 3. Should the message have a second line for a short browser window ("or make the window taller")? Plan says no.
 4. Should trail rungs also need 20 qualifying items for a declared game, or keep today's minimum of 4 for a rung?

@@ -35,7 +35,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Year 7 maths strands vs official list](queue/Y7-maths-strands.md) | LIST WRITTEN 18 Dec; only Number checked (4 covered, 4 partly, 1 missing) | Check other strands against packs when owner says |
 | [Game limits per game (Door runner, Balloon pop first)](queue/game-limits-door-balloon.md) | MEASURED 18 Dec (report ready); one game at a time | Owner reviews; then set each game's limits; rewrites wait |
 | [Game qualification: states, qualification.yaml, hidden `?show=` switch](queue/game-qualification.md) | BUILT 19 Dec AEDT: players see only qualified games (owner decided); web done, empty message shown; Dart part open | Flutter session: in-game topic list and Next game |
-| [Dart plan: games declare constraint sets; Door runner portrait only](queue/dart-plan-limits.md) | PLAN WRITTEN 19 Dec (AEDT); no code, needs Flutter | Owner answers open questions; Flutter session does steps 1 to 6 |
+| [Dart plan: games declare constraint sets; Door runner portrait only](queue/dart-plan-limits.md) | PLAN WRITTEN 19 Dec (AEDT); no code, needs Flutter | Q1 answered 19 Dec AEDT (block only landscape and under 500 high); owner answers questions 2 to 6; Flutter session does steps 1 to 6 |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; AdSense Verify ON HOLD (owner, 18 Dec) | Later |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [W5 Browser notifications](queue/W5-notifications.md) | SPEC DRAFTED 1:56 PM 22 Nov; owner confirmed proposals 2:00 PM | Owner child-directed check, then says start |
