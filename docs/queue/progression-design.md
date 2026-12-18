@@ -63,9 +63,20 @@ Still to confirm with owner (agent's reading):
 - Progress is shared between the two modes (same saved state): a difficulty completed in one counts in the other.
 - Achievements fire in both modes.
 
+## 4b. Needs teaching (owner, 19 Dec 2026)
+
+ANSWERED (owner, 19 Dec 2026): "The topics that the student attempts but cannot clear are marked so that he can be taught". An activity the student attempts but does not clear (does not meet the pass rule) is marked "needs teaching" in the saved progress, so the student can be taught it with the activity's lesson (the Read-the-lesson control already exists in the web shell).
+
+Proposed details, confirm with owner:
+- Attempted but not cleared: at least 10 answered in a difficulty without passing, or the student leaves the activity (or switches to another) without passing after at least 10 answered.
+- Where the mark shows: a "Learn this" mark on the activity in the dropdown and in My stars, and a short list "Needs teaching" (in My stars).
+- Auto select offers the lesson first when it lands on a marked activity (an offer the student can skip).
+- The mark clears when that difficulty is passed, not before (reading the lesson alone does not clear it).
+- Activities with no lesson yet (the new ones) cannot offer teaching until a lesson exists: they are marked, but "Learn this" is hidden. Content dependency: lessons for the new activities (today only 13 Year 7 maths lessons exist).
+
 ## 5. What it needs
 
-- Content (`game-content`): a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.
+- Content (`game-content`): lessons for every activity that lacks one (needed for needs-teaching); a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.
 - Engine (`game-factory/game_core`; Flutter needed, so a later session): the question picker (random, difficulty-gated, no-repeat window), the pass rule (sliding window 8 of 10), progress save (per Activity per difficulty: window of last answers, completed flag, completed date), achievements. It replaces the rung logic in `trail.dart` and relates to `mastery.dart` (states locked, unseen, practising, secure, mastered) and `progress.dart`; the states are to be mapped or simplified. Tests: pure Dart, on the VM.
 - Web shell (`games-web`, Flutter, later): "Keep going" flow, achievement toasts, My stars showing difficulty progress. Read only for this design: today progress lives in browser keys `amc.state`, `amc.proved`, `amc.best.<gameId>`, `amc.coins` (`web_progress_view.dart`).
 - Editor (`content-editor/`): a difficulty badge on each item and counts per difficulty per type per Activity, red under 20.
@@ -88,4 +99,6 @@ Still to confirm with owner (agent's reading):
 13. ANSWERED (owner, 19 Dec 2026): the circle covers every activity of the year (all easy, then all medium, then all hard).
 14. ANSWERED (owner, 19 Dec 2026): per visit, questions continue until the pass rule is met (no cap), subject to question 15.
 15. ANSWERED (owner, 19 Dec 2026): the pass rule is at least 8 correct in any 10 consecutive questions.
-16. NEW: with no cap, a student who keeps missing may stay on one activity for a long time. Should the lesson offer (3 misses) and an optional "skip for now" cover this?
+16. ANSWERED (owner, 19 Dec 2026, see section 4b): activities not cleared are marked needs teaching. Earlier question: with no cap, a student who keeps missing may stay on one activity for a long time. Should the lesson offer (3 misses) and an optional "skip for now" cover this?
+17. NEW: confirm the details of section 4b: when an activity counts as attempted-not-cleared (10 answered, or leaving), where the mark shows, lesson offered first by Auto select, mark clears only on a pass.
+18. NEW: lessons for the new activities: who writes them, and in what order (outcome order, or the activities most often marked)?
