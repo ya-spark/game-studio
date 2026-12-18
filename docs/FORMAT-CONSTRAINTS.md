@@ -179,3 +179,16 @@ Also recorded: shape (wide, square or tall), because a wide graph and a tall fig
 Effect: a graph or diagram question is offered only to games that can show it, so Year 7 data displays and plane transformations (which need pictures) would go mostly to the card games, and the action games take the tiny-answer, no-image items.
 
 Open points (owner): the pixel thresholds for I1 to I3; whether an image counts for the multiple-choice answers too (pictures as options), which this standard does not cover yet; whether a game may shrink or scroll an image instead of rejecting the item.
+
+### 8b. Wrapping (owner, 18 Dec 2026)
+Whether text may wrap is part of the profile. A number, an expression or a short label must not be split over two lines; a sentence may.
+
+**Rules (draft)**
+- **Unbreakable run:** a run of characters with no space (for example `12345`, `-7.25`, `3/4`, `25%`). It is never split. The tool measures the longest unbreakable run in every answer, tile and prompt.
+- **Keep together:** an author keeps a maths expression on one line by writing a no-break space (U+00A0) between its parts, for example `3 + 4` with no-break spaces. The tool treats the whole expression as one unbreakable run. Plain spaces may break. (Content tools should convert spaces inside maths expressions automatically where it is safe; to be decided.)
+- **Wrap flag (derived):** each text field is `wrap` (has a plain space, may wrap) or `no-wrap` (single run). A field with no plain space is always `no-wrap`.
+- **Longest unbreakable run** becomes a measure in the profile, next to the answer size. A game declares how wide an unbreakable run it can show (for example Door runner: 5 characters in a door, never wrapped) and whether it wraps text at all (a door may not wrap an option; a card may wrap a prompt).
+- **Qualify:** an item fails a game if any no-wrap field is wider than the game's unbreakable width, even if the total text is short. Example: a 6-digit number is Small but fails a game whose doors show 5 characters unbroken.
+- **Shrink instead of reject:** a game may declare it can shrink text to fit; the pool report counts those items separately.
+
+Open points (owner): the unbreakable width per game (from layouts); whether numbers over a certain length get thousands spacing; whether the editor auto-inserts no-break spaces in expressions.
