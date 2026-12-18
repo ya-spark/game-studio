@@ -44,6 +44,19 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
   - Volume: "100 answered", "500 answered".
 - All progress stays in the browser (local storage), as today (`docs/decisions/web.md`: progress is saved in the browser only, never sent). The privacy text already covers it.
 
+## 4a. Play modes (owner, 19 Dec 2026)
+
+Owner's words: "If there is a specific topic selected then focus questions on that moving through topics easy to hard. If the Auto select mode is selected (first item), then push forward to next topics, all easy first, then circle through higher difficulty."
+
+1. **Activity selected.** Every question comes from that activity: easy first, then medium, then hard, with the pass rule of section 1. When the activity is complete the game offers "Keep going" to the next activity (section 4).
+2. **Auto select** (the first entry in the activity dropdown). The game moves forward through the activities in outcome order (`game-content/docs/hierarchy/year-7.md`), asking easy questions in each. When the easy difficulty of the activities is done it circles back through them at medium, then again at hard.
+
+Confirm with owner (agent's reading):
+- In Auto select, a pass (8 of 10 consecutive) completes that activity's easy difficulty and the game moves to the next activity; the round-robin then repeats at medium and at hard.
+- An activity whose game has fewer than 20 qualifying questions in a difficulty is skipped for that difficulty (section 2).
+- Progress is shared between the two modes (same saved state): a difficulty completed in one counts in the other.
+- Achievements fire in both modes.
+
 ## 5. What it needs
 
 - Content (`game-content`): a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.
@@ -64,3 +77,7 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
 8. Daily goals (for example "answer 20 today"): wanted or not?
 9. Achievement names in section 4: approved or changed? Any wanted for English?
 10. Existing questions with no clear difficulty: who tags them (an agent pass, then the owner reviews a sample)?
+11. Does Auto select start at the first activity or at the first activity not yet done?
+12. How does a player leave Auto select (pick an activity from the dropdown, a button, or both)?
+13. Must the easy difficulty of every activity in one outcome finish before the next outcome starts, or does the circle cover every activity in the year?
+14. How many questions per visit to an activity before Auto select moves on: until the pass, or a cap (for example 10)?
