@@ -82,6 +82,8 @@ Several players can share one browser, each with own progress (local only, no ac
 
 ANSWERED (owner, 19 Dec 2026): in a two-player round a named player's answers count toward their own pass rule (at least 8 correct in any 10 consecutive) and their own progress; a guest's answers count for nothing and nothing about a guest is saved. Both play the same questions at the lower of the two difficulties, so a named player on a higher difficulty is credited for the lower difficulty's questions only (proposal, confirm with owner: their answers count only toward the difficulty actually played; they do not complete a higher difficulty).
 
+Winner of a two-player round: ANSWERED (owner, 19 Dec 2026): in a two-player round the winner is the player with more doors passed (right answers); hearts, streak bonus and time do not decide it; equal doors passed is "A draw!". The on-screen game score and streak still show during a run but do not decide the winner; the results screen shows each player's doors passed. Open for later (default draw): should a tie be broken by fewer hearts lost?
+
 ## 5. What it needs
 
 - Content (`game-content`): lessons for every activity that lacks one (needed for needs-teaching); mcq items written with 4 options (3 or 2 only as section 3 allows); a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.
