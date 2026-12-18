@@ -28,6 +28,7 @@ The tool works out a profile for every item. Authors never set it and it is neve
 | Type | the item's format |
 | Parts | count of options, steps, pairs, items or gaps |
 | Answer size | A1 to A4 (section 3) |
+| Constraint set | CS1 to CS3 for the item's type (section 7), worked out from the measures above |
 | Question size | Q1 to Q3 (section 4) |
 | Image | I0 to I3 (section 5), plus shape: wide, square or tall |
 | Wrapping | the longest unbreakable run, and which fields may wrap (section 6) |
@@ -84,42 +85,61 @@ Pixel thresholds are set when the tool reads real files.
 - A game declares how wide an unbreakable run it can show, and whether it wraps text at all.
 - An item fails a game if any never-wrap field is wider than the game's width, even if the total text is short. For example, a 6-digit number is A2 but fails a game whose doors show 5 characters.
 
-## 7. How a game qualifies items
+## 7. Constraint sets: CS1, CS2, CS3
+
+A constraint set bundles the limits of section 3 to 6 for one type. Each type has three: CS1 is the tightest space, CS3 the roomiest. The tool gives every item the lowest constraint set it fits, for example "multiple choice, CS1". An item that fits CS1 also fits CS2 and CS3. A game declares one constraint set for each type it plays, for example "multiple choice at CS1".
+
+All numbers below are starting values, to be confirmed from each game's measured layout.
+
+| Type | CS1 | CS2 | CS3 |
+|---|---|---|---|
+| Multiple choice | answers A1; question Q2; no image; 2 to 4 options; unbreakable width 5, never wraps | answers A3; question Q2; image up to I2; wraps | answers A4; question Q3; image up to I3; wraps |
+| Series (3 to 8 steps) | steps A1; question Q2; no image | steps A3 (tiles up to 24); question Q2; image up to I1 | steps A4; question Q3; image up to I3 |
+| Pairs (3 to 6) | sides A2; question Q1; image up to I1 | sides A3; question Q2; image up to I1 | sides A4; question Q3; image up to I3 |
+| Match (3 to 6 left, 3 to 8 right) | sides A2; question Q1; no image | sides A3; question Q2; image up to I1 | sides A4; question Q3; image up to I3 |
+| Category (3 to 12 items) | items A2; question Q1; no image | items A3 (tiles up to 24); question Q2; image up to I1 | items A4; question Q3; image up to I3 |
+| Number | whole number 0 to 999 (up to 5 characters shown); question Q2; no image | any answer up to 8 digits and 3 decimals; question Q2; image up to I1 | as CS2; question Q3; image up to I3 |
+| Word | 3 to 10 letters; hint Q1 | 3 to 14 letters; hint Q2 | 3 to 14 letters; hint Q2; image up to I3 |
+| Fill the gaps | 1 gap; text up to 100 | 1 to 2 gaps; text up to 150 | 1 to 3 gaps; text up to 200 |
+
+Image rule inside every set: the bigger the image, the shorter the question that may go with it (section 5).
+
+## 8. How a game qualifies items
 
 Each game declares:
-- the types and kinds it plays
-- its number of parts (for example Door runner: 2 to 4 options)
-- its largest answer size, question size and image
-- its unbreakable width, and whether it wraps text
-- any extra rule (for example Bridge builder: a whole-number answer from 0 to 999)
+- one constraint set for each type it plays
+- its number of parts where it differs from the set (for example Door runner: 2 to 4 options)
+- any extra rule (for example Bridge builder: a whole-number answer from 0 to 999, which is Number CS1)
 
-An item qualifies when every measure of its profile fits the declaration. The game appears for a topic only when at least `minPool` (default 4) items qualify. Items a game rejects still play in other games and in Study.
+An item qualifies when its type and constraint set are on the game's list at that set or tighter. The game appears for a topic only when at least `minPool` (default 4) items qualify. Items a game rejects still play in other games and in Study.
 
-Starting declarations (to be set from each game's real layout):
+Starting declarations:
 
-| Game | Types | Largest answer | Largest question | Image |
-|---|---|---|---|---|
-| Door runner | multiple choice, series | A1 | Q2 | I0 |
-| Balloon pop | multiple choice, number | A1 | Q2 | I1 |
-| Bridge builder | number (whole number 0 to 999) | not applicable | Q2 | I0 |
-| Memory match | pairs (and match items with one right item per left and no extra rights) | A2 | Q1 | I1 |
-| Judge bot, Tug of war | multiple choice | A3 | Q2 | I2 |
-| Shooter | multiple choice, category | A3 | Q2 | I1 |
-| Domino chain | series | A3 | Q2 | I1 |
-| Sort into bins | category | A3 | Q2 | I1 |
-| Flash review, Quick quiz, Fill the gap | all, including match | A4 | Q3 | I3 |
-| Match the following (game to be built) | match | A3 | Q2 | I1 |
+| Game | Declares |
+|---|---|
+| Door runner | multiple choice CS1, series CS1 (rolling question) |
+| Balloon pop | multiple choice CS1, number CS1 |
+| Bridge builder | number CS1 |
+| Memory match | pairs CS1 |
+| Judge bot, Tug of war | multiple choice CS2 |
+| Shooter | multiple choice CS2, category CS2 |
+| Domino chain | series CS2 |
+| Sort into bins | category CS2 |
+| Match the following (game to be built) | match CS2 |
+| Word builder | word CS2, fill the gaps CS2 |
+| Word search and crossword | word CS1 |
+| Flash review, Quick quiz, Fill the gap | every type at CS3 |
 
-## 8. How it is enforced
+## 9. How it is enforced
 
 1. The limits are constants in one file; changing a limit is a visible change in one place.
 2. The validator reports an item that breaks a section 1 limit as an error, naming the item, field and limit.
-3. Each game declares its limits with the game; the matcher, `minPool` and the pool report count only items that qualify.
+3. Each game declares its constraint sets with the game; the matcher, `minPool` and the pool report count only items that qualify.
 4. Each game has a test that builds items at the smallest and largest values it declares and plays a round.
 5. The pool report shows, per topic and per game, how many items qualify, by profile. The editor shows each item's profile.
 6. Widening a limit is safe. Narrowing one needs the content fixed first.
 
-## 9. To be settled
+## 10. To be settled
 
 - The exact numbers per game, from each game's layout
 - Pixel thresholds for image sizes
