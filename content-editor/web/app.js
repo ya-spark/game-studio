@@ -50,7 +50,7 @@
 
   const S = {
     csrf: "", user: "", view: "login", loc: "", idx: 0, navSeq: 0, listSeq: 0, ignorePops: 0, prompting: false, err: "", restored: null, lesson: null, lval: { state: "idle", errors: [], warnings: [] }, lvalSeq: 0, lvalTimer: null, lopen: null, lraw: null, hpage: 0, hshow: "",
-    topics: {}, packs: [], filters: { subject: "", year: "", topic: "", q: "" },
+    topics: {}, packs: [], filters: { subject: "", year: "", strand: "", outcome: "", topic: "", q: "" }, allPacks: null,
     pack: null, items: [], orig: [], open: null,
     val: { state: "idle", errors: [], warnings: [] }, valSeq: 0, valTimer: null,
     issuesOpen: false,
@@ -147,7 +147,7 @@
   }
 
   // ---------- routing: every view has its own address under /editor/ (history API; the server serves this page for them)
-  //   /editor/                 the pack list (filters in the query: ?subject=&year=&topic=&q=)
+  //   /editor/                 the pack list (filters in the query: ?subject=&year=&strand=&outcome=&topic=&q=)
   //   /editor/packs/<id>       one pack
   //   /editor/history          the last edits
   // Sign-in does not redirect: it shows at the same address and, once signed in, the same view opens.
@@ -167,7 +167,7 @@
   }
   function listUrl() {
     const qs = new URLSearchParams();
-    for (const k of ["subject", "year", "topic", "q"]) if (S.filters[k] !== "") qs.set(k, S.filters[k]);
+    for (const k of ["subject", "year", "strand", "outcome", "topic", "q"]) if (S.filters[k] !== "") qs.set(k, S.filters[k]);
     const t = qs.toString();
     return "/editor/" + (t ? "?" + t : "");
   }
@@ -193,7 +193,7 @@
     S.pack = null; S.lesson = null;
     if (path === "/editor/" || path === "/editor") {
       const q = new URLSearchParams(location.search);
-      for (const k of ["subject", "year", "topic", "q"]) S.filters[k] = q.get(k) || "";
+      for (const k of ["subject", "year", "strand", "outcome", "topic", "q"]) S.filters[k] = q.get(k) || "";
       S.view = "list"; document.title = "Packs · Content editor";
       await loadPacks();
     } else if (/^\/editor\/history\/?$/.test(path)) {
@@ -257,8 +257,9 @@
   async function loadPacks() {
     const f = S.filters;
     const qs = new URLSearchParams();
-    for (const k of ["subject", "year", "topic", "q"]) if (f[k] !== "") qs.set(k, f[k]);
+    for (const k of ["subject", "year", "strand", "outcome", "topic", "q"]) if (f[k] !== "") qs.set(k, f[k]);
     const seq = ++S.listSeq;
+    if (!S.allPacks) { const a = await api("GET", "/packs"); if (a.status === 200 && Array.isArray(a.data)) S.allPacks = a.data; }
     const r = await api("GET", "/packs?" + qs);
     if (seq !== S.listSeq) return;
     if (r.status === 200) S.packs = Array.isArray(r.data) ? r.data : [];
@@ -308,9 +309,14 @@
       }
       return out;
     };
+    // Strand and Outcome options come from the packs of the chosen Subject and Year (and Strand, for Outcome).
+    const scope = (p) => (!f.subject || p.subject === f.subject) && (f.year === "" || String(p.year) === String(f.year));
+    const strandsFor = () => [...new Set((S.allPacks || []).filter((p) => scope(p) && p.strand).map((p) => p.strand))].sort();
+    const outcomesFor = () => [...new Set((S.allPacks || []).filter((p) => scope(p) && p.outcome && (!f.strand || p.strand === f.strand)).map((p) => p.outcome))].sort();
+    const anyFilter = () => ["subject", "year", "strand", "outcome", "topic", "q"].some((k) => f[k] !== "");
     const refresh = async () => { setUrl(listUrl(), true); S.loc = here(); await loadPacks(); if (S.view === "list") render(); };
     const sel = (label, key, opts) => h("label", {}, label,
-      h("select", { onchange: (e) => { f[key] = e.target.value; if (key === "subject") { f.year = ""; f.topic = ""; } if (key === "year") f.topic = ""; refresh(); } },
+      h("select", { onchange: (e) => { f[key] = e.target.value; if (key === "subject") { f.year = ""; f.topic = ""; f.strand = ""; f.outcome = ""; } if (key === "year") { f.topic = ""; f.strand = ""; f.outcome = ""; } if (key === "strand") f.outcome = ""; refresh(); } },
         h("option", { value: "" }, "All"), opts.map(([v, t]) => h("option", { value: v, selected: String(f[key]) === String(v) }, t))));
     let timer;
     const q = h("input", { type: "search", value: f.q, placeholder: "Search titles", oninput: (e) => { f.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { setUrl(listUrl(), true); S.loc = here(); await loadPacks(); if (S.view !== "list") return; const pos = q.selectionStart; render(); const nq = document.querySelector("#q"); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } }, 250); } });
@@ -329,9 +335,11 @@
       h("div", { class: "filters" },
         sel("Subject", "subject", Object.keys(S.topics).sort().reverse().map((s) => [s, subjName(s)])),
         sel("Year", "year", yearsFor().map((y) => [y, yearName(y)])),
+        sel("Strand", "strand", strandsFor().map((x) => [x, x])),
+        sel("Outcome", "outcome", outcomesFor().map((x) => [x, x])),
         sel("Activity", "topic", topicsFor().map((t) => [t.id, t.name])),
         h("label", {}, "Title", q)),
-      h("p", { class: "count" }, S.packs.length + " packs"),
+      h("p", { class: "count" }, S.packs.length + " packs ", anyFilter() ? h("button", { class: "btn small", id: "reset", onclick: () => { for (const k of Object.keys(f)) f[k] = ""; refresh(); } }, "Reset filters") : null),
       h("table", { class: "packs" },
         h("thead", {}, h("tr", {}, ["Title", "Subject", "Year", "Strand", "Outcome", "Activity", "Items", "Last edited"].map((x) => h("th", {}, x)))),
         h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", {}, "No packs match.")))),

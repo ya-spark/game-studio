@@ -89,3 +89,19 @@ test('loadHierarchy reads strand and outcome per pack from the hierarchy tables'
   assert.ok(!JSON.stringify([...h.values()]).includes('AC9'), 'official codes are never read');
   assert.strictEqual(loadHierarchy('/nonexistent').size, 0);
 });
+
+test('filterPacks filters by strand and outcome; packs without them never match', () => {
+  const { filterPacks } = require('../lib/packs');
+  const all = [
+    { id: 'a', title: 'A', subject: 'maths', year: 7, topic: 't', strand: 'Number', outcome: 'O1' },
+    { id: 'b', title: 'B', subject: 'maths', year: 7, topic: 't', strand: 'Number', outcome: 'O2' },
+    { id: 'c', title: 'C', subject: 'maths', year: 7, topic: 't', strand: 'Algebra', outcome: 'O3' },
+    { id: 'd', title: 'D', subject: 'maths', year: 9, topic: 't', strand: '', outcome: '' },
+  ];
+  const ids = (...a) => filterPacks(all, ...a).map((p) => p.id).join('');
+  assert.strictEqual(ids('', '', '', '', 'Number', ''), 'ab');
+  assert.strictEqual(ids('', '', '', '', 'Number', 'O2'), 'b');
+  assert.strictEqual(ids('maths', '7', '', '', 'Algebra', 'O2'), '');
+  assert.strictEqual(ids('', '9', '', '', 'Number', ''), '');
+  assert.strictEqual(ids('', '', '', '', '', ''), 'abcd');
+});

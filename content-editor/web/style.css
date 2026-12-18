@@ -49,9 +49,9 @@ label.field input, label.field select, label.field textarea, .inp { display: blo
 .login .btn { width: 100%; margin-top: 16px; }
 
 /* pack list */
-.filters { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); margin-bottom: 14px; }
+.filters { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 14px; }
 .filters label { font-size: .85rem; color: var(--muted); font-weight: 600; }
-.filters select, .filters input { display: block; width: 100%; margin-top: 3px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.filters select, .filters input { min-width: 0; text-overflow: ellipsis; display: block; width: 100%; margin-top: 3px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 table.packs { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 table.packs th, table.packs td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 table.packs th { font-size: .82rem; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; background: var(--bg); }
@@ -143,7 +143,7 @@ table.hist th { font-size: .82rem; color: var(--muted); background: var(--bg); t
   .mobile-issues li.e .where::before { content: "Error: "; color: var(--err); font-weight: 600; }
   .mobile-issues li.w .where::before { content: "Note: "; color: var(--warn); font-weight: 600; }
   .wrap { padding-bottom: 90px; }
-  .filters { grid-template-columns: 1fr 1fr; }
+  .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   table.packs thead { display: none; }
   table.packs, table.packs tbody, table.packs tr, table.packs td { display: block; width: 100%; }
   table.packs tr.row { padding: 10px 12px; border-bottom: 1px solid var(--line); }

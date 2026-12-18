@@ -168,7 +168,7 @@ function createApp(cfg) {
       let all;
       try { all = await repo.rw.withRead(() => loadIndex(svc, repo.tipSHA)); } catch { return fail(res, 500, 'Cannot list the packs.'); }
       const q = url.searchParams;
-      return sendJSON(res, 200, filterPacks(all, q.get('subject'), q.get('year'), q.get('topic'), q.get('q')));
+      return sendJSON(res, 200, filterPacks(all, q.get('subject'), q.get('year'), q.get('topic'), q.get('q'), q.get('strand'), q.get('outcome')));
     })],
     ['GET', '/packs/:id', guard(false, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');

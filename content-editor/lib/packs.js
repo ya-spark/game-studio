@@ -88,7 +88,7 @@ async function lastEdited(svc) {
   return res;
 }
 
-function filterPacks(all, subject, year, topic, q) {
+function filterPacks(all, subject, year, topic, q, strand, outcome) {
   q = (q || '').trim().toLowerCase();
   return all.filter((p) => {
     if (subject && p.subject !== subject) return false;
@@ -96,6 +96,8 @@ function filterPacks(all, subject, year, topic, q) {
       if (!/^[+-]?\d+$/.test(year) || p.year !== parseInt(year, 10)) return false;
     }
     if (topic && p.topic !== topic) return false;
+    if (strand && p.strand !== strand) return false; // packs without a strand never match
+    if (outcome && p.outcome !== outcome) return false;
     if (q && !p.title.toLowerCase().includes(q)) return false;
     return true;
   });
