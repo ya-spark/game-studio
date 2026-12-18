@@ -30,6 +30,8 @@
 | 18 | Qualification: yaml rows `testing` to `qualified` after checks and the owner's yes; in-game topic list and "Next game" follow the state | DECIDED, not built (Dart part) | yes |
 | 19 | Update SPEC after each build step (CLAUDE.md rule) and the game's `how to play` text if wording changes | ongoing | no |
 
+Rule (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements, labels or screens mention them; "Outcome 1" below is internal content wording only, never shown to players.
+
 ## Order of work
 1. Content first, in parallel with code: finish Outcome 1 (check 20 per difficulty per activity at CS1, A1 answers, 4 options) and stage the other outcomes as needed for the first activities. The game is not publishable before 20 per difficulty exist.
 2. Engine foundations (items 3, 4): profile, constraint tables, declarations, pool report; Door runner declares mcq CS1 (dart plan steps 1 to 4, 7).

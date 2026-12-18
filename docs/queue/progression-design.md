@@ -6,6 +6,8 @@ Owner's words (19 Dec 2026): "The way the questions should be asked is randomize
 
 Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung" in new code and wording. The three values are **easy**, **medium** and **hard** (owner: "difficult easy, medium, hard"). The topic is called an **Activity**. Every question is tagged with exactly one difficulty. Old code and docs that say "rung" stay until rewritten.
 
+RULE (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements, labels or screens mention them. Players only ever see Activity names, difficulty (easy, medium, hard) and achievements about difficulty, activity and streaks. Outcome and strand are internal ordering and editor data only; Auto select uses the outcome order internally to order activities, which is fine as long as it is not shown. Wherever this page says "outcome order" below it means that hidden ordering.
+
 ## 1. The model
 
 - Each Activity has three difficulties: easy, medium, hard.
@@ -36,10 +38,9 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
 - The player just plays. The game picks the next question from the current difficulty; there is no menu between questions and no topic picker needed after the first choice.
 - When an Activity is complete the game moves on to the next Activity in outcome order (`game-content/docs/hierarchy/year-7.md`: the Order column, Subject then Year then Outcome then Activity), then the next, and so on. The "Keep going" flow: after each completion a short celebration with one big "Keep going" button; the next Activity starts with one tap (or a few seconds after, if the player does nothing; to be settled). A small "Choose something else" stays available.
 - The player can still pick any Activity or skip (the web is open: owner, 2026-11-15). The picker is a fallback, not the main path.
-- Achievements: shown when earned, in the flow, and listed in My stars. Names are proposals, with no living beings and no curriculum wording:
+- Achievements: shown when earned, in the flow, and listed in My stars. Names are proposals, confirm with owner (for example First Steps, Level Up, Activity Master, Streak), with no living beings and no curriculum wording; none is about an outcome or strand (owner, 19 Dec 2026: "Outcome Conqueror - This is not needed.. Remember the user does not see the outcome level anything."):
   - Difficulty done: "Warm-up done" (easy), "Getting sharp" (medium), "Top form" (hard).
   - Activity done: "Star lit" (one Activity complete; matches the My stars star).
-  - Outcome done: "Constellation" (every Activity of an Outcome complete).
   - Streaks: "Ten in a row" (10 correct in a row), "Twenty in a row", "Three days running" (play on 3 days; browser only).
   - Volume: "100 answered", "500 answered".
 - All progress stays in the browser (local storage), as today (`docs/decisions/web.md`: progress is saved in the browser only, never sent). The privacy text already covers it.
