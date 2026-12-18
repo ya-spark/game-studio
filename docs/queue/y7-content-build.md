@@ -8,11 +8,11 @@ Updated 19 Dec 2026, 2:40 am AEDT: every pack now has at least 20 mcq and 20 num
 
 | Activity (pack id) | Items | mcq CS1 easy / medium / hard | numeric CS1 easy / medium / hard | numeric CS2 | other (series, pairs, category) | mcq options 4 / 3 / 2 |
 |---|---|---|---|---|---|---|
-| Place value and big numbers (`maths_7_place_value`) | 139 | 20 / 25 / 20 | 20 / 21 / 20 | 0 | 13 | 55 / 0 / 10 |
-| Adding and subtracting (`maths_7_whole_add_subtract`) | 133 | 20 / 20 / 20 | 20 / 22 / 20 | 2 | 9 | 45 / 0 / 15 |
-| Multiplying and dividing (`maths_7_whole_multiply_divide`) | 141 | 25 / 20 / 20 | 22 / 20 / 20 | 3 | 11 | 60 / 0 / 5 |
-| Rounding and estimating (`maths_7_rounding_estimating`) | 128 | 20 / 21 / 20 | 20 / 20 / 20 | 3 | 4 | 51 / 0 / 10 |
-| Order of operations (`maths_7_order_of_operations`) | 133 | 20 / 21 / 20 | 20 / 20 / 20 | 0 | 12 | 43 / 0 / 18 |
+| Place value and big numbers (`maths_7_act_0001`) | 139 | 20 / 25 / 20 | 20 / 21 / 20 | 0 | 13 | 55 / 0 / 10 |
+| Adding and subtracting (`maths_7_act_0002`) | 133 | 20 / 20 / 20 | 20 / 22 / 20 | 2 | 9 | 45 / 0 / 15 |
+| Multiplying and dividing (`maths_7_act_0003`) | 141 | 25 / 20 / 20 | 22 / 20 / 20 | 3 | 11 | 60 / 0 / 5 |
+| Rounding and estimating (`maths_7_act_0004`) | 128 | 20 / 21 / 20 | 20 / 20 / 20 | 3 | 4 | 51 / 0 / 10 |
+| Order of operations (`maths_7_act_0005`) | 133 | 20 / 21 / 20 | 20 / 20 / 20 | 0 | 12 | 43 / 0 / 18 |
 
 - The first build (68 to 86 items per pack, 6 reused from `maths_7_number_properties` in order of operations) is unchanged and keeps its ids; the added items (about 50 to 65 per pack, all new) come after them (`.ids` rows 69 and up and so on), so ids never moved. The rows are no longer sorted easy first; the `difficulty` column decides.
 - Options: 4 everywhere except true or false (2) and 9 inherent two-way items: 3 "Which brackets make ...?" in order of operations and 3 "Which is greater, A or B?" in place value (the question names both choices, so 4 options would not make sense). No mcq has 3 options.
@@ -65,3 +65,6 @@ Preferably 4 options; 3 only when 4 sensible options do not exist; 2 only in dir
 - mcq: answer size = longest option; CS1 if 5 characters or fewer and question 150 or fewer; CS2 if 30 or fewer; else CS3.
 - numeric: CS1 if a whole number from 0 to 999 and question 150 or fewer; else CS2 (up to 8 digits, 3 decimals).
 - series: steps 5 or fewer is CS1; pairs and category: sides or items 12 or fewer and question 40 or fewer is CS1; otherwise CS2 (30 or fewer) or CS3.
+
+
+Renamed 19 Dec 2026: the five staged packs are `maths_7_act_0001` to `maths_7_act_0005` (opaque activity ids; see content-hierarchy.md). Activate them with `activate_y7.py act_0001 ...`.
