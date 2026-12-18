@@ -20,7 +20,7 @@
 | 9 | Play modes: Auto select (all easy across the year, then medium, then hard) and a selected activity (easy, medium, hard, then "Keep going") | DECIDED, not built (web shell + engine) | yes |
 | 10 | Needs-teaching mark and lesson offer (also after 3 misses in a row; offer only; clears on a pass) | DECIDED, not built; lesson content missing for new activities | yes |
 | 11 | Saved progress per activity and difficulty (window of last answers, complete flag, date) and "Keep going" and achievements flow | DECIDED, not built | yes |
-| 12 | Player switch on the web: several players on one device, own progress each, browser only, no accounts, no names: tags gamer+random number (owner, 19 Dec) (new shell feature) | DECIDED; tag details to confirm; layout and place OPEN | yes |
+| 12 | Player switch on the web: several players on one device, own progress each, browser only, no accounts, no names: tags gamer+random number (owner, 19 Dec) (new shell feature) | DECIDED (chip in top bar with avatar and tag, list with Add player and Remove, random avatar); avatar art being created (`docs/queue/avatars.md`); tag details and accessibility cue to confirm | yes |
 | 13 | `GameHost` additions: list of players, report an answer with its player (none for a guest) | DECIDED, not built | yes |
 | 14 | Two players one after another: "2 players" only with an activity selected; "Who's playing?" (device players + Guest, two guests ok); same questions and doors (one seed); lower of the two difficulties; "Pass the device"; higher score wins, "A draw!", no "loser"; Play again swaps who goes first; names and markers shown | DECIDED, not built | yes |
 | 15 | Remove the old race (`door_runner_race.dart`, `DoorRunnerRaceScreen`, `lane2`/`locked1`/`locked2`, `door_runner.race.*` IDs, its tests, 600 dp rule) in the same change as 14 | DECIDED, not built | yes |
@@ -47,14 +47,15 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 - Real items: 3 and 4 doors with the longest allowed answers (5 chars, 6 digits) and a 150-character question.
 - Off-device (owner): feel and speed, touch swipe, background pause, read aloud, phone turning on a real phone.
 
-## Open questions for the owner (listed, not decided)
+## Open questions for the owner (listed, not decided; 6 remain)
 1. ANSWERED (owner, 19 Dec 2026): named players' answers count for their own progress, a guest's for nothing. Confirm with owner: a named player on a higher difficulty is credited only for the lower difficulty actually played and does not complete a higher one.
 2. ANSWERED (owner, 19 Dec 2026): doors passed only decide the winner (tie is "A draw!"). Later: break a tie by fewer hearts lost? (default draw).
 3. ANSWERED (owner, 19 Dec 2026): each named player earns stars as in a normal round by their own answers; a guest earns nothing; no extra reward for the winner.
-4. Player switch layout and where it lives (landing bar, game bar, My stars). Names are settled (owner, 19 Dec: no names, tags gamer+random number). Confirm with owner: three digits, unique on the device (re-draw on a clash), no typing a name, one tap "Add player", a shape and colour marker beside the tag, players removable on the device.
-5. Old saved progress (`amc.state`) and "I know this" marks: keep, convert or start fresh (progression-design Q1), and whether the first player created inherits it.
-6. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
-7. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
-8. Achievement names approved or changed (progression-design Q9)?
-9. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
-10. Who writes the missing lessons and in what order (progression-design Q18)?
+4. Old saved progress (`amc.state`) and "I know this" marks: keep, convert or start fresh (progression-design Q1), and whether the first player created inherits it.
+5. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
+6. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
+7. Achievement names approved or changed (progression-design Q9)?
+8. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
+9. Who writes the missing lessons and in what order (progression-design Q18)?
+
+Answered so far (owner, 19 Dec 2026): counting of named players' answers, winner by doors passed, stars as a normal round, player tags, and the switch: the player switch is a small chip in the top bar showing the current player's avatar and tag (for example gamer482); tapping it opens a list of the players on the device with Add player and Remove (and the Guest entry in two-player mode). Every new player starts with a random avatar and can change it by choosing from a set of avatars. Avatars are non-living designs only (robots, shapes, objects, planets; the no-living-beings rule), good-looking for teenagers. The avatar replaces the shape-and-colour marker idea; confirm with owner: keep a colour ring or shape badge as an accessibility cue. The first avatar set is being created by another agent: `docs/queue/avatars.md` (being created).
