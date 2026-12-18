@@ -30,7 +30,8 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Question buckets standard](FORMAT-CONSTRAINTS.md) | CONFIRMED 18 Dec (section 8) | Measure each game's real limits; then code change (needs Flutter) |
 | [Year 7 maths strands vs official list](queue/Y7-maths-strands.md) | LIST WRITTEN 18 Dec; only Number checked (4 covered, 4 partly, 1 missing) | Check other strands against packs when owner says |
-| [Game limits per game (Door runner, Balloon pop first)](queue/game-limits-door-balloon.md) | MEASURING 18 Dec (agent running); next: one game at a time | Review results; set each game's limits; game rewrites wait for this |
+| [Game limits per game (Door runner, Balloon pop first)](queue/game-limits-door-balloon.md) | MEASURING 18 Dec (agent running); one game at a time | Review results; set each game's limits; rewrites wait |
+| [Game qualification: states, qualification.yaml, hidden `?show=` switch](queue/game-qualification.md) | RECORDED 18 Dec: Door runner under testing, all others not yet qualified; not built | Build only when owner says start (needs Flutter); decide player default |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; AdSense Verify ON HOLD (owner, 18 Dec) | Later |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [W5 Browser notifications](queue/W5-notifications.md) | SPEC DRAFTED 1:56 PM 22 Nov; owner confirmed proposals 2:00 PM | Owner child-directed check, then says start |
