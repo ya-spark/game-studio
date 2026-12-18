@@ -86,6 +86,10 @@ Winner of a two-player round: ANSWERED (owner, 19 Dec 2026): in a two-player rou
 
 Stars in a two-player round: ANSWERED (owner, 19 Dec 2026): in a two-player round each named player earns stars exactly as in a normal round, by their own answers; a guest earns nothing and nothing about a guest is saved; the winner gets no extra reward.
 
+## 4e. Status colours (owner, 19 Dec 2026)
+
+DECIDED (owner, 19 Dec 2026): "'I know this': Completed and struggling different colors." Each activity in the dropdown shows a status with its own colour: New, Practising, Completed (reached when all three difficulties are passed, or the "I know this" test is passed) and Struggling (a different colour; this is the needs-teaching mark: attempted but not cleared). Colour is never the only cue: each status also has its word and an icon. Confirm with owner: Completed green, Struggling amber, Practising the current teal, New grey; while practising the status line also says which difficulty (easy, medium, hard) the player is on. The "I know this" button stays; its length and pass mark are still open. For readers: a "rung" was the old three-step ladder per activity (questions 1 to 6, 7 to 13, 14 to 20 by position in `skills.yaml`), replaced by the three difficulties.
+
 ## 5. What it needs
 
 - Content (`game-content`): lessons for every activity that lacks one (needed for needs-teaching); mcq items written with 4 options (3 or 2 only as section 3 allows); a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.

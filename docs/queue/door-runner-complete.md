@@ -19,6 +19,7 @@
 | 8 | Difficulty tag on every question; pick random within a difficulty; no repeat in 10; pass rule 8 of any 10 consecutive (at least 10 answered); medium and hard gating | DECIDED, not built (engine in `game_core`) | yes |
 | 9 | Play modes: Auto select (all easy across the year, then medium, then hard) and a selected activity (easy, medium, hard, then "Keep going") | DECIDED, not built (web shell + engine) | yes |
 | 10 | Needs-teaching mark and lesson offer (also after 3 misses in a row; offer only; clears on a pass) | DECIDED, not built; lesson content missing for new activities | yes |
+| 10a | Activity status colours and icons: New, Practising, Completed, Struggling (owner, 19 Dec; colours to confirm) | DECIDED, not built (web shell) | yes |
 | 11 | Saved progress per activity and difficulty (window of last answers, complete flag, date) and "Keep going" and achievements flow | DECIDED, not built | yes |
 | 12 | Player switch on the web: several players on one device, own progress each, browser only, no accounts, no names: tags gamer+random number (owner, 19 Dec) (new shell feature) | DECIDED (chip in top bar with avatar and tag, list with Add player and Remove, random avatar); avatar art being created (`docs/queue/avatars.md`); tag details and accessibility cue to confirm | yes |
 | 13 | `GameHost` additions: list of players, report an answer with its player (none for a guest) | DECIDED, not built | yes |
@@ -57,5 +58,7 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 7. Achievement names approved or changed (progression-design Q9)?
 8. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
 9. Who writes the missing lessons and in what order (progression-design Q18)?
+
+Also answered (owner, 19 Dec 2026): status colours for activities (progression-design 4e); the colours themselves (green, amber, teal, grey) and the status line showing the difficulty are to confirm. The open count is unchanged (6).
 
 Answered so far (owner, 19 Dec 2026): counting of named players' answers, winner by doors passed, stars as a normal round, player tags, and the switch: the player switch is a small chip in the top bar showing the current player's avatar and tag (for example gamer482); tapping it opens a list of the players on the device with Add player and Remove (and the Guest entry in two-player mode). Every new player starts with a random avatar and can change it by choosing from a set of avatars. Avatars are non-living designs only (robots, shapes, objects, planets; the no-living-beings rule), good-looking for teenagers. The avatar replaces the shape-and-colour marker idea; confirm with owner: keep a colour ring or shape badge as an accessibility cue. The first avatar set is being created by another agent: `docs/queue/avatars.md` (being created).
