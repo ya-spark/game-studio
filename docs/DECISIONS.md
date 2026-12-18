@@ -46,6 +46,7 @@ The topic files hold the full original text and win over the digest where they d
 
 ## Digest of the topic files (read the file before acting on anything in it)
 
+- **Progression: three difficulties (easy, medium, hard) per activity, 8 of 10 consecutive to complete, 20 questions per difficulty (owner, 2026-12-19); details in `docs/queue/progression-design.md`.**
 - **Vision (owner, 2026-11-21): an education platform; games are the medium.** Content and games are modules joined by a closed set of question formats; Mind hubs are "keeping the mind sharp". Read `docs/VISION-education.md` before planning any app, game or content work.
 
 - `decisions/craft-and-mind-apps.md`: Craft Scout/Ranger/Champion (education, by school stage) and Mind Ember/Presto
