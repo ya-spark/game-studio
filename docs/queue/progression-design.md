@@ -100,7 +100,7 @@ DECIDED (owner, 19 Dec 2026): "'I know this': Completed and struggling different
 
 ## 6. Open questions for the owner
 
-1. Progress already saved under the old rungs and "I know this" marks (`amc.state`): keep as is, convert (known = Activity complete), or start fresh?
+1. ANSWERED (owner, 19 Dec 2026): "Start fresh. This game is not published." No conversion of old rung progress or old "I know this" marks; everyone starts fresh under the new system, and no one's progress is lost because the game is not published. Implementation note: the new progress store uses a new key and version, so the old saved state (`amc.state`) is ignored, not migrated.
 2. How many types does a mixed-type game pick from: all types it declares, mixed at random, or one type per round? Does the 20 count apply per type or to the whole pool?
 3. Is the 8 of 10 window per game, or per Activity across all games (so a child can switch games and keep one running score)?
 4. Does a wrong streak (3 misses) trigger the lesson offer, and is it only an offer?

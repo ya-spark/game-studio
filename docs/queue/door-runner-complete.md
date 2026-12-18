@@ -48,17 +48,17 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 - Real items: 3 and 4 doors with the longest allowed answers (5 chars, 6 digits) and a 150-character question.
 - Off-device (owner): feel and speed, touch swipe, background pause, read aloud, phone turning on a real phone.
 
-## Open questions for the owner (listed, not decided; 6 remain)
+## Open questions for the owner (listed, not decided; 5 remain)
 1. ANSWERED (owner, 19 Dec 2026): named players' answers count for their own progress, a guest's for nothing. Confirm with owner: a named player on a higher difficulty is credited only for the lower difficulty actually played and does not complete a higher one.
 2. ANSWERED (owner, 19 Dec 2026): doors passed only decide the winner (tie is "A draw!"). Later: break a tie by fewer hearts lost? (default draw).
 3. ANSWERED (owner, 19 Dec 2026): each named player earns stars as in a normal round by their own answers; a guest earns nothing; no extra reward for the winner.
-4. Old saved progress (`amc.state`) and "I know this" marks: keep, convert or start fresh (progression-design Q1), and whether the first player created inherits it.
-5. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
-6. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
-7. Achievement names approved or changed (progression-design Q9)?
-8. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
-9. Who writes the missing lessons and in what order (progression-design Q18)?
+4. ANSWERED (owner, 19 Dec 2026): "Start fresh. This game is not published." No conversion of old rung progress or old "I know this" marks; everyone starts fresh under the new system, and no one's progress is lost because the game is not published. Implementation note: the new progress store uses a new key and version, so the old saved state (`amc.state`) is ignored, not migrated.
+4. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
+5. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
+6. Achievement names approved or changed (progression-design Q9)?
+7. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
+8. Who writes the missing lessons and in what order (progression-design Q18)?
 
-Also answered (owner, 19 Dec 2026): status colours for activities (progression-design 4e); the colours themselves (green, amber, teal, grey) and the status line showing the difficulty are to confirm. The open count is unchanged (6).
+Also answered (owner, 19 Dec 2026): status colours for activities (progression-design 4e); the colours themselves (green, amber, teal, grey) and the status line showing the difficulty are to confirm. The open count is now 5 (old saved progress answered).
 
 Answered so far (owner, 19 Dec 2026): counting of named players' answers, winner by doors passed, stars as a normal round, player tags, and the switch: the player switch is a small chip in the top bar showing the current player's avatar and tag (for example gamer482); tapping it opens a list of the players on the device with Add player and Remove (and the Guest entry in two-player mode). Every new player starts with a random avatar and can change it by choosing from a set of avatars. Avatars are non-living designs only (robots, shapes, objects, planets; the no-living-beings rule), good-looking for teenagers. The avatar replaces the shape-and-colour marker idea; confirm with owner: keep a colour ring or shape badge as an accessibility cue. The first avatar set is being created by another agent: `docs/queue/avatars.md` (being created).
