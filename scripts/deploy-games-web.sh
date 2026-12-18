@@ -89,6 +89,7 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   mkdir -p "$STAGE_DIR/web/_site" && cp -R "$GW/site/art" "$STAGE_DIR/web/_site/art"
   [ -f "$GW/site/progress.js" ] && cp "$GW/site/progress.js" "$STAGE_DIR/web/_site/progress.js"
   [ -f "$GW/site/panel.js" ] && cp "$GW/site/panel.js" "$STAGE_DIR/web/_site/panel.js"   # side panel of the list page (W7)
+  [ -f "$GW/site/visibility.js" ] && cp "$GW/site/visibility.js" "$STAGE_DIR/web/_site/visibility.js"   # which games players see (owner, 2026-12-19)
 fi
 
 if [ -n "${DRY_RUN:-}" ]; then
