@@ -82,9 +82,10 @@ test('parseTopics reads the real topics.yaml', opts, () => {
 test('loadHierarchy reads strand and outcome per pack from the hierarchy tables', opts, () => {
   const { loadHierarchy } = require('../lib/hierarchy');
   const h = loadHierarchy(path.resolve(__dirname, '..', '..', 'game-content'));
-  const x = h.get('maths_7_number_properties');
-  assert.ok(x, 'maths_7_number_properties has a row');
-  assert.strictEqual(x.strand, 'Number');
+  const x = h.get('maths_7_angles_triangles');
+  assert.ok(x, 'maths_7_angles_triangles has a row');
+  assert.strictEqual(x.strand, 'Measurement');
+  assert.ok(x.activity.length > 0);
   assert.ok(x.outcome.length > 0);
   assert.ok(!JSON.stringify([...h.values()]).includes('AC9'), 'official codes are never read');
   assert.strictEqual(loadHierarchy('/nonexistent').size, 0);
@@ -104,4 +105,20 @@ test('filterPacks filters by strand and outcome; packs without them never match'
   assert.strictEqual(ids('maths', '7', '', '', 'Algebra', 'O2'), '');
   assert.strictEqual(ids('', '9', '', '', 'Number', ''), '');
   assert.strictEqual(ids('', '', '', '', '', ''), 'abcd');
+});
+
+test('difficulty words and per-difficulty counts at constraint set 1', () => {
+  const D = require('../web/difficulty.js');
+  assert.deepStrictEqual([1, 2, 3, 4, undefined].map(D.word), ['easy', 'medium', 'hard', 'D4', '?']);
+  const items = [
+    { type: 'mcq', difficulty: 1, prompt: 'a', options: ['1', '2', '3', '4'] },
+    { type: 'mcq', difficulty: 1, prompt: 'a', options: ['1', '2', '3', '123456'] }, // wide option: not constraint set 1
+    { type: 'numeric', difficulty: 3, prompt: 'a', answer: 999 },
+    { type: 'numeric', difficulty: 3, prompt: 'a', answer: 1000 }, // too big: not constraint set 1
+    { type: 'series', difficulty: 2, prompt: 'a', steps: ['a', 'b', 'c'] },
+  ];
+  const c = D.counts(items);
+  assert.strictEqual(c.mcq[1], 1); assert.strictEqual(c.numeric[3], 1); assert.strictEqual(c.numeric[1], 0);
+  assert.ok(D.lines(items).every((l) => l.short));
+  assert.ok(D.lines(Array.from({ length: 20 }, () => ({ type: 'mcq', difficulty: 2, prompt: 'x', options: ['a', 'b'] })).concat(Array.from({ length: 20 }, () => ({ type: 'numeric', difficulty: 2, prompt: 'x', answer: 5 })))).find((l) => l.d === 2).short === false);
 });

@@ -446,7 +446,11 @@
   function chipsKids() {
     const counts = {};
     S.items.forEach((it) => (counts[it.type] = (counts[it.type] || 0) + 1));
-    return [h("span", { class: "chip" }, S.items.length + " items"), Object.keys(counts).map((t) => h("span", { class: "chip t-" + t }, TYPE_NAMES[t] + ": " + counts[t]))];
+    const dl = AMCDifficulty.lines(S.items);
+    const diffs = S.items.some((it) => it.type === "mcq" || it.type === "numeric")
+      ? dl.map((x) => h("span", { class: "chip" + (x.short ? " short" : ""), title: "Short answer questions in this difficulty (mcq and numeric at constraint set 1). A game needs at least " + AMCDifficulty.TARGET + " of each." }, x.word + ": " + x.mcq + " mcq, " + x.numeric + " numeric"))
+      : [];
+    return [h("span", { class: "chip" }, S.items.length + " items"), Object.keys(counts).map((t) => h("span", { class: "chip t-" + t }, TYPE_NAMES[t] + ": " + counts[t])), diffs];
   }
   function bannerKids() {
     const dirty = qDirty();
@@ -546,7 +550,7 @@
         h("span", { class: "no" }, i + 1),
         h("button", { class: "main", "aria-expanded": isOpen, onclick: () => { S.open = isOpen ? null : it._uid; render(); } },
           h("span", { class: "chip t-" + it.type }, h("span", { class: "full" }, TYPE_NAMES[it.type] || it.type), h("span", { class: "short" }, TYPE_SHORT[it.type] || it.type)),
-          h("span", { class: "dif" }, "D" + (it.difficulty || "?")),
+          h("span", { class: "dif", title: "Difficulty" }, AMCDifficulty.word(it.difficulty)),
           sizeBadge(it),
           h("span", { class: "txt" }, cut(textOf(it), 80))),
         ne ? h("span", { class: "badge e" }, ne + (ne === 1 ? " error" : " errors")) : null,
@@ -643,8 +647,8 @@
     const kids = [];
     const diffId = "f" + ++fid;
     kids.push(h("div", { class: "row2" },
-      h("label", { class: "field", for: diffId }, "Difficulty (1 to 5)",
-        h("select", { id: diffId, class: "inp", onchange: (e) => { it.difficulty = Number(e.target.value); changed(true); } }, [1, 2, 3, 4, 5].map((d) => h("option", { value: d, selected: Number(it.difficulty) === d }, d)))),
+      h("label", { class: "field", for: diffId }, "Difficulty (1 easy, 2 medium, 3 hard)",
+        h("select", { id: diffId, class: "inp", onchange: (e) => { it.difficulty = Number(e.target.value); changed(true); } }, [1, 2, 3, 4, 5].map((d) => h("option", { value: d, selected: Number(it.difficulty) === d }, d + (AMCDifficulty.word(d)[0] === "D" ? "" : " " + AMCDifficulty.word(d)))))),
       h("div", { class: "field" }, "Type", h("div", { style: "margin-top:10px" }, h("span", { class: "chip t-" + it.type }, TYPE_NAMES[it.type]), h("span", { class: "hint" }, " fixed once made")))));
     const T = it.type;
     if (T !== "word" && T !== "cloze") kids.push(txt(it, "prompt", "Prompt", L.prompt, { area: true }));

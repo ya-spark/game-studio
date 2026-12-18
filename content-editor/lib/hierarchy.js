@@ -15,13 +15,21 @@ function loadHierarchy(root) {
   for (const f of files) {
     let text;
     try { text = fs.readFileSync(path.join(dir, f), 'utf8'); } catch { continue; }
+    // The columns are found by the header row (Year 7 has a leading Order column; Year 8 does not), so a new column never
+    // shifts what is read. Without a header row the old fixed layout (Subject | Year | Strand | Outcome | Activity | Activity id | Pack) is used.
+    let col = { strand: 2, outcome: 3, activity: 4, pack: 6 };
     for (const line of text.split('\n')) {
       if (!line.startsWith('|')) continue;
       const c = line.split('|').slice(1, -1).map((x) => x.trim());
-      if (c.length < 7) continue;
-      const pack = c[6].replace(/`/g, '');
-      if (!/^[a-z0-9][a-z0-9_]*$/.test(pack) || !c[2] || !c[3]) continue;
-      out.set(pack, { strand: c[2], outcome: c[3], activity: c[4] });
+      if (c.includes('Strand') && c.includes('Outcome') && c.includes('Pack')) {
+        col = { strand: c.indexOf('Strand'), outcome: c.indexOf('Outcome'), activity: c.findIndex((x) => x.startsWith('Activity (')), pack: c.indexOf('Pack') };
+        continue;
+      }
+      if (c.length <= col.pack) continue;
+      const pack = c[col.pack].replace(/`/g, '');
+      const strand = c[col.strand], outcome = c[col.outcome];
+      if (!/^[a-z0-9][a-z0-9_]*$/.test(pack) || !strand || !outcome) continue;
+      out.set(pack, { strand, outcome, activity: c[col.activity] || '' });
     }
   }
   return out;
