@@ -8,7 +8,7 @@ const { issue, checkPack } = require('./checker');
 const { allowedPath, OK_SHA } = require('./repo');
 const { newEditId, editMessage } = require('./edits');
 
-const MAX_ITEMS = 120;
+const MAX_ITEMS = 500;
 const MAX_PROMPT_CHARS = 600;
 const MESSAGE_FORM = /^[^\x00-\x1f\x7f]{3,120}$/u;
 
