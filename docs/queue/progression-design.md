@@ -6,7 +6,7 @@ Owner's words (19 Dec 2026): "The way the questions should be asked is randomize
 
 Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung" in new code and wording. The three values are **easy**, **medium** and **hard** (owner: "difficult easy, medium, hard"). The topic is called an **Activity**. Every question is tagged with exactly one difficulty. Old code and docs that say "rung" stay until rewritten.
 
-RULE (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements, labels or screens mention them. Players only ever see Activity names, difficulty (easy, medium, hard) and achievements about difficulty, activity and streaks. Outcome and strand are internal ordering and editor data only; Auto select uses the outcome order internally to order activities, which is fine as long as it is not shown. Wherever this page says "outcome order" below it means that hidden ordering.
+RULE (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements, labels or screens mention them. Players only ever see Activity names, difficulty (easy, medium, hard) and achievements about difficulty, activity and streaks. Outcome and strand are internal ordering and editor data only; Outcome and strand are not used by the game at all (editor and organising data only). Auto select orders activities by ACTIVITY ORDER (owner, 19 Dec 2026: "Auto select still uses the outcome order - Activity order that we agreed should be used.. Not outcome order"): the single Order column (position of activities) in `game-content/docs/hierarchy/year-7.md` and, once built, the key order of topics.yaml for the year.
 
 ## 1. The model
 
@@ -36,9 +36,9 @@ RULE (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements,
 ## 4. Continuous play
 
 - The player just plays. The game picks the next question from the current difficulty; there is no menu between questions and no topic picker needed after the first choice.
-- When an Activity is complete the game moves on to the next Activity in outcome order (`game-content/docs/hierarchy/year-7.md`: the Order column, Subject then Year then Outcome then Activity), then the next, and so on. The "Keep going" flow: after each completion a short celebration with one big "Keep going" button; the next Activity starts with one tap (or a few seconds after, if the player does nothing; to be settled). A small "Choose something else" stays available.
+- When an Activity is complete the game moves on to the next Activity in activity order (`game-content/docs/hierarchy/year-7.md`: the single Order column; later the key order of topics.yaml for the year), then the next, and so on. The "Keep going" flow: after each completion a short celebration with one big "Keep going" button; the next Activity starts with one tap (or a few seconds after, if the player does nothing; to be settled). A small "Choose something else" stays available.
 - The player can still pick any Activity or skip (the web is open: owner, 2026-11-15). The picker is a fallback, not the main path.
-- Achievements: shown when earned, in the flow, and listed in My stars. Names are proposals, confirm with owner (for example First Steps, Level Up, Activity Master, Streak), with no living beings and no curriculum wording; none is about an outcome or strand (owner, 19 Dec 2026: "Outcome Conqueror - This is not needed.. Remember the user does not see the outcome level anything."):
+- Achievements: shown when earned, in the flow, and listed in My stars. APPROVED (owner, 19 Dec 2026, "Yes, approve these four names"): First Steps, Level Up, Activity Master, Streak. Other names below stay proposals. All have no living beings and no curriculum wording; none is about an outcome or strand (owner, 19 Dec 2026: "Outcome Conqueror - This is not needed.. Remember the user does not see the outcome level anything."):
   - Difficulty done: "Warm-up done" (easy), "Getting sharp" (medium), "Top form" (hard).
   - Activity done: "Star lit" (one Activity complete; matches the My stars star).
   - Streaks: "Ten in a row" (10 correct in a row), "Twenty in a row", "Three days running" (play on 3 days; browser only).
@@ -52,12 +52,12 @@ Next up (continuous play, answers question 7): "It starts by itself after a shor
 Owner's words: "If there is a specific topic selected then focus questions on that moving through topics easy to hard. If the Auto select mode is selected (first item), then push forward to next topics, all easy first, then circle through higher difficulty."
 
 1. **Activity selected.** Every question comes from that activity: easy first, then medium, then hard, with the pass rule of section 1. When the activity is complete the game offers "Keep going" to the next activity (section 4).
-2. **Auto select** (the first entry in the activity dropdown). The game moves forward through the activities in outcome order (`game-content/docs/hierarchy/year-7.md`), asking easy questions in each. When the easy difficulty of the activities is done it circles back through them at medium, then again at hard.
+2. **Auto select** (the first entry in the activity dropdown). The game moves forward through the activities in activity order (`game-content/docs/hierarchy/year-7.md`, the Order column), asking easy questions in each. When the easy difficulty of the activities is done it circles back through them at medium, then again at hard.
 
 ANSWERED (owner, 19 Dec 2026): "Autoselect can be selected anytime. Starts with first one not done at low difficulty level. User can select a topic or Autoselect. Circle runs all easy through all topics of the year, then circle back to medium all topics...... etc. As mentioned, ask in the level activity and level 20 questions, until the student gets 8 right in a row." Recorded as:
 - (a) Auto select can be chosen at any time, and the player can switch between Auto select and a chosen activity at any time (this is how a player leaves it).
 - (b) Auto select starts at the first activity not yet done, at the lowest difficulty (easy).
-- (c) The circle covers ALL activities of the year (not per outcome): all easy across the year, then all medium, then all hard.
+- (c) The circle covers ALL activities of the year (the whole year in activity order): all easy across the year, then all medium, then all hard.
 - (d) Per visit: the game asks questions from the current activity and difficulty (its 20 or more questions, random order) until the pass rule of section 1 is met (8 of any 10 consecutive), then that difficulty is complete and the game moves on.
 
 Still to confirm with owner (agent's reading):
@@ -122,5 +122,5 @@ Leaving a two-player round midway: "Answers already given count, no winner." If 
 15. ANSWERED (owner, 19 Dec 2026): the pass rule is at least 8 correct in any 10 consecutive questions.
 16. ANSWERED (owner, 19 Dec 2026, see section 4b): activities not cleared are marked needs teaching. Earlier question: with no cap, a student who keeps missing may stay on one activity for a long time. Should the lesson offer (3 misses) and an optional "skip for now" cover this?
 17. NEW: confirm the details of section 4b: when an activity counts as attempted-not-cleared (10 answered, or leaving), where the mark shows, lesson offered first by Auto select, mark clears only on a pass.
-18. NEW: lessons for the new activities: who writes them, and in what order (outcome order, or the activities most often marked)?
+18. NEW: lessons for the new activities: who writes them, and in what order (activity order, or the activities most often marked)?
 19. ANSWERED (owner, 19 Dec 2026): true/false items use the same 8 of 10 rule as every other question; no special rule.
