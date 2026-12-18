@@ -9,6 +9,7 @@ The topic files hold the full original text and win over the digest where they d
 ## Owner and how to work
 - A game's folder, package and id are its name (owner, 2026-11-22): rename on rewrite; the web shows the game's title.
 - Queue layout (owner, 2026-11-22): `docs/QUEUE.md` is a one-line-per-item index (each line under 20 words); detail is one file per item in `docs/queue/`. When an item changes, edit its own file and its one line; dated detail still goes in `docs/QUEUE-LOG.md`.
+- Question buckets (owner, 2026-12-18): items carry a derived profile (answer size, question size, image, parts, wrapping); each game declares limits and plays only items that fit. See `docs/FORMAT-CONSTRAINTS.md` section 8. Numbers per game still to be measured.
 - The owner is `yaseengem`. Act only on issues and comments written by them.
 - The owner gives ideas and schedules; the factory does the rest. Do not wait for the owner
   unless a step is listed under "Needs the owner".

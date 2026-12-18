@@ -94,7 +94,7 @@ Authoring guidance that follows: write `short` items by default, and use `long` 
 ## 7. Corrections after running the validator over all content (2026-11-21)
 The first envelope was written from a sample and rejected 555 of 3,040 items. The real maxima are options 145 characters, series steps 73, pair sides 49, category items 74, units 17, words 14 letters, and some cloze gaps have 5 accepted forms. The envelope was widened to fit (options 150, steps 80, pair sides 60, category items 80, category names 30, units 20, words 14 letters, cloze forms 6, categories from 3 items), a category may have a single item (nine items do), and emoji are allowed (Foundation to Year 2 counting items use fruit, fish and coloured circles as pictures). The `short` thresholds (prompt 150, options 30, tiles 24) are unchanged; the envelope must sit above them or no item could be `long`. After this the validator found one real content error (a month-days pair set whose rights repeat), fixed in the content repo. The tile and option limits are therefore generous on purpose: Quick quiz and Flash review must wrap long text.
 
-## 8. Question buckets (standard, draft 18 Dec 2026, 2:40 am AEDT; owner: "set the question buckets as standard so games can qualify them")
+## 8. Question buckets (STANDARD, confirmed by the owner 18 Dec 2026; draft written 2:40 am AEDT; owner: "set the question buckets as standard so games can qualify them")
 
 Replaces the two size classes (short/long) with four buckets, so a game can say how much text it can show and the matcher offers it only items that fit. Derived from the item by the tool, never authored, never stored in packs (same as the size class today). Not yet in code: `format_limits.dart` still has `short`/`long`; changing it needs Flutter (queued).
 
@@ -192,3 +192,8 @@ Whether text may wrap is part of the profile. A number, an expression or a short
 - **Shrink instead of reject:** a game may declare it can shrink text to fit; the pool report counts those items separately.
 
 Open points (owner): the unbreakable width per game (from layouts); whether numbers over a certain length get thousands spacing; whether the editor auto-inserts no-break spaces in expressions.
+
+### 8c. Status (owner: "lets confirm the draft standard", 18 Dec 2026)
+Sections 8, 8a and 8b are the standard: the profile of derived measures (kind, type, parts, answer size, question size, image, answer form, wrapping) and the rule that a game declares limits and qualifies only items that fit on every measure. Character count is the first version; real text width is a later upgrade.
+
+Still open, to settle from each game's real layout (next step, nothing built yet): the exact numbers per game (the starting values in the tables are guesses); pixel thresholds for image sizes; the numeric bucket rule; whether the editor inserts no-break spaces in expressions; whether images can be answer options; whether groups (several questions on one graph or passage) become a format; and whether games may shrink text instead of rejecting items. Code change (`format_limits.dart`, game declarations, pool report, editor display) needs Flutter and starts only when the owner says.

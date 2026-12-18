@@ -29,7 +29,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | Waves 2 and 3 built 17 Dec: 13 lessons, 20 diagram kinds, topic page, read again; live check in log | Owner reads the lessons; editor Lesson tab; Year 7 English |
 | [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | Moved to content-editor/ 17 Dec 5:15 pm AEDT; pull-and-publish, no VPS token; not deployed | Owner: run deploy-editor, make /etc/amc/auth, add Caddy route; publish-content-edits to go live |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
-| [Question buckets standard](FORMAT-CONSTRAINTS.md) | DRAFT 18 Dec 2:40 AM AEDT (section 8) | Owner confirms thresholds; then per-game plan, then code change |
+| [Question buckets standard](FORMAT-CONSTRAINTS.md) | CONFIRMED 18 Dec (section 8) | Measure each game's real limits; then code change (needs Flutter) |
 | [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [M8 Rung opening by purchase or ad, coins](queue/M8-rung-opening-coins.md) | DROPPED for the web (owner 16 Dec: no coins) | None for the web; apps later (iteration 4) |
