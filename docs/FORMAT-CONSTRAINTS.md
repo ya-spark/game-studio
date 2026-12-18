@@ -137,3 +137,45 @@ Replaces the two size classes (short/long) with four buckets, so a game can say 
 Per topic, mcq items with all options tiny: number_properties 12 of 16, fractions_ratios 11 of 13, probability_experiments 11 of 16, decimals_percentages 9 of 12, ratio_rates 8 of 14, money_best_buys 7 of 13. Thin for a Tiny-only game (minPool 4 still met): integer_operations 0 of 4, statistics_basics 0 of 3, plane_transformations 2 of 14, angles_triangles 1 of 4. So a 5-character limit would leave Door runner and Balloon pop with a thin mcq pool on several topics; Balloon pop also plays numeric, which helps.
 
 Open points (owner): thresholds 5, 12, 30 (and 24 for tiles) and 40, 150, 300 as above; numeric bucket rule; whether Door runner's prompt limit should be tighter than 150.
+
+### 8a. Question space: prompt plus image (owner, 18 Dec 2026)
+The prompt and the image share the space a game gives the question, so a game qualifies an item on both together.
+
+Today (checked in code and docs): an item has an optional `image` (a path) and `image_alt` (required with it), at most one image per item. Nothing records the image's size or shape, and no Year 7 maths pack uses an image yet. So the rule below needs the size read from the file.
+
+**Image bucket** (derived by the tool from the image file; authors do not set it; `image_alt` stays required):
+
+| Bucket | Meaning | Example |
+|---|---|---|
+| I0 None | no image | most items |
+| I1 Small | an icon or small picture that sits beside the text; about 160 px or less on the longer side | a shape, a coin, a clock face |
+| I2 Medium | a picture or diagram that needs its own area but may share the screen with the text | a number line, a triangle with angles |
+| I3 Large | a diagram or graph the question depends on, needs most of the play area | a bar graph, a transformation grid |
+
+Also recorded: shape (wide, square or tall), because a wide graph and a tall figure fit different layouts. The exact pixel thresholds are to be set when the tool reads real files.
+
+**A game declares its question space**: the largest image bucket it can show, and the largest prompt bucket it can show together with each image bucket. Proposed rule of thumb:
+
+| Image | Prompt the game must be able to show with it |
+|---|---|
+| I0 None | up to the game's prompt bucket (P1, P2 or P3) |
+| I1 Small | up to P2 (150 characters) |
+| I2 Medium | up to P1 (40 characters) for action games; up to P2 for card games |
+| I3 Large | up to P1 (40 characters), and the game needs a full-width question area |
+
+**Starting declarations** (to confirm from each layout):
+
+| Game | Image bucket accepted | Note |
+|---|---|---|
+| Door runner | I0 (none) for now | the question sits in a small chip; a dialog could show an image later |
+| Balloon pop | I0, I1 | little room above the balloons |
+| Bridge builder | I0 | |
+| Memory match | I0, I1 | card faces |
+| Judge bot, Tug of war | up to I2 | a statement card has room for a picture |
+| Shooter | I0, I1 | |
+| Domino chain, Sort into bins | I0, I1 | tiles carry text; an image can belong to the question only |
+| Flash review, Quick quiz, Fill the gap | up to I3 | card layouts can scroll and give the image the full width |
+
+Effect: a graph or diagram question is offered only to games that can show it, so Year 7 data displays and plane transformations (which need pictures) would go mostly to the card games, and the action games take the tiny-answer, no-image items.
+
+Open points (owner): the pixel thresholds for I1 to I3; whether an image counts for the multiple-choice answers too (pictures as options), which this standard does not cover yet; whether a game may shrink or scroll an image instead of rejecting the item.
