@@ -53,11 +53,11 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 2. ANSWERED (owner, 19 Dec 2026): doors passed only decide the winner (tie is "A draw!"). Later: break a tie by fewer hearts lost? (default draw).
 3. ANSWERED (owner, 19 Dec 2026): each named player earns stars as in a normal round by their own answers; a guest earns nothing; no extra reward for the winner.
 4. ANSWERED (owner, 19 Dec 2026): "Start fresh. This game is not published." No conversion of old rung progress or old "I know this" marks; everyone starts fresh under the new system, and no one's progress is lost because the game is not published. Implementation note: the new progress store uses a new key and version, so the old saved state (`amc.state`) is ignored, not migrated.
-4. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
-5. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
-6. Achievement names approved or changed (progression-design Q9)?
-7. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
-8. Who writes the missing lessons and in what order (progression-design Q18)?
+5. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
+6. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
+7. Achievement names approved or changed (progression-design Q9)?
+8. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
+9. Who writes the missing lessons and in what order (progression-design Q18)?
 
 Also answered (owner, 19 Dec 2026): status colours for activities (progression-design 4e); the colours themselves (green, amber, teal, grey) and the status line showing the difficulty are to confirm. The open count is now 5 (old saved progress answered).
 
