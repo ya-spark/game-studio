@@ -17,7 +17,7 @@
 | 6 | Orientation: pause and "Turn your phone upright" on landscape and under 500 high; laptops and tablets never blocked (plan section 4) | DECIDED, not built | yes |
 | 7 | Re-measure 4 doors (a door is about a quarter narrower); measured so far only 3 doors | OPEN work, no owner question | yes (browser) |
 | 8 | Difficulty tag on every question; pick random within a difficulty; no repeat in 10; pass rule 8 of any 10 consecutive (at least 10 answered); medium and hard gating | DECIDED, not built (engine in `game_core`) | yes |
-| 9 | Play modes: Auto select (all easy across the year, then medium, then hard) and a selected activity (easy, medium, hard, then "Keep going") | DECIDED, not built (web shell + engine) | yes |
+| 9 | Play modes (Auto select ends a difficulty with a "Next up" screen, 5 s countdown, Stop; no auto-advance in a chosen activity): Auto select (all easy across the year, then medium, then hard) and a selected activity (easy, medium, hard, then "Keep going") | DECIDED, not built (web shell + engine) | yes |
 | 10 | Needs-teaching mark and lesson offer (also after 3 misses in a row; offer only; clears on a pass) | DECIDED, not built; lesson content missing for new activities | yes |
 | 10a | Activity status colours and icons: New, Practising, Completed, Struggling (owner, 19 Dec; colours to confirm) | DECIDED, not built (web shell) | yes |
 | 11 | Saved progress per activity and difficulty (window of last answers, complete flag, date) and "Keep going" and achievements flow | DECIDED, not built | yes |
@@ -48,17 +48,17 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 - Real items: 3 and 4 doors with the longest allowed answers (5 chars, 6 digits) and a 150-character question.
 - Off-device (owner): feel and speed, touch swipe, background pause, read aloud, phone turning on a real phone.
 
-## Open questions for the owner (listed, not decided; 4 remain)
+## Open questions for the owner (listed, not decided; 3 remain)
 1. ANSWERED (owner, 19 Dec 2026): named players' answers count for their own progress, a guest's for nothing. Confirm with owner: a named player on a higher difficulty is credited only for the lower difficulty actually played and does not complete a higher one.
 2. ANSWERED (owner, 19 Dec 2026): doors passed only decide the winner (tie is "A draw!"). Later: break a tie by fewer hearts lost? (default draw).
 3. ANSWERED (owner, 19 Dec 2026): each named player earns stars as in a normal round by their own answers; a guest earns nothing; no extra reward for the winner.
 4. ANSWERED (owner, 19 Dec 2026): "Start fresh. This game is not published." No conversion of old rung progress or old "I know this" marks; everyone starts fresh under the new system, and no one's progress is lost because the game is not published. Implementation note: the new progress store uses a new key and version, so the old saved state (`amc.state`) is ignored, not migrated.
 5. ANSWERED (owner, 19 Dec 2026): "Answers already given count, no winner." If a two-player round is left midway, the answers already given count for named players (their own pass rule, stars and progress as in a normal round) and for nothing for a guest; there is no winner and no results comparison.
-6. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
+6. ANSWERED (owner, 19 Dec 2026): "It starts by itself after a short 'Next up' screen with a few seconds to stop." In Auto select, when an activity's difficulty is completed the game shows a short "Next up" screen (the next activity's name and difficulty, achievements earned) and starts the next one by itself after a few seconds, with a visible countdown and a Stop button (and Esc and the keyboard) to pause or leave. Confirm with owner: 5 seconds; the countdown is also announced to screen readers; reduce-motion safe; no extra tap needed; the countdown pauses if the window loses focus. In a chosen-activity mode there is no auto-advance: the player stays in that activity (a "Keep going" button is offered, never automatic).
 7. Achievement names approved or changed (progression-design Q9)?
 8. "I know this" top-difficulty check: length and pass mark (progression-design Q6).
 9. Who writes the missing lessons and in what order (progression-design Q18)?
 
-Also answered (owner, 19 Dec 2026): status colours for activities (progression-design 4e); the colours themselves (green, amber, teal, grey) and the status line showing the difficulty are to confirm. The open count is now 4 (old saved progress and leaving midway answered).
+Also answered (owner, 19 Dec 2026): status colours for activities (progression-design 4e); the colours themselves (green, amber, teal, grey) and the status line showing the difficulty are to confirm. The open count is now 3 (old saved progress, leaving midway and Keep going answered).
 
 Answered so far (owner, 19 Dec 2026): counting of named players' answers, winner by doors passed, stars as a normal round, player tags, and the switch: the player switch is a small chip in the top bar showing the current player's avatar and tag (for example gamer482); tapping it opens a list of the players on the device with Add player and Remove (and the Guest entry in two-player mode). Every new player starts with a random avatar and can change it by choosing from a set of avatars. Avatars are non-living designs only (robots, shapes, objects, planets; the no-living-beings rule), good-looking for teenagers. The avatar replaces the shape-and-colour marker idea; confirm with owner: keep a colour ring or shape badge as an accessibility cue. The first avatar set is being created by another agent: `docs/queue/avatars.md` (being created).

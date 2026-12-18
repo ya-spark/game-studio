@@ -44,6 +44,8 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
   - Volume: "100 answered", "500 answered".
 - All progress stays in the browser (local storage), as today (`docs/decisions/web.md`: progress is saved in the browser only, never sent). The privacy text already covers it.
 
+Next up (continuous play, answers question 7): "It starts by itself after a short 'Next up' screen with a few seconds to stop." In Auto select, when an activity's difficulty is completed the game shows a short "Next up" screen (the next activity's name and difficulty, achievements earned) and starts the next one by itself after a few seconds, with a visible countdown and a Stop button (and Esc and the keyboard) to pause or leave. Confirm with owner: 5 seconds; the countdown is also announced to screen readers; reduce-motion safe; no extra tap needed; the countdown pauses if the window loses focus. In a chosen-activity mode there is no auto-advance: the player stays in that activity (a "Keep going" button is offered, never automatic).
+
 ## 4a. Play modes (owner, 19 Dec 2026)
 
 Owner's words: "If there is a specific topic selected then focus questions on that moving through topics easy to hard. If the Auto select mode is selected (first item), then push forward to next topics, all easy first, then circle through higher difficulty."
@@ -108,7 +110,7 @@ Leaving a two-player round midway: "Answers already given count, no winner." If 
 4. Does a wrong streak (3 misses) trigger the lesson offer, and is it only an offer?
 5. ANSWERED (owner, 19 Dec 2026): aim for 4 options, 3 if 4 do not exist, 2 only for true/false and similar (section 3, point 1).
 6. The "I know this" top-difficulty test: how many questions, what pass mark, and does passing complete all three difficulties?
-7. Should the next Activity start automatically after a few seconds, or only after a tap?
+7. ANSWERED (owner, 19 Dec 2026): "It starts by itself after a short 'Next up' screen with a few seconds to stop." In Auto select, when an activity's difficulty is completed the game shows a short "Next up" screen (the next activity's name and difficulty, achievements earned) and starts the next one by itself after a few seconds, with a visible countdown and a Stop button (and Esc and the keyboard) to pause or leave. Confirm with owner: 5 seconds; the countdown is also announced to screen readers; reduce-motion safe; no extra tap needed; the countdown pauses if the window loses focus. In a chosen-activity mode there is no auto-advance: the player stays in that activity (a "Keep going" button is offered, never automatic).
 8. Daily goals (for example "answer 20 today"): wanted or not?
 9. Achievement names in section 4: approved or changed? Any wanted for English?
 10. Existing questions with no clear difficulty: who tags them (an agent pass, then the owner reviews a sample)?
