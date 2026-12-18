@@ -12,6 +12,7 @@ The topic files hold the full original text and win over the digest where they d
 - Content hierarchy (owner, 2026-12-19): Subject, Year, Strand, Outcome, Activity (today's topic, lowest level). Players see only "Activity"; no "topic" wording, no Strand or Outcome on the UI. Detail in `docs/queue/content-hierarchy.md`.
 - Door runner is portrait only (owner, 2026-12-19): in landscape it asks the player to turn the phone upright. Plan: `docs/queue/dart-plan-limits.md`.
 - Question buckets (owner, 2026-12-18): items carry a derived profile (answer size, question size, image, parts, wrapping); each game declares limits and plays only items that fit. See `docs/FORMAT-CONSTRAINTS.md` section 8. Numbers per game still to be measured.
+- Qualification default (owner, 2026-12-19): players see only `qualified` games on the web list, My stars and sitemap; non-qualified games are hidden (direct addresses still work); the hidden `?show=` flag is for the developer. Publish a game by setting it `qualified` (`docs/queue/game-qualification.md`).
 - The owner is `yaseengem`. Act only on issues and comments written by them.
 - The owner gives ideas and schedules; the factory does the rest. Do not wait for the owner
   unless a step is listed under "Needs the owner".
