@@ -93,3 +93,47 @@ Authoring guidance that follows: write `short` items by default, and use `long` 
 
 ## 7. Corrections after running the validator over all content (2026-11-21)
 The first envelope was written from a sample and rejected 555 of 3,040 items. The real maxima are options 145 characters, series steps 73, pair sides 49, category items 74, units 17, words 14 letters, and some cloze gaps have 5 accepted forms. The envelope was widened to fit (options 150, steps 80, pair sides 60, category items 80, category names 30, units 20, words 14 letters, cloze forms 6, categories from 3 items), a category may have a single item (nine items do), and emoji are allowed (Foundation to Year 2 counting items use fruit, fish and coloured circles as pictures). The `short` thresholds (prompt 150, options 30, tiles 24) are unchanged; the envelope must sit above them or no item could be `long`. After this the validator found one real content error (a month-days pair set whose rights repeat), fixed in the content repo. The tile and option limits are therefore generous on purpose: Quick quiz and Flash review must wrap long text.
+
+## 8. Question buckets (standard, draft 18 Dec 2026, 2:40 am AEDT; owner: "set the question buckets as standard so games can qualify them")
+
+Replaces the two size classes (short/long) with four buckets, so a game can say how much text it can show and the matcher offers it only items that fit. Derived from the item by the tool, never authored, never stored in packs (same as the size class today). Not yet in code: `format_limits.dart` still has `short`/`long`; changing it needs Flutter (queued).
+
+**Answer bucket** (longest answer-side text: `mcq` option, `series` step, `pairs` side, `category` item; characters counted as code points):
+
+| Bucket | Longest answer-side text | Example (maths) |
+|---|---|---|
+| A1 Tiny | 5 or fewer | 12, 0.5, 3/4, -7, 25% |
+| A2 Small | 6 to 12 | 2 x 3^2, 1:4, 15 min |
+| A3 Short | 13 to 30 (tiles of series, pairs, category: up to 24) | short phrases (today's `short`) |
+| A4 Long | above A3, inside the envelope | sentences |
+
+**Prompt bucket** (question text): P1 up to 40 characters, P2 41 to 150, P3 151 to 300 (envelope maximum).
+
+**Numeric items** are typed, so the answer is not shown as an option. They get the answer bucket from the answer's characters (sign, digits, point; for example -12.5 is 5) only for games that show the answer. To be decided.
+
+**How a game qualifies items.** The game declares the largest answer bucket and largest prompt bucket it accepts (and its item types, answer count and any extra rule). An item qualifies when its buckets are at or below the game's. `short` today means A3 or smaller and P2 or smaller, so existing games keep their meaning until each is moved to the new declaration. The pool report counts, per topic and per game, items by bucket.
+
+**Proposed starting declarations** (to confirm from each layout, see the per-game plan to come):
+
+| Game | Item types | Max answer bucket | Max prompt bucket |
+|---|---|---|---|
+| Door runner | mcq | A1 Tiny (owner: not more than 5 characters per option) | P2 (question shown in a chip and a dialog) |
+| Balloon pop | mcq, numeric | A1 Tiny | P2 |
+| Bridge builder | numeric (whole number 0 to 999) | not applicable | P2 |
+| Memory match | pairs | A2 Small | P1 |
+| Judge bot, Tug of war, Shooter | mcq (Shooter also category) | A3 Short | P2 |
+| Domino chain, Sort into bins | series; category | A3 Short | P2 |
+| Flash review, Quick quiz, Fill the gap | all | A4 Long | P3 |
+
+**Year 7 maths, measured 18 Dec** (packs `maths_7_*`, longest answer-side text per item; `numeric` not measured because the answer field was not read):
+
+| Type | Items | Tiny | Small | Short | Long |
+|---|---|---|---|---|---|
+| mcq | 143 | 74 (51%) | 36 (25%) | 26 (18%) | 7 (4%) |
+| pairs | 73 | 21 (28%) | 31 (42%) | 20 (27%) | 1 (1%) |
+| category | 77 | 28 (36%) | 19 (24%) | 23 (29%) | 7 (9%) |
+| series | 74 | 23 (31%) | 14 (18%) | 26 (35%) | 11 (14%) |
+
+Per topic, mcq items with all options tiny: number_properties 12 of 16, fractions_ratios 11 of 13, probability_experiments 11 of 16, decimals_percentages 9 of 12, ratio_rates 8 of 14, money_best_buys 7 of 13. Thin for a Tiny-only game (minPool 4 still met): integer_operations 0 of 4, statistics_basics 0 of 3, plane_transformations 2 of 14, angles_triangles 1 of 4. So a 5-character limit would leave Door runner and Balloon pop with a thin mcq pool on several topics; Balloon pop also plays numeric, which helps.
+
+Open points (owner): thresholds 5, 12, 30 (and 24 for tiles) and 40, 150, 300 as above; numeric bucket rule; whether Door runner's prompt limit should be tighter than 150.
