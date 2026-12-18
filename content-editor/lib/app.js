@@ -123,6 +123,12 @@ function createApp(cfg) {
     });
   };
 
+  // Staged packs (staging/, not live) can be read but never saved: the editor refuses every change to them.
+  const STAGED_MSG = 'This pack is staged, not live. It can be read here but not changed yet.';
+  const isStaged = async (id) => repo.rw.withRead(async () => {
+    try { return (await loadIndex(svc, repo.tipSHA)).some((p) => p.id === id && p.staged); } catch { return false; }
+  });
+
   // guard checks the session for every API call, and Origin and CSRF for those that change something.
   const guard = (mutating, h) => async (req, res, params, url) => {
     if (mutating && !originOK(req)) return fail(res, 403, 'Request refused.');
@@ -178,6 +184,7 @@ function createApp(cfg) {
     })],
     ['POST', '/packs/:id/validate', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const b = await draftBody(req, res);
       if (!b) return undefined;
       const shape = checkItemsShape(b.items);
@@ -188,6 +195,7 @@ function createApp(cfg) {
     })],
     ['PUT', '/packs/:id', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const b = await draftBody(req, res);
       if (!b) return undefined;
       if (!validMessage(b.message)) {
@@ -204,6 +212,7 @@ function createApp(cfg) {
     })],
     ['POST', '/packs/:id/lesson/validate', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const v = await jsonBody(req, res);
       if (!v) return undefined;
       let r;
@@ -212,6 +221,7 @@ function createApp(cfg) {
     })],
     ['PUT', '/packs/:id/lesson', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const v = await jsonBody(req, res);
       if (!v) return undefined;
       const message = typeof v.message === 'string' ? v.message : '';

@@ -286,10 +286,10 @@
     const a = Math.max(0, ...answerTexts(it).map(len));
     return { A: a <= 5 ? 1 : a <= 12 ? 2 : a <= 30 ? 3 : 4, Q: q <= 40 ? 1 : q <= 150 ? 2 : 3 };
   }
-  function topicName(subject, year, topic) {
+  function topicName(subject, year, topic, fallback) {
     const list = (S.topics[subject] || {})[String(year)] || [];
     const t = list.find((x) => x.id === topic);
-    return t ? t.name : topic;
+    return t ? t.name : (fallback || topic);
   }
   function viewList() {
     const f = S.filters;
@@ -322,13 +322,13 @@
     const q = h("input", { type: "search", value: f.q, placeholder: "Search titles", oninput: (e) => { f.q = e.target.value; clearTimeout(timer); timer = setTimeout(async () => { setUrl(listUrl(), true); S.loc = here(); await loadPacks(); if (S.view !== "list") return; const pos = q.selectionStart; render(); const nq = document.querySelector("#q"); if (nq) { nq.focus(); nq.setSelectionRange(pos, pos); } }, 250); } });
     q.id = "q";
     const rows = S.packs.map((p) => h("tr", { class: "row", tabindex: "0", onclick: (e) => { if (!e.target.closest("a")) nav("/editor/packs/" + encodeURIComponent(p.id)); }, onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) nav("/editor/packs/" + encodeURIComponent(p.id)); } },
-      h("td", { class: "t" }, link("/editor/packs/" + encodeURIComponent(p.id), "rowlink", p.title), p.lesson ? h("span", { class: "tag" }, "lesson") : null),
+      h("td", { class: "t" }, link("/editor/packs/" + encodeURIComponent(p.id), "rowlink", p.title), p.staged ? h("span", { class: "tag staged" }, "Staged, not live") : null, p.lesson ? h("span", { class: "tag" }, "lesson") : null),
       h("td", { class: "m" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + (p.strand ? " \u00b7 " + p.strand + " \u00b7 " + p.outcome : "") + " \u00b7 ", countEl(p.items)),
       h("td", { class: "o" }, subjName(p.subject)),
       h("td", { class: "o" }, yearName(p.year)),
       h("td", { class: "o" }, p.strand || "\u2013"),
       h("td", { class: "o" }, p.outcome || "\u2013"),
-      h("td", { class: "o" }, topicName(p.subject, p.year, p.topic)),
+      h("td", { class: "o" }, topicName(p.subject, p.year, p.topic, p.activity)),
       h("td", { class: "num o" }, countEl(p.items)),
       h("td", { class: "o" }, aedtDay(p.editedAt))));
     return h("div", {}, topbar(), h("main", { class: "wrap" },
@@ -486,7 +486,7 @@
     const p = S.pack;
     const list = h("ol", { class: "items", id: "items" }, S.items.map((it, i) => itemRow(it, i)));
     return h("div", {}, topbar(), h("main", { class: "wrap" },
-      h("div", { class: "head" }, h("h2", {}, p.title), h("span", { class: "meta" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + (p.strand ? " \u00b7 Strand: " + p.strand + " \u00b7 Outcome: " + p.outcome : "") + " \u00b7 Activity: " + topicName(p.subject, p.year, p.topic) + " \u00b7 " + p.id + (p.lesson ? " \u00b7 has a lesson" : ""))),
+      h("div", { class: "head" }, h("h2", {}, p.title), h("span", { class: "meta" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + (p.strand ? " \u00b7 Strand: " + p.strand + " \u00b7 Outcome: " + p.outcome : "") + " \u00b7 Activity: " + topicName(p.subject, p.year, p.topic, p.activity) + " \u00b7 " + p.id + (p.lesson ? " \u00b7 has a lesson" : ""))),
       packTabs(),
       h("div", { class: "chips", id: "chips" }, chipsKids()),
       h("div", { id: "banner-area" }, bannerKids()),
@@ -775,6 +775,7 @@
   // ---------- validation ----------
   function validateSoon(ms) {
     clearTimeout(S.valTimer);
+    if (S.pack && S.pack.staged) return;
     S.val.state = "checking";
     const seq = ++S.valSeq;
     S.valTimer = setTimeout(async () => {
@@ -970,7 +971,7 @@
   }
   function validateLessonSoon(ms) {
     clearTimeout(S.lvalTimer);
-    if (!S.lesson) return;
+    if (!S.lesson || (S.pack && S.pack.staged)) return;
     S.lval.state = "checking";
     const seq = ++S.lvalSeq;
     S.lvalTimer = setTimeout(async () => {
@@ -1246,7 +1247,23 @@
   }
 
   // ---------- render ----------
+  // A staged pack (not live) is read only: a notice on top, no edit, add, move or save controls.
+  function readOnlyStaged() {
+    if (!S.pack || !S.pack.staged || (S.view !== "pack" && S.view !== "lesson")) return;
+    const wrap = $app.querySelector("main.wrap");
+    if (!wrap) return;
+    const note = h("p", { class: "msg warn", id: "staged-note", role: "status" }, "Staged, not live. This " + (S.view === "lesson" ? "lesson" : "pack") + " is not in the games yet, so you can read it here but not change it. It goes live when it is registered.");
+    const head = wrap.querySelector(".head");
+    if (head) head.after(note); else wrap.prepend(note);
+    for (const sel of ["#banner-area", ".bottombar", ".acts"]) for (const e of wrap.querySelectorAll(sel)) e.remove();
+    for (const e of wrap.querySelectorAll(".panel input, .panel select, .panel textarea")) { e.disabled = true; }
+    for (const e of wrap.querySelectorAll(".panel button.btn")) e.remove();
+  }
   function render() {
+    renderView();
+    readOnlyStaged();
+  }
+  function renderView() {
     $app.replaceChildren(S.view === "login" ? viewLogin() : S.view === "list" ? viewList() : S.view === "pack" ? viewPack() : S.view === "lesson" ? viewLesson() : S.view === "notfound" ? viewNotFound() : S.view === "error" ? viewError() : viewHistory());
   }
   async function start() {

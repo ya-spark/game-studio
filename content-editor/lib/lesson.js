@@ -14,7 +14,11 @@ const MAX_LESSON_BYTES = 128 * 1024;
 const lessonRel = (id) => `packs/${id}/${id}.lesson.json`;
 
 function readLesson(dir, id) {
-  const f = path.join(dir, lessonRel(id));
+  let f = path.join(dir, lessonRel(id));
+  if (!fs.existsSync(f)) { // a staged pack's lesson (read only; saves never reach here, the server refuses staged packs)
+    const loc = require('./packs').packLocation(dir, id);
+    if (loc && loc.staged) f = path.join(dir, loc.dir, id + '.lesson.json');
+  }
   if (!fs.existsSync(f)) return null;
   return JSON.parse(fs.readFileSync(f, 'utf8'));
 }

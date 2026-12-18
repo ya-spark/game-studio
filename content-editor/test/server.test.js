@@ -176,7 +176,15 @@ withEnv('browse and filters', async (e) => {
   const list = (await e.do('GET', '/packs?subject=maths&year=7')).m;
   assert.ok(list.length >= 13);
   for (const p of list) assert.ok(p.subject === 'maths' && p.year === 7 && p.editedAt);
-  assert.strictEqual((await e.do('GET', '/packs')).m.length, 160);
+  // Counts come from the checkout itself (not a fixed number): live packs in packs/, staged ones in staging/<group>/.
+  const root = e.cfg.repoDir, fsx = require('node:fs');
+  const dirs = (d) => { try { return fsx.readdirSync(d, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name); } catch { return []; } };
+  const live = dirs(root + '/packs'), staged = [];
+  for (const g of dirs(root + '/staging')) for (const n of dirs(root + '/staging/' + g)) if (!live.includes(n) && !staged.includes(n)) staged.push(n);
+  const all = (await e.do('GET', '/packs')).m;
+  assert.strictEqual(all.filter((p) => !p.staged).length, live.length);
+  assert.strictEqual(all.filter((p) => p.staged).length, staged.length);
+  assert.ok(all.filter((p) => p.staged).every((p) => staged.includes(p.id)));
   assert.ok((await e.do('GET', '/packs?q=fractions')).m.every((p) => p.title.toLowerCase().includes('fractions')));
 });
 
@@ -527,4 +535,20 @@ withEnv('history pages with offset and limit', async (e) => {
   const page = (await e.do('GET', '/history?limit=2&offset=1')).m;
   assert.deepStrictEqual(page.map((x) => x.commit), all.slice(1, 3).map((x) => x.commit));
   assert.strictEqual((await e.do('GET', '/history?limit=abc&offset=-5')).m.length, 3);
+});
+
+// Staged packs (staging/, not live) are listed and readable, never changeable.
+withEnv('staged packs are read only', async (e) => {
+  await e.login();
+  const st = (await e.do('GET', '/packs')).m.find((p) => p.staged);
+  if (!st) return; // this checkout has no staging folder
+  const r = await e.do('GET', '/packs/' + st.id);
+  assert.ok(r.code === 200 && r.m.staged === true && r.m.items.length === st.items);
+  assert.strictEqual((await e.do('POST', `/packs/${st.id}/validate`, { items: r.m.items })).code, 403);
+  assert.strictEqual((await e.do('PUT', '/packs/' + st.id, { base: r.m.base, message: 'Try it', items: r.m.items })).code, 403);
+  if (st.lesson) {
+    const l = await e.do('GET', `/packs/${st.id}/lesson`);
+    assert.strictEqual(l.code, 200);
+    assert.strictEqual((await e.do('PUT', `/packs/${st.id}/lesson`, { base: l.m.base, message: 'Try it', lesson: l.m.lesson })).code, 403);
+  }
 });

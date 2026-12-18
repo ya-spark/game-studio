@@ -213,3 +213,5 @@ td .tag { margin-left: 6px; }
 @media (max-width: 700px) { .line .size { display: none; } }
 
 .chip.short { outline: 1px dashed var(--muted); }
+
+.tag.staged { background: var(--warn-soft); color: var(--warn); }

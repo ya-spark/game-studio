@@ -35,4 +35,32 @@ function loadHierarchy(root) {
   return out;
 }
 
-module.exports = { loadHierarchy };
+// Fallback for packs the tables do not name yet (a staged pack whose row still says "none"): hierarchy.yaml gives, for each
+// activity id (the pack's `topic`), its name, its outcome and that outcome's strand. Read only; codes and notes are never read.
+function loadActivities(root) {
+  const out = new Map(); // act_0001 -> { strand, outcome, activity }
+  let text;
+  try { text = fs.readFileSync(path.join(root, 'hierarchy.yaml'), 'utf8'); } catch { return out; }
+  const strands = {}, outcomes = {}, names = {}, outOf = {};
+  let sect = '', act = '', curOut = '';
+  for (const line of text.split('\n')) {
+    if (/^[a-z]/.test(line)) { sect = line.split(':')[0]; act = ''; continue; }
+    let m;
+    if (sect === 'strands' && (m = /^ {2}(str_\d+): \{subject: \w+, name: "([^"]*)"/.exec(line))) strands[m[1]] = m[2];
+    else if (sect === 'outcomes' && (m = /^ {2}(out_\d+): \{name: "([^"]*)", strand: (str_\d+)/.exec(line))) outcomes[m[1]] = { name: m[2], strand: m[3] };
+    else if (sect === 'activities') {
+      if ((m = /^ {2}(act_\d+):\s*$/.exec(line))) act = m[1];
+      else if (act && (m = /^ {4}name: "([^"]*)"/.exec(line))) names[act] = m[1];
+    } else if (sect === 'order') {
+      if ((m = /- outcome: (out_\d+)/.exec(line))) curOut = m[1];
+      else if (curOut && (m = /activities: \[([^\]]*)\]/.exec(line))) { for (const a of m[1].split(',')) outOf[a.trim()] = curOut; }
+    }
+  }
+  for (const [a, o] of Object.entries(outOf)) {
+    const oc = outcomes[o];
+    if (oc && names[a]) out.set(a, { strand: strands[oc.strand] || '', outcome: oc.name, activity: names[a] });
+  }
+  return out;
+}
+
+module.exports = { loadHierarchy, loadActivities };
