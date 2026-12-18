@@ -27,7 +27,7 @@ The topic files hold the full original text and win over the digest where they d
 - Ads (owner, 2026-11-22): web AdSense real ids/slots may be used and changed freely; ask only before creating new ad units or deleting ads; AdMob stays out until the owner gives access. Replaces "no real ad ids" for web.
 - Revised games (owner, 2026-11-22): a game that is rewritten or revised gets everything a new game gets (`game-factory/docs/BEST_PRACTICES.md`, keyboard, frame and chrome, responsive layout, question and skill contracts, SPEC, Figma or code art, no living beings).
 - Game art (owner, 2026-12-16): Figma first; Hugging Face image generation (`game-factory/scripts/gen_art.py`) is allowed as the fallback for game artwork (supersedes "no AI-generated images" for games; detail in `docs/decisions/web.md`). No living beings still applies.
-- No living beings in games (owner, 2026-11-22): no people and no animals as characters or in art; characters are toys, robots, shapes or objects.
+- No living beings in games (owner, 2026-11-22): no people and no animals as characters or in art; characters are toys, robots, shapes or objects. Exception (owner, 2026-12-18): Wingy stays as is, it has no face.
 - Never touch secrets. Test ad IDs only in debug; the owner has supplied the real release AdMob IDs (in `app.config.yaml` `admob.release`, 2026-10-31).
 
 ## Naming and public identity

@@ -25,13 +25,13 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | LIVE 17 Dec: 13 Year 7 maths lessons, 20 diagram kinds | Owner reads lessons; Year 7 English lessons when owner says |
-| [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | LIVE 17 Dec; five proposals built; refresh keeps page | Owner runs publish-content-edits on first real edits |
+| [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | LIVE 17 Dec: 13 Year 7 maths lessons, 20 diagram kinds | Year 7 English lessons later (owner, 18 Dec) |
+| [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | LIVE 17 Dec; five proposals built; pin job fixed 18 Dec | Further editor work later (owner, 18 Dec) |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Question buckets standard](FORMAT-CONSTRAINTS.md) | CONFIRMED 18 Dec (section 8) | Measure each game's real limits; then code change (needs Flutter) |
 | [Year 7 maths strands vs official list](queue/Y7-maths-strands.md) | LIST WRITTEN 18 Dec; only Number checked (4 covered, 4 partly, 1 missing) | Check other strands against packs when owner says |
-| [Game limits per game (Door runner, Balloon pop first)](queue/game-limits-door-balloon.md) | MEASURING 18 Dec (agent running) | Review results; then other games |
-| [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; waiting on AdSense Verify | Owner picks Meta tag option, clicks Verify; noindex removal needs owner yes |
+| [Game limits per game (Door runner, Balloon pop first)](queue/game-limits-door-balloon.md) | MEASURING 18 Dec (agent running); next: one game at a time | Review results; set each game's limits; game rewrites wait for this |
+| [Games at the domain root + AdSense root files](queue/ROOT-DOMAIN-ADSENSE.md) | DONE; AdSense Verify ON HOLD (owner, 18 Dec) | Later |
 | [W3 Web ads and browser-saved progress](queue/W3-web-ads-progress.md) | Progress store BUILT 12:37 PM 22 Nov; ads spec to write | Wait for owner AdSense ids; wire store to a web page |
 | [W5 Browser notifications](queue/W5-notifications.md) | SPEC DRAFTED 1:56 PM 22 Nov; owner confirmed proposals 2:00 PM | Owner child-directed check, then says start |
 | [W7 Web game layout: side panels](queue/W7-web-game-layout.md) | LIVE 17 Dec (side panels, score chip) | Right column waits for C9 |
@@ -40,8 +40,8 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Trail look: Constellation](queue/TRAIL-constellation.md) | Web page built 1:05 PM 22 Nov; Flutter component pushed | Push when site is up, W3 progress store, then apps (iteration 4) |
 | [W2 / W2.1 Landing page redesign](queue/W2-1-landing-redesign.md) | BUILT 2:50 AM 21 Nov, not browser-tested | Owner looks at `/games/`, then testing agent if wanted |
 | [Topic list and order review](queue/TOPIC-LIST-REVIEW.md) | BACKLOG (owner deferred) | Review later; order lives in `game-content/topics.yaml` |
-| [X2 AdSense](queue/X2-adsense.md) | Code in apps (#165), switched OFF | Owner steps later: account, ids, privacy pages |
-| [#148 Curriculum coverage](queue/148-curriculum-coverage.md) | PAUSED at Maths Year 3; Year 7 Number checked against official list 17 Dec | Owner picks: fill Year 7 gaps or resume #148 |
+| [X2 AdSense](queue/X2-adsense.md) | ON HOLD (owner, 18 Dec); code in apps, switched OFF | Later: account, ids, privacy pages |
+| [#148 Curriculum coverage](queue/148-curriculum-coverage.md) | PAUSED at Maths Year 3; Year 7 Number checked against official list 17 Dec | Rest of curriculum after a few Number-strand games are set (owner, 18 Dec) |
 | [Issue 10 purchase check on the VPS](queue/ISSUE-10-purchase-check.md) | WAITING on the owner | Owner sets up VPS and Cloudflare first |
 | [Screenshots](queue/SCREENSHOTS.md) | LAST, at the very end | Do once, when the owner says (method in `docs/SCREENSHOTS.md`) |
 | [R2 Rewrite earlier Craft apps and games](queue/R2-rewrite-craft-apps.md) | SPEC IN PROGRESS; parked (iteration 4) | Waiting for Figma result, apps' own screens, Constellation |
@@ -73,7 +73,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [G-10 Memory match](queue/G-10-memory-match.md) | BORING (review 22 Nov); not started |
 | [G-11 Merge](queue/G-11-merge.md) | not started |
 | [G-12 Wind-up dash (was Runner)](queue/G-12-runner.md) | BUILT and live 23 Nov (factory 271c023, web b139dc7); owner checks it |
-| [G-13 Domino chain (was Series builder)](queue/G-13-series-builder.md) | BUILT 4:05 PM AEDT 22 Nov (factory 37470d7), web overlay done 7:26 PM; owner answers 3 questions, G-13c content |
+| [G-13 Domino chain (was Series builder)](queue/G-13-series-builder.md) | ON HOLD: owner is re-envisioning the game completely (18 Dec) | Wait for owner's new idea |
 | [G-14 Shooter](queue/G-14-shooter.md) | BORING (review 22 Nov); not started |
 | [G-15 Parcel train (was Snake)](queue/G-15-snake.md) | BUILT 7:55 PM AEDT 22 Nov (factory 3e710d3, web 01516e1); owner plays it live |
 | [G-16 Solitaire](queue/G-16-solitaire.md) | not started |
@@ -82,7 +82,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [G-19 Sudoku](queue/G-19-sudoku.md) | not started |
 | [G-20 Judge bot (was True or false)](queue/G-20-true-false.md) | BUILT 22 Nov (factory d422d24, web b139dc7); live; owner checks it |
 | [G-21 Tug of war](queue/G-21-tug-of-war.md) | not started |
-| [G-22 Wingy](queue/G-22-wingy.md) | not started |
+| [G-22 Wingy](queue/G-22-wingy.md) | EXCEPTION: stays as is, no face (owner, 18 Dec); not started | None |
 | [G-23 Word builder](queue/G-23-word-builder.md) | BORING (review 22 Nov); not started |
 | [G-24 Word grid](queue/G-24-word-grid.md) | not started |
 | [G-25 Snake series (`snake_series`)](queue/G-25-snake-series.md) | NEW 22 Nov; living-snake art and title; own rewrite spec later |
@@ -92,11 +92,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 - R2, K1 for apps, app screens, Constellation in apps, DR1 follow-ups; Issue 10, Play Console, AdMob, screenshots, old three games. Starts when the owner says. Active and Next lists: [NEXT-AND-ACTIVE](queue/NEXT-AND-ACTIVE.md).
 
 ## Waiting on the owner (full text: [WAITING-ON-OWNER](queue/WAITING-ON-OWNER.md))
-- Which game rewrite starts first: Tug of war, True or false, Balloon pop, Sort bins.
-- Hide Wingy (a moth) from "Next game" on the web?
-- Domino chain G-13 questions; start Year 7 English lessons?
-- Run `publish-content-edits` on first real edits; check first `bump-content-pin` run.
-- AdSense verification; Cloudflare (game pages and `/editor/*` not cached).
-- Review game-limits results, then which games to move to the new question limits.
-- Turn off the `noindex` header when the site is public; accounts and setup (Play Console, AdMob, tokens).
-- Say when to resume #148 (stays paused).
+- Game limits first, one game at a time; game rewrites wait for it (owner, 18 Dec). Review Door runner and Balloon pop results when in.
+- ON HOLD (owner, 18 Dec): AdSense verification, Cloudflare caching, Year 7 English lessons, further editor work, Domino chain (re-envisioned).
+- `noindex` header and accounts: owner asked why they are needed (answered 18 Dec).
+- Rest of the curriculum after a few Number-strand games are set; all content work after that.
