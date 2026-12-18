@@ -50,7 +50,7 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 ## Open questions for the owner (listed, not decided)
 1. ANSWERED (owner, 19 Dec 2026): named players' answers count for their own progress, a guest's for nothing. Confirm with owner: a named player on a higher difficulty is credited only for the lower difficulty actually played and does not complete a higher one.
 2. ANSWERED (owner, 19 Dec 2026): doors passed only decide the winner (tie is "A draw!"). Later: break a tie by fewer hearts lost? (default draw).
-3. Are stars or rewards given for a two-player round, and to whom (named players only)?
+3. ANSWERED (owner, 19 Dec 2026): each named player earns stars as in a normal round by their own answers; a guest earns nothing; no extra reward for the winner.
 4. Player switch layout and where it lives (landing bar, game bar, My stars). Names are settled (owner, 19 Dec: no names, tags gamer+random number). Confirm with owner: three digits, unique on the device (re-draw on a clash), no typing a name, one tap "Add player", a shape and colour marker beside the tag, players removable on the device.
 5. Old saved progress (`amc.state`) and "I know this" marks: keep, convert or start fresh (progression-design Q1), and whether the first player created inherits it.
 6. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
