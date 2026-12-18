@@ -263,6 +263,28 @@
     if (seq !== S.listSeq) return;
     if (r.status === 200) S.packs = Array.isArray(r.data) ? r.data : [];
   }
+  // An activity (one game on one activity) needs at least 20 qualifying questions (FORMAT-CONSTRAINTS section 8).
+  const MIN_POOL = 20;
+  function countEl(n) {
+    return n < MIN_POOL
+      ? h("span", { class: "low", title: "Under " + MIN_POOL + " questions: a game needs at least " + MIN_POOL + " qualifying questions to offer this activity" }, n + " items \u00b7 under " + MIN_POOL)
+      : h("span", {}, n + " items");
+  }
+  // Size of an item by FORMAT-CONSTRAINTS: answer size A1 to A4 (section 3), question size Q1 to Q3 (section 4).
+  function answerTexts(it) {
+    if (it.type === "mcq") return it.options || [];
+    if (it.type === "series") return it.steps || [];
+    if (it.type === "pairs") return (it.pairs || []).flatMap((x) => [x.left, x.right]);
+    if (it.type === "category") return (it.items || []).map((x) => x.text);
+    if (it.type === "numeric") return [String(it.answer == null ? "" : it.answer)];
+    return [];
+  }
+  function sizeOf(it) {
+    const len = (x) => [...String(x == null ? "" : x)].length;
+    const q = len(it.prompt != null ? it.prompt : it.text);
+    const a = Math.max(0, ...answerTexts(it).map(len));
+    return { A: a <= 5 ? 1 : a <= 12 ? 2 : a <= 30 ? 3 : 4, Q: q <= 40 ? 1 : q <= 150 ? 2 : 3 };
+  }
   function topicName(subject, year, topic) {
     const list = (S.topics[subject] || {})[String(year)] || [];
     const t = list.find((x) => x.id === topic);
@@ -295,21 +317,23 @@
     q.id = "q";
     const rows = S.packs.map((p) => h("tr", { class: "row", tabindex: "0", onclick: (e) => { if (!e.target.closest("a")) nav("/editor/packs/" + encodeURIComponent(p.id)); }, onkeydown: (e) => { if (e.key === "Enter" && e.target === e.currentTarget) nav("/editor/packs/" + encodeURIComponent(p.id)); } },
       h("td", { class: "t" }, link("/editor/packs/" + encodeURIComponent(p.id), "rowlink", p.title), p.lesson ? h("span", { class: "tag" }, "lesson") : null),
-      h("td", { class: "m" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + " \u00b7 " + p.items + " items"),
+      h("td", { class: "m" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + (p.strand ? " \u00b7 " + p.strand + " \u00b7 " + p.outcome : "") + " \u00b7 ", countEl(p.items)),
       h("td", { class: "o" }, subjName(p.subject)),
       h("td", { class: "o" }, yearName(p.year)),
+      h("td", { class: "o" }, p.strand || "\u2013"),
+      h("td", { class: "o" }, p.outcome || "\u2013"),
       h("td", { class: "o" }, topicName(p.subject, p.year, p.topic)),
-      h("td", { class: "num o" }, p.items + " items"),
+      h("td", { class: "num o" }, countEl(p.items)),
       h("td", { class: "o" }, aedtDay(p.editedAt))));
     return h("div", {}, topbar(), h("main", { class: "wrap" },
       h("div", { class: "filters" },
         sel("Subject", "subject", Object.keys(S.topics).sort().reverse().map((s) => [s, subjName(s)])),
         sel("Year", "year", yearsFor().map((y) => [y, yearName(y)])),
-        sel("Topic", "topic", topicsFor().map((t) => [t.id, t.name])),
+        sel("Activity", "topic", topicsFor().map((t) => [t.id, t.name])),
         h("label", {}, "Title", q)),
       h("p", { class: "count" }, S.packs.length + " packs"),
       h("table", { class: "packs" },
-        h("thead", {}, h("tr", {}, ["Title", "Subject", "Year", "Topic", "Items", "Last edited"].map((x) => h("th", {}, x)))),
+        h("thead", {}, h("tr", {}, ["Title", "Subject", "Year", "Strand", "Outcome", "Activity", "Items", "Last edited"].map((x) => h("th", {}, x)))),
         h("tbody", {}, rows.length ? rows : h("tr", {}, h("td", {}, "No packs match.")))),
     ));
   }
@@ -450,7 +474,7 @@
     const p = S.pack;
     const list = h("ol", { class: "items", id: "items" }, S.items.map((it, i) => itemRow(it, i)));
     return h("div", {}, topbar(), h("main", { class: "wrap" },
-      h("div", { class: "head" }, h("h2", {}, p.title), h("span", { class: "meta" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + " \u00b7 " + topicName(p.subject, p.year, p.topic) + " \u00b7 " + p.id + (p.lesson ? " \u00b7 has a lesson" : ""))),
+      h("div", { class: "head" }, h("h2", {}, p.title), h("span", { class: "meta" }, subjName(p.subject) + " \u00b7 " + yearName(p.year) + (p.strand ? " \u00b7 Strand: " + p.strand + " \u00b7 Outcome: " + p.outcome : "") + " \u00b7 Activity: " + topicName(p.subject, p.year, p.topic) + " \u00b7 " + p.id + (p.lesson ? " \u00b7 has a lesson" : ""))),
       packTabs(),
       h("div", { class: "chips", id: "chips" }, chipsKids()),
       h("div", { id: "banner-area" }, bannerKids()),
@@ -501,6 +525,10 @@
     const isOpen = S.open === it._uid;
     return h("li", { class: "item" + (isOpen ? " open" : ""), "data-uid": it._uid }, lineEl(it, i), isOpen ? itemEditor(it, i) : null);
   }
+  function sizeBadge(it) {
+    const z = sizeOf(it), wide = z.A === 4 || z.Q === 3;
+    return h("span", { class: "size" + (wide ? " wide" : ""), title: "Answer size A" + z.A + ", question size Q" + z.Q + (wide ? ": roomy; only games with a large layout can show it" : "") }, "A" + z.A + " Q" + z.Q + (wide ? " !" : ""));
+  }
   function lineEl(it, i) {
     const isOpen = S.open === it._uid;
     const ne = issuesFor(i), st = itemState(it);
@@ -511,6 +539,7 @@
         h("button", { class: "main", "aria-expanded": isOpen, onclick: () => { S.open = isOpen ? null : it._uid; render(); } },
           h("span", { class: "chip t-" + it.type }, h("span", { class: "full" }, TYPE_NAMES[it.type] || it.type), h("span", { class: "short" }, TYPE_SHORT[it.type] || it.type)),
           h("span", { class: "dif" }, "D" + (it.difficulty || "?")),
+          sizeBadge(it),
           h("span", { class: "txt" }, cut(textOf(it), 80))),
         ne ? h("span", { class: "badge e" }, ne + (ne === 1 ? " error" : " errors")) : null,
         st === "new" ? h("span", { class: "badge new" }, "new") : st === "chg" ? h("span", { class: "badge chg" }, "edited") : null,

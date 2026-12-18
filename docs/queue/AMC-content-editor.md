@@ -66,3 +66,10 @@ A web page under `/editor` where a person browses every content pack (subject, y
 - The editor code (`server.js`, `lib/`, `web/`, `test/`, `Dockerfile`, `deploy/`, `build-checker.sh`) is `content-editor/` at the root of game-studio. `game-content/editor/` is deleted (game-content main first, then the pin here). The patches folder is dropped.
 - deploy-editor: also runs on `content-editor/**` and `scripts/deploy-editor.sh` changes and on game-content pin moves; unpublished edits on such a push give a green warning, by hand a red run (`DEPLOY_REFUSAL=warn`). publish-content-edits and the tests use the new paths (`AMC_TEST_CONTENT` names the game-content checkout for the tests).
 - Tests: `node --test` 27 of 27 with the real checker (Dart 3.13.7), `scripts/test-deploy-editor.sh` 26 checks (stubbed docker, ssh and scp), Playwright Chromium at 390x844 and 1280x720 (details in `docs/QUEUE-LOG.md`).
+
+## Aligned with the hierarchy and format constraints (19 Dec 2026, 1:10 AM AEDT; owner, 19 Dec: "check if the editor is aligned ... if not, align it", "and publish it")
+- Screens say "Activity" instead of "topic" (filter, column, pack header). Ids, pack ids, `topics.yaml` shape and built json unchanged.
+- Strand and Outcome are read (read only) from the tables in `game-content/docs/hierarchy/year-*.md` (`content-editor/lib/hierarchy.js`; the private official-codes column is never read). Shown only in the editor, in the pack list and pack header; packs with no table row (Foundation to Year 6, Year 9 up, other years) show a dash.
+- Question count per activity is marked "under 20" when below the `minPool` of 20 (FORMAT-CONSTRAINTS section 8). It counts all items of the pack, not items qualifying for a game.
+- Each question line shows its size, answer A1 to A4 and question Q1 to Q3 (section 3 and 4); a "!" in warning colour marks A4 or Q3 (only roomy games can show it). Hard limits are still checked by the content checker.
+- Gaps: no per-game qualifying count (needs the Dart pool report; qualification state per game is not shown); no image size (I0 to I3), constraint set (CS) or wrapping check; Strand and Outcome exist for Years 7 and 8 only.

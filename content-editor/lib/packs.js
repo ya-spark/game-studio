@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const EDITABLE_SUBJECTS = new Set(['maths', 'english']);
+const { loadHierarchy } = require('./hierarchy');
 const PACK_ID_FORM = /^[a-z0-9][a-z0-9_]*$/;
 
 // topics.yaml: subject, year, topic: Name, indented by two spaces. -> { subject: { year: [{id, name}] | null } }
@@ -36,7 +37,9 @@ function parseTopics(text) {
 // A built pack read from dir (the clone or a work copy).
 function readPackDoc(dir, id) {
   const p = JSON.parse(fs.readFileSync(path.join(dir, 'packs', id, id + '.json'), 'utf8'));
+  const h = loadHierarchy(dir).get(id);
   return {
+    strand: h?.strand ?? '', outcome: h?.outcome ?? '',
     id: p.id ?? '', title: p.title ?? '', subject: p.subject ?? '', year: p.year ?? 0, topic: p.topic ?? '',
     version: p.version ?? 0, base: '', lesson: fs.existsSync(path.join(dir, 'packs', id, id + '.lesson.json')),
     items: Array.isArray(p.items) ? p.items : [],
@@ -48,6 +51,7 @@ async function loadIndex(svc, tip) {
   if (svc.idxTip === tip && svc.idx) return svc.idx;
   const root = svc.cfg.repoDir;
   const edited = await lastEdited(svc);
+  const hier = loadHierarchy(root);
   const out = [];
   for (const d of fs.readdirSync(path.join(root, 'packs'), { withFileTypes: true })) {
     if (!d.isDirectory() || !PACK_ID_FORM.test(d.name)) continue;
@@ -58,6 +62,7 @@ async function loadIndex(svc, tip) {
       id: p.id, title: p.title ?? '', subject: p.subject, year: p.year ?? 0, topic: p.topic ?? '',
       items: Array.isArray(p.items) ? p.items.length : 0, editedAt: edited.get(d.name) || '',
       lesson: fs.existsSync(path.join(root, 'packs', d.name, d.name + '.lesson.json')),
+      strand: hier.get(d.name)?.strand ?? '', outcome: hier.get(d.name)?.outcome ?? '',
     });
   }
   out.sort((a, b) => {

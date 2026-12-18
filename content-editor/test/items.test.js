@@ -78,3 +78,14 @@ test('parseTopics reads the real topics.yaml', opts, () => {
   assert.ok(tree.maths['7'].length >= 13);
   assert.ok(Object.keys(tree.english).length > 0);
 });
+
+test('loadHierarchy reads strand and outcome per pack from the hierarchy tables', opts, () => {
+  const { loadHierarchy } = require('../lib/hierarchy');
+  const h = loadHierarchy(path.resolve(__dirname, '..', '..', 'game-content'));
+  const x = h.get('maths_7_number_properties');
+  assert.ok(x, 'maths_7_number_properties has a row');
+  assert.strictEqual(x.strand, 'Number');
+  assert.ok(x.outcome.length > 0);
+  assert.ok(!JSON.stringify([...h.values()]).includes('AC9'), 'official codes are never read');
+  assert.strictEqual(loadHierarchy('/nonexistent').size, 0);
+});

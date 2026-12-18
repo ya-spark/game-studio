@@ -206,3 +206,8 @@ td .tag { margin-left: 6px; }
   a.tab { padding: 8px 10px; }
 }
 #lesson-errs:empty { display: none; }
+
+.low { color: var(--warn); font-weight: 600; }
+.size { font-size: .72rem; padding: 1px 6px; border-radius: 99px; background: var(--accent-soft); color: var(--muted); flex: none; }
+.size.wide { background: var(--warn-soft); color: var(--warn); }
+@media (max-width: 700px) { .line .size { display: none; } }
