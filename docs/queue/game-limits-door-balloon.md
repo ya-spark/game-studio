@@ -1,6 +1,6 @@
 # Game limits measured: Door runner and Balloon pop (web build, live)
 
-Status: measured 2026-12-18, uncommitted draft. Read-only on all repos (nothing in game, content or apps changed).
+Status: measured 2026-12-18, uncommitted draft. DECISION (owner, 19 Dec 2026): Door runner is portrait only; in landscape it shows a message asking the player to turn the phone upright. Dart plan: `docs/queue/dart-plan-limits.md`. Read-only on all repos (nothing in game, content or apps changed).
 Build tested: https://activemindcraft.com/ranger/ (Year 7 app, `gamesCommit` 6fcae97, `gamesWebCommit` 693aff0), spot check of Door runner on /champion/ (Year 11 app, same games commit).
 
 ## Method
