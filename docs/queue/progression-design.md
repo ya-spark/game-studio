@@ -25,7 +25,7 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
 
 ## 3. Safeguards (proposed, owner to confirm)
 
-1. Two-option items (question 5 stays open): a 2-option guess passes 8 of 10 about 1 time in 18 (binomial, p = 0.5). Either require 3 or more options in multiple choice for completion, or raise the pass to 9 of 10 for 2-option items (guess pass about 1 in 100). Number, word, fill-the-gap and series items are not guessable this way.
+1. Option count (ANSWERED, owner, 19 Dec 2026: "Preferably 4 else 3 else 2 (2 only in dire situations like true or false)"): multiple-choice items have 4 options; 3 only when 4 sensible options do not exist; 2 only in exceptional cases such as true/false. Content rule: the writer aims for 4 options on every multiple-choice item. Constraint note: a game's declared option range (for example Door runner 2 to 4 options in `docs/queue/dart-plan-limits.md`) is a capacity limit, not the writing target. Guessing risk: with 4 options, 8 of 10 by guessing is far below 1 in 1,000; for the genuinely 2-option items (true/false) it stays about 1 time in 18 (binomial, p = 0.5). Proposed, confirm with owner: true/false items count toward a difficulty but a difficulty cannot be passed on true/false items alone, or the pass mark for those items is 9 of 10 (guess pass about 1 in 100). Number, word, fill-the-gap and series items are not guessable this way.
 2. No repeats within 10 questions; when every question in the difficulty has been seen, reshuffle and start a new cycle (never the same one twice in a row).
 3. Help after 3 misses in a row: the game offers the Activity's lesson (Learn). It is an offer, not forced, and not a demotion.
 4. No demotion: a completed difficulty stays completed; the window only ever moves forward.
@@ -76,7 +76,7 @@ Proposed details, confirm with owner:
 
 ## 5. What it needs
 
-- Content (`game-content`): lessons for every activity that lacks one (needed for needs-teaching); a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.
+- Content (`game-content`): lessons for every activity that lacks one (needed for needs-teaching); mcq items written with 4 options (3 or 2 only as section 3 allows); a `difficulty` field on every question (easy, medium or hard); at least 20 per type per difficulty at CS1, 60 per type per Activity; every existing question to be tagged once (it replaces the position-based rungs). The validator reports an Activity/type with fewer than 20 in any difficulty.
 - Engine (`game-factory/game_core`; Flutter needed, so a later session): the question picker (random, difficulty-gated, no-repeat window), the pass rule (sliding window 8 of 10), progress save (per Activity per difficulty: window of last answers, completed flag, completed date), achievements. It replaces the rung logic in `trail.dart` and relates to `mastery.dart` (states locked, unseen, practising, secure, mastered) and `progress.dart`; the states are to be mapped or simplified. Tests: pure Dart, on the VM.
 - Web shell (`games-web`, Flutter, later): "Keep going" flow, achievement toasts, My stars showing difficulty progress. Read only for this design: today progress lives in browser keys `amc.state`, `amc.proved`, `amc.best.<gameId>`, `amc.coins` (`web_progress_view.dart`).
 - Editor (`content-editor/`): a difficulty badge on each item and counts per difficulty per type per Activity, red under 20.
@@ -88,7 +88,7 @@ Proposed details, confirm with owner:
 2. How many types does a mixed-type game pick from: all types it declares, mixed at random, or one type per round? Does the 20 count apply per type or to the whole pool?
 3. Is the 8 of 10 window per game, or per Activity across all games (so a child can switch games and keep one running score)?
 4. Does a wrong streak (3 misses) trigger the lesson offer, and is it only an offer?
-5. Two-option items: require 3 or more options, or pass at 9 of 10 (section 3)?
+5. ANSWERED (owner, 19 Dec 2026): aim for 4 options, 3 if 4 do not exist, 2 only for true/false and similar (section 3, point 1).
 6. The "I know this" top-difficulty test: how many questions, what pass mark, and does passing complete all three difficulties?
 7. Should the next Activity start automatically after a few seconds, or only after a tap?
 8. Daily goals (for example "answer 20 today"): wanted or not?
@@ -102,3 +102,4 @@ Proposed details, confirm with owner:
 16. ANSWERED (owner, 19 Dec 2026, see section 4b): activities not cleared are marked needs teaching. Earlier question: with no cap, a student who keeps missing may stay on one activity for a long time. Should the lesson offer (3 misses) and an optional "skip for now" cover this?
 17. NEW: confirm the details of section 4b: when an activity counts as attempted-not-cleared (10 answered, or leaving), where the mark shows, lesson offered first by Auto select, mark clears only on a pass.
 18. NEW: lessons for the new activities: who writes them, and in what order (outcome order, or the activities most often marked)?
+19. NEW: for true/false items (2 options), which safeguard: a difficulty cannot be passed on true/false items alone, a pass mark of 9 of 10 for them, or neither (section 3, point 1)?
