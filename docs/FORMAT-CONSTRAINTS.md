@@ -111,7 +111,7 @@ Each game declares:
 - its number of parts where it differs from the set (for example Door runner: 2 to 4 options)
 - any extra rule (for example Bridge builder: a whole-number answer from 0 to 999, which is Number CS1)
 
-An item qualifies when its type and constraint set are on the game's list at that set or tighter. The game appears for a topic only when at least `minPool` (default 4) items qualify. Items a game rejects still play in other games and in Study.
+An item qualifies when its type and constraint set are on the game's list at that set or tighter. The game appears for a topic only when at least `minPool` items qualify. Topic depth rule (owner, 18 Dec 2026): `minPool` is 20 for any constraint set a topic uses. If a topic has fewer than 20 items that fit a set, the game does not offer that topic with that set, because the child would see the same few questions again and again. A qualified game needs at least 20 fitting items on each topic it lists. Items a game rejects still play in other games and in Study.
 
 Starting declarations:
 

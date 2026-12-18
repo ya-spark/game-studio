@@ -5,7 +5,7 @@ Item: record each game's state, then build (1) `game-factory/registry/qualificat
 States
 - `not_yet`: constraint sets not declared or not measured; the game keeps today's rules (old short/long size classes).
 - `testing`: constraint sets declared and being checked; shown only with the hidden flag.
-- `qualified`: all checks passed (declared sets measured at phone portrait, phone landscape and laptop; contract test at the set's smallest and largest items; browser check with real items and no page scroll; enough real items for each listed topic; owner says yes).
+- `qualified`: all checks passed (declared sets measured at phone portrait, phone landscape and laptop; contract test at the set's smallest and largest items; browser check with real items and no page scroll; at least 20 real items fitting the set on each listed topic (owner, 18 Dec 2026); owner says yes).
 
 Hidden switch (developer only; no button, label or mention for players): `?show=qualified`, `?show=testing`, `?show=notyet`, comma lists such as `?show=qualified,testing`, `?show=all`, `?show=reset`. Remembered in the browser. Chips "Under testing" / "Not yet qualified" on cards. Default for players still to decide.
 
