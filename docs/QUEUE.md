@@ -29,7 +29,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | LIVE 17 Dec; aligned to Activity, Strand, Outcome, size 19 Dec; Strand/Outcome filters 19 Dec 1:20 AM AEDT; pin job fixed 18 Dec | Further editor work later (owner, 18 Dec) |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
 | [Content hierarchy: Strand, Outcome, Activity](queue/content-hierarchy.md) | AGREED 19 Dec; not started (owner: no agents yet) | Owner says start: nested topics.yaml, Year 7 maths; UI word Activity needs Flutter |
-| [Year 7 maths activity order](queue/content-hierarchy.md) | DONE 19 Dec 1:30 am AEDT | Order set in game-content topics.yaml; book order unconfirmed |
+| [Year 7 maths activity order](queue/content-hierarchy.md) | DONE 19 Dec 1:30 am AEDT | Order set in game-content topics.yaml from the 2013 book contents |
 | [Curriculum alignment Y7, Y8](queue/curriculum-align-y7-y8.md) | DONE 19 Dec 2026 (AEDT); tables in game-content/docs/hierarchy | Owner reviews year flags and gaps in year-7.md, year-8.md |
 | [Question buckets standard](FORMAT-CONSTRAINTS.md) | CONFIRMED 18 Dec (section 8) | Measure each game's real limits; then code change (needs Flutter) |
 | [Year 7 maths strands vs official list](queue/Y7-maths-strands.md) | LIST WRITTEN 18 Dec; only Number checked (4 covered, 4 partly, 1 missing) | Check other strands against packs when owner says |

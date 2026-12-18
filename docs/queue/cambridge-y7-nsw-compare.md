@@ -32,3 +32,6 @@ Ratios as a named chapter (N08, M06) and money modelling (N09) are not visible i
 
 ## Beyond Year 7
 Likely Stage 4 extras: multi-step equations, composite shapes, time zones, two-way and compound probability, circles. None confirmed.
+
+## Confirmed contents (owner, 19 Dec 2026): 2013 edition, ISBN 9781107626973, 11 chapters
+Titles only. The 2024 edition found earlier may differ. 1 Computation with positive integers; 2 Angle relationships; 3 Computation with positive and negative integers (3F The Cartesian plane); 4 Understanding fractions, decimals and percentages; 5 Probability; 6 Computation with decimals and fractions; 7 Time; 8 Algebraic techniques 1 (number patterns, tables and rules, Cartesian plane and graphs); 9 Equations 1; 10 Measurement and computation of length, perimeter and area; 11 Introducing indices. No statistics, ratio or money chapter. Activity order and map: `content-hierarchy.md`. This supersedes the unconfirmed chapter list above.
