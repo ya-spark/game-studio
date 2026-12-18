@@ -20,7 +20,7 @@
 | 9 | Play modes: Auto select (all easy across the year, then medium, then hard) and a selected activity (easy, medium, hard, then "Keep going") | DECIDED, not built (web shell + engine) | yes |
 | 10 | Needs-teaching mark and lesson offer (also after 3 misses in a row; offer only; clears on a pass) | DECIDED, not built; lesson content missing for new activities | yes |
 | 11 | Saved progress per activity and difficulty (window of last answers, complete flag, date) and "Keep going" and achievements flow | DECIDED, not built | yes |
-| 12 | Player switch on the web: several players on one device, own progress each, browser only, no accounts (new shell feature) | DECIDED in principle; look and place OPEN | yes |
+| 12 | Player switch on the web: several players on one device, own progress each, browser only, no accounts, no names: tags gamer+random number (owner, 19 Dec) (new shell feature) | DECIDED; tag details to confirm; layout and place OPEN | yes |
 | 13 | `GameHost` additions: list of players, report an answer with its player (none for a guest) | DECIDED, not built | yes |
 | 14 | Two players one after another: "2 players" only with an activity selected; "Who's playing?" (device players + Guest, two guests ok); same questions and doors (one seed); lower of the two difficulties; "Pass the device"; higher score wins, "A draw!", no "loser"; Play again swaps who goes first; names and markers shown | DECIDED, not built | yes |
 | 15 | Remove the old race (`door_runner_race.dart`, `DoorRunnerRaceScreen`, `lane2`/`locked1`/`locked2`, `door_runner.race.*` IDs, its tests, 600 dp rule) in the same change as 14 | DECIDED, not built | yes |
@@ -51,7 +51,7 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 1. Does a named player's answer in a two-player round count toward their own 8 of 10? (Suggestion: yes, own answers for own progress; a guest's none.)
 2. What does "score" include in a two-player round: right doors only, hearts, time, the streak bonus? (Today the one-player score, doors with streak bonus.)
 3. Are stars or rewards given for a two-player round, and to whom (named players only)?
-4. How does the player switch look and where does it live (landing bar, game bar, My stars)? How is a player added, renamed, removed?
+4. Player switch layout and where it lives (landing bar, game bar, My stars). Names are settled (owner, 19 Dec: no names, tags gamer+random number). Confirm with owner: three digits, unique on the device (re-draw on a clash), no typing a name, one tap "Add player", a shape and colour marker beside the tag, players removable on the device.
 5. Old saved progress (`amc.state`) and "I know this" marks: keep, convert or start fresh (progression-design Q1), and whether the first player created inherits it.
 6. Leaving a two-player round midway: do answers already given by a named player count (suggestion yes), and is there a winner (suggestion no)?
 7. "Keep going" to the next activity: automatic after a few seconds or only on a tap (progression-design Q7)?
