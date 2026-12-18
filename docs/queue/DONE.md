@@ -2,6 +2,27 @@
 
 One line each; the verbatim old queue text follows below. Dated detail: `docs/QUEUE-LOG.md`, older `docs/queue-log-archive.md`.
 
+Moved from the queue 18 Dec 2026:
+- M8 Rung opening by purchase or ad, coins: DROPPED for the web (owner 16 Dec: no coins)
+- U2 Owner change list (22 Nov 1:20 PM): Items 1, 2, 3 DONE; item 4 dropped
+- K1 Keyboard play (web): MOSTLY DONE, live 11:11 AM 22 Nov
+- W6 Games-first web flow: DONE, live 3:27 PM 21 Nov
+- DR1 Door runner rewrite: DONE, live at /games/scout/ 4:39 PM 21 Nov
+- SH1 One copy of the games: STEPS 1 TO 6 DONE, live 22 Nov
+- B-01 Bridge builder: Space selects, not pause. DONE 3:40 PM AEDT (factory 756700c); other games' Space review open.
+- B-02 Bridge builder: slots 4/5 after selection. DONE 3:40 PM AEDT (unused slots now laid planks); cause guessed, owner to confirm.
+- B-03 Domino chain build: DONE 4:05 PM AEDT 22 Nov (factory 37470d7, web ca5245a); owner to look; overlay edits done 7:26 PM AEDT.
+- B-04 Unsupported-topic screen: done 3:38 PM AEDT 22 Nov (games-web c7f0ee1); year buttons, topics first, keys; widget tests not run.
+- B-09 Every button has a shortcut key and shows it. DONE 8:10 PM AEDT 22 Nov; audit in queue/B-09 file.
+- B-10 Bridge builder: obvious start. DONE 3:40 PM AEDT (big Start, Enter / Space shown).
+- B-11 Game review: boring games list (owner 3:30 PM AEDT 22 Nov); done, see GAME-REVIEW.
+- B-12 Journey and screens review: clear, interesting screens from selection to play; done.
+- B-13 Empty games: DONE 4:15 PM AEDT (games-web 0dd9128); content still missing for Word grid, Memory match, Sort bins, Word builder, Fill the gap.
+- B-14 `/trail.html` 404 live (My stars): DONE 4:00 PM AEDT; deploy copies all top-level files.
+- B-16 Enter bugs: how-to dialog, Door runner Start, Merge hints, Runner jump key. DONE 8:10 PM AEDT 22 Nov.
+- B-17 Clipped letters (Word builder) and digits (Sudoku) under key hints; "1-4 tile" hint. DONE 8:10 PM AEDT 22 Nov.
+- B-19 Wingy hero is a moth: replaced in G-22 rewrite.
+
 - Web hosting at `/games/` (own container, port 7080): DONE 2:41 am
 - Version info (`build-info.json`, page labels): DONE 3:22 am; extended 10:15 am 22 Nov
 - Deploy on pin push (`deploy-games-web`): DONE, runs 6 to 14
