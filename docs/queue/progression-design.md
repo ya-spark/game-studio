@@ -10,7 +10,7 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
 
 - Each Activity has three difficulties: easy, medium, hard.
 - A player starts at easy. Questions inside the current difficulty come in random order.
-- PASS RULE, PENDING CONFIRMATION (two wordings, keep both until the owner picks). (A) Owner's first words, 19 Dec 2026: a difficulty is complete when at least 8 of any 10 consecutive answers are correct (a sliding window), with at least 10 answered; the window runs over the answers in that difficulty only. (B) Owner's later words, 19 Dec 2026: "ask in the level activity and level 20 questions, until the student gets 8 right in a row": a difficulty is complete at the first run of 8 correct answers in a row (a wrong answer resets the run to 0). Owner wrote 8 right in a row on 19 Dec; earlier rule 8 of 10; CONFIRM which. (B) is stricter. Under (B) the "at least 10 answered" clause is not needed (8 in a row already means at least 8 answered) and the sliding window is replaced by a run counter.
+- PASS RULE (CONFIRMED by the owner, 19 Dec 2026: "at least 8 correct in any 10 questions in a row"): a difficulty is complete when at least 8 of any 10 consecutive answers are correct (a sliding window), and at least 10 questions have been answered in it. The window runs over the answers in that difficulty only. The wording "8 right in a row" was considered and dropped.
 - Medium opens when easy is complete; hard opens when medium is complete. Completed difficulties stay completed (see no demotion, section 3).
 - The Activity is complete when all three difficulties are complete.
 - Within an Activity the player never sees a medium question before easy is complete, and never a hard one before medium is complete.
@@ -25,7 +25,7 @@ Naming (owner, 19 Dec 2026): the word is **difficulty**, never "level" or "rung"
 
 ## 3. Safeguards (proposed, owner to confirm)
 
-1. Two-option items: under rule (A) a 2-option guess passes 8 of 10 about 1 time in 18 (binomial, p = 0.5). Either require 3 or more options in multiple choice for completion, or raise the pass to 9 of 10 for 2-option items (guess pass about 1 in 100). Under rule (B) the concern is small: 8 in a row by pure guessing is 1 in 256 with 2 options and about 1 in 65,000 with 4 options, so this safeguard can be dropped if (B) is confirmed. Number, word, fill-the-gap and series items are not guessable this way.
+1. Two-option items (question 5 stays open): a 2-option guess passes 8 of 10 about 1 time in 18 (binomial, p = 0.5). Either require 3 or more options in multiple choice for completion, or raise the pass to 9 of 10 for 2-option items (guess pass about 1 in 100). Number, word, fill-the-gap and series items are not guessable this way.
 2. No repeats within 10 questions; when every question in the difficulty has been seen, reshuffle and start a new cycle (never the same one twice in a row).
 3. Help after 3 misses in a row: the game offers the Activity's lesson (Learn). It is an offer, not forced, and not a demotion.
 4. No demotion: a completed difficulty stays completed; the window only ever moves forward.
@@ -55,7 +55,7 @@ ANSWERED (owner, 19 Dec 2026): "Autoselect can be selected anytime. Starts with 
 - (a) Auto select can be chosen at any time, and the player can switch between Auto select and a chosen activity at any time (this is how a player leaves it).
 - (b) Auto select starts at the first activity not yet done, at the lowest difficulty (easy).
 - (c) The circle covers ALL activities of the year (not per outcome): all easy across the year, then all medium, then all hard.
-- (d) Per visit: the game asks questions from the current activity and difficulty (its 20 or more questions, random order) until the student gets 8 right in a row (see the pass rule, pending confirmation), then that difficulty is complete and the game moves on.
+- (d) Per visit: the game asks questions from the current activity and difficulty (its 20 or more questions, random order) until the pass rule of section 1 is met (8 of any 10 consecutive), then that difficulty is complete and the game moves on.
 
 Still to confirm with owner (agent's reading):
 - In Auto select, a pass (8 of 10 consecutive) completes that activity's easy difficulty and the game moves to the next activity; the round-robin then repeats at medium and at hard.
@@ -87,5 +87,5 @@ Still to confirm with owner (agent's reading):
 12. ANSWERED (owner, 19 Dec 2026): the player can switch between Auto select and a chosen activity at any time.
 13. ANSWERED (owner, 19 Dec 2026): the circle covers every activity of the year (all easy, then all medium, then all hard).
 14. ANSWERED (owner, 19 Dec 2026): per visit, questions continue until the pass rule is met (no cap), subject to question 15.
-15. NEW: which pass rule: 8 right in a row (owner's later words) or 8 of any 10 consecutive (earlier words)? If "in a row", drop the "at least 10 answered" clause and the 2-option safeguard?
+15. ANSWERED (owner, 19 Dec 2026): the pass rule is at least 8 correct in any 10 consecutive questions.
 16. NEW: with no cap, a student who keeps missing may stay on one activity for a long time. Should the lesson offer (3 misses) and an optional "skip for now" cover this?
