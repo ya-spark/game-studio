@@ -48,7 +48,7 @@ Dependencies: two players needs the player switch, the difficulty engine and the
 - Off-device (owner): feel and speed, touch swipe, background pause, read aloud, phone turning on a real phone.
 
 ## Open questions for the owner (listed, not decided)
-1. Does a named player's answer in a two-player round count toward their own 8 of 10? (Suggestion: yes, own answers for own progress; a guest's none.)
+1. ANSWERED (owner, 19 Dec 2026): named players' answers count for their own progress, a guest's for nothing. Confirm with owner: a named player on a higher difficulty is credited only for the lower difficulty actually played and does not complete a higher one.
 2. What does "score" include in a two-player round: right doors only, hearts, time, the streak bonus? (Today the one-player score, doors with streak bonus.)
 3. Are stars or rewards given for a two-player round, and to whom (named players only)?
 4. Player switch layout and where it lives (landing bar, game bar, My stars). Names are settled (owner, 19 Dec: no names, tags gamer+random number). Confirm with owner: three digits, unique on the device (re-draw on a clash), no typing a name, one tap "Add player", a shape and colour marker beside the tag, players removable on the device.
