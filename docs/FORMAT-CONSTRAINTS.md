@@ -13,6 +13,7 @@ Formats and fields: `docs/CONTENT_FORMAT.md`.
 | Series (`series`) | 3 to 8 steps, all different, each 1 to 80 characters; one correct order |
 | Pairs (`pairs`) | 3 to 6 pairs; every left side different and every right side different; each side 1 to 60 characters |
 | Category (`category`) | 2 to 4 categories (names 1 to 30 characters); 3 to 12 items (each 1 to 80), each in one category |
+| Match the following (`match`) | 3 to 6 left items and 3 to 8 right items; every left item has exactly one correct right item; the right side may have extra wrong items, and several left items may share one right item; each side 1 to 60 characters; the two sides are different kinds of thing (for example term and meaning) |
 | Word (`word`) | one word of letters only, 3 to 14 letters; hint 1 to 100 characters |
 | Number (`numeric`) | integer or decimal, at most 8 digits and 3 decimal places; unit at most 20 characters; typeable on a number pad |
 | Fill the gaps (`cloze`) | 1 to 3 gaps; each gap has 1 to 6 accepted forms, each 1 to 20 characters; whole text at most 200 characters |
@@ -23,7 +24,7 @@ The tool works out a profile for every item. Authors never set it and it is neve
 
 | Measure | What it is |
 |---|---|
-| Kind | single (one question, one answer), multi-part (series, pairs, category, fill the gaps), group (several questions on one shared graph or passage; a format still to be added) |
+| Kind | single (one question, one answer), multi-part (series, pairs, match, category, fill the gaps), group (several questions on one shared graph or passage; a format still to be added) |
 | Type | the item's format |
 | Parts | count of options, steps, pairs, items or gaps |
 | Answer size | A1 to A4 (section 3) |
@@ -50,6 +51,13 @@ Answer size is the length of the longest answer-side text in the item: a multipl
 | Year 7 maths series (74) | 31% | 18% | 35% | 14% |
 
 A game that accepts A2 accepts A1 as well, and so on up. Number items are typed, so their rule is still to be set.
+
+### Series played in Door runner
+A series can also be played as a run of doors. The question shows the series so far. Each door carries one possible next step; the right door adds that step to the question, the series rolls over to show it, and the next round asks for the following step, until the series is complete. Rules:
+- A round is one step after the first. A series of 3 to 8 steps gives 2 to 7 rounds (the first step is shown to start).
+- Wrong doors are other steps of the same series that are not next, and, if there are too few, steps from other series items of the same topic.
+- Door runner's answer limit applies to each step (A1, at most 5 characters), so number sequences fit and sentence steps do not.
+- A wrong door follows the level's wrong-door rule and the step stays unplaced.
 
 ## 4. Question size: Q1 to Q3
 
@@ -91,15 +99,16 @@ Starting declarations (to be set from each game's real layout):
 
 | Game | Types | Largest answer | Largest question | Image |
 |---|---|---|---|---|
-| Door runner | multiple choice | A1 | Q2 | I0 |
+| Door runner | multiple choice, series | A1 | Q2 | I0 |
 | Balloon pop | multiple choice, number | A1 | Q2 | I1 |
 | Bridge builder | number (whole number 0 to 999) | not applicable | Q2 | I0 |
-| Memory match | pairs | A2 | Q1 | I1 |
+| Memory match | pairs (and match items with one right item per left and no extra rights) | A2 | Q1 | I1 |
 | Judge bot, Tug of war | multiple choice | A3 | Q2 | I2 |
 | Shooter | multiple choice, category | A3 | Q2 | I1 |
 | Domino chain | series | A3 | Q2 | I1 |
 | Sort into bins | category | A3 | Q2 | I1 |
-| Flash review, Quick quiz, Fill the gap | all | A4 | Q3 | I3 |
+| Flash review, Quick quiz, Fill the gap | all, including match | A4 | Q3 | I3 |
+| Match the following (game to be built) | match | A3 | Q2 | I1 |
 
 ## 8. How it is enforced
 
@@ -115,6 +124,7 @@ Starting declarations (to be set from each game's real layout):
 - The exact numbers per game, from each game's layout
 - Pixel thresholds for image sizes
 - The rule for number items
+- Which game plays `match` items best (a two-column lines game is needed for extra rights and shared rights)
 - Whether the editor inserts no-break spaces in maths expressions
 - Whether images can be answer options
 - Whether groups become a format
