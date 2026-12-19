@@ -24,3 +24,5 @@ Owner, 19 Dec 2026: "for a wrong selection, in door runner ... pop up has next b
 - Only that key closes it: Space, Enter, Q and number keys do nothing while it shows (no pause either). Handle one key-down once and drop repeats, so the closing press never also acts in the next state.
 - Door runner done in game-factory (door_runner_screen.dart, SPEC "Wrong-answer pop-up keys"). Left as they were: question dialog (Esc / Space / Enter back), results and start (Enter / Space), pause (Esc / Space), race Next (Enter / Space).
 - To check in other games: any wrong-answer or feedback pop-up that uses Space or Enter after arrow or lane play.
+
+Owner answer, 19 Dec 2026 AEDT: the hard-set difficulty (easy, medium, hard) is chosen in the SAME place where the student selects the topic, game and so on (the selection bar/menu: Game, Year, Activity, plus a Difficulty selector; in the phone menu drawer it sits with them). Choosing Auto select there means the game picks the difficulty; choosing a fixed difficulty keeps it fixed. The 'other games that support this topic' row shows on the first screen for the chosen topic and difficulty. Applies to every game.
