@@ -45,3 +45,5 @@ Each game needs: its offers counted by `canPlay` (done centrally in the shell fo
 - To check game by game: Tug of war, Sort bins, Cloze fix, Memory match, Wind-up dash and every other quiz-based game: that `onAnswered` is called per answer (needed for the pass rule) and that a mid-round pass is fine for a real-time game.
 - Puzzle (Mind) games have no topics: unchanged ("Next game").
 - App games: paused.
+
+Owner answer, 19 Dec 2026 AEDT: in Door runner (real-time games) the next-topic card shows at the END of the round, not the moment the pass happens. Keep as built. In Learn it shows about 1.1 s after the passing answer.
