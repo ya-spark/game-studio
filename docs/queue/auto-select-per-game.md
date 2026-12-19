@@ -13,3 +13,7 @@ Owner's rules (verbatim intent):
 8. Everything in these rules should be implemented for the other games too (note each as the game is reworked). Also: no keyboard tips on phones (separate standing rule).
 
 Open design points (to confirm with the owner one at a time): where a hard-set difficulty is chosen on the first screen; whether progress counts across games (proposed: yes, keyed by activity and difficulty); countdown length (the Auto select bar uses 5 seconds); which games support which activities (games.yaml and skills).
+
+Owner answers, 19 Dec 2026 AEDT:
+- ONE shared next-topic screen for every game, one countdown of 5 seconds (Go now and Stop stay). It replaces both the Auto select "Next up" bar and the results screen "Next topic" line, so only one proposal ever shows.
+- In the "Choose a topic" dropdown/dialog, the Auto select entry must be highlighted differently from the ordinary topics (own colour and style, e.g. a distinct accent card at the top) so the student can tell it is a different mode, not a topic. Applies to every game.
