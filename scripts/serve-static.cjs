@@ -19,6 +19,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const root = process.env.SERVE_PATH;
 const port = Number(process.env.SERVE_PORT);
@@ -48,6 +49,127 @@ const MIME = {
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
 };
+
+// ---------------------------------------------------------------------------------------------------------------
+// Compression (owner 2026-12-19): brotli and gzip for text-like files, chosen by Accept-Encoding. A precompressed
+// <file>.br / <file>.gz next to the file is served as is; otherwise the file is compressed on first use and kept in a
+// size-capped memory cache. A response that already carries Content-Encoding is never compressed again, so Caddy's
+// own `encode` leaves it alone. Range requests are answered with the whole identity body, as before.
+// ---------------------------------------------------------------------------------------------------------------
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.txt', '.xml', '.ttf', '.otf']);
+const MIN_COMPRESS = 1024;
+const CACHE_CAP = Number(process.env.SERVE_COMPRESS_CACHE_MB || 256) * 1024 * 1024;
+const zcache = new Map(); // key -> Promise<Buffer>; insertion order = age
+let zbytes = 0;
+
+// Best encoding the client accepts ('br', 'gzip' or null), honouring q=0.
+function pickEncoding(req) {
+  const h = String(req.headers['accept-encoding'] || '').toLowerCase();
+  if (!h) return null;
+  const q = {};
+  for (const part of h.split(',')) {
+    const [name, ...params] = part.trim().split(';');
+    let v = 1;
+    for (const p of params) { const m = /^\s*q\s*=\s*([\d.]+)/.exec(p); if (m) v = Number(m[1]); }
+    q[name.trim()] = v;
+  }
+  const ok = (n) => (q[n] !== undefined ? q[n] > 0 : (q['*'] || 0) > 0);
+  if (ok('br')) return 'br';
+  if (ok('gzip') || ok('x-gzip')) return 'gzip';
+  return null;
+}
+
+function compressBuf(buf, enc, fast) {
+  return new Promise((resolve, reject) => {
+    const cb = (e, out) => (e ? reject(e) : resolve(out));
+    if (enc === 'br') {
+      zlib.brotliCompress(buf, { params: {
+        [zlib.constants.BROTLI_PARAM_QUALITY]: fast ? 4 : (buf.length > (1 << 20) ? 6 : 11),
+        [zlib.constants.BROTLI_PARAM_SIZE_HINT]: buf.length } }, cb);
+    } else {
+      zlib.gzip(buf, { level: fast ? 5 : 9 }, cb);
+    }
+  });
+}
+
+// Cached compressed bytes of a static file; one computation is shared by concurrent requests.
+function cachedCompressed(file, st, enc) {
+  const key = `${enc}|${file}|${st.size}|${Math.floor(st.mtimeMs)}`;
+  let p = zcache.get(key);
+  if (p) return p;
+  p = fs.promises.readFile(file).then((b) => compressBuf(b, enc, false));
+  zcache.set(key, p);
+  p.then((out) => {
+    zbytes += out.length;
+    for (const [k, v] of zcache) { // evict oldest until under the cap (never the entry just added)
+      if (zbytes <= CACHE_CAP || k === key) break;
+      zcache.delete(k);
+      v.then((o) => { zbytes -= o.length; }, () => {});
+    }
+  }, () => zcache.delete(key));
+  return p;
+}
+
+function addVary(h, v) {
+  const cur = h.Vary ? String(h.Vary) : '';
+  if (!cur.toLowerCase().split(/\s*,\s*/).includes(v.toLowerCase())) h.Vary = cur ? `${cur}, ${v}` : v;
+}
+
+// Dynamic text (the game page): compress per request with a fast setting. Replaces res.writeHead(...).end(body).
+function sendText(req, res, status, h, body) {
+  let buf = Buffer.from(body);
+  const headers = { ...h };
+  addVary(headers, 'Accept-Encoding');
+  const enc = buf.length >= MIN_COMPRESS && req.method !== 'HEAD' ? pickEncoding(req) : null;
+  if (!enc) { res.writeHead(status, { ...headers, 'Content-Length': buf.length }).end(buf); return; }
+  compressBuf(buf, enc, true).then((out) => {
+    res.writeHead(status, { ...headers, 'Content-Encoding': enc, 'Content-Length': out.length }).end(out);
+  }, () => res.writeHead(status, { ...headers, 'Content-Length': buf.length }).end(buf));
+}
+
+// Static file with ETag/304 and compression. [h] already holds Content-Type, ETag and Cache-Control.
+function sendFile(req, res, file, st, h) {
+  const ext = path.extname(file);
+  const compressible = COMPRESSIBLE.has(ext) && st.size >= MIN_COMPRESS;
+  if (COMPRESSIBLE.has(ext)) addVary(h, 'Accept-Encoding');
+  const enc = compressible && !req.headers.range ? pickEncoding(req) : null;
+  const baseTag = h.ETag;
+  const inm = req.headers['if-none-match'];
+  const matches = (tag) => inm && inm.split(',').some((t) => t.trim() === tag || t.trim() === tag.replace(/^W\//, ''));
+  const finish = (tag, send) => {
+    h.ETag = tag;
+    if (matches(tag)) { res.writeHead(304, h).end(); return; }
+    send();
+  };
+  if (!enc) {
+    finish(baseTag, () => {
+      res.writeHead(200, { ...h, 'Content-Length': st.size });
+      if (req.method === 'HEAD') res.end(); else fs.createReadStream(file).pipe(res);
+    });
+    return;
+  }
+  const tag = baseTag.replace(/"$/, `-${enc}"`);
+  const pre = file + (enc === 'br' ? '.br' : '.gz');
+  let pst = null;
+  try { pst = fs.statSync(pre); if (!pst.isFile() || pst.mtimeMs + 2000 < st.mtimeMs) pst = null; } catch { pst = null; }
+  if (pst) {
+    finish(tag, () => {
+      res.writeHead(200, { ...h, 'Content-Encoding': enc, 'Content-Length': pst.size });
+      if (req.method === 'HEAD') res.end(); else fs.createReadStream(pre).pipe(res);
+    });
+    return;
+  }
+  if (matches(tag)) { h.ETag = tag; res.writeHead(304, h).end(); return; }
+  cachedCompressed(file, st, enc).then((out) => {
+    h.ETag = tag;
+    res.writeHead(200, { ...h, 'Content-Encoding': enc, 'Content-Length': out.length });
+    if (req.method === 'HEAD') res.end(); else res.end(out);
+  }, () => {
+    h.ETag = baseTag;
+    res.writeHead(200, { ...h, 'Content-Length': st.size });
+    fs.createReadStream(file).pipe(res);
+  });
+}
 
 function indexPage() {
   // Only reached while the site has no landing page (nothing deployed yet): never lists build folders.
@@ -230,7 +352,7 @@ function route(req, res, pathname, headers) {
   const b = gameBuild(entry, cookieYear(req));
   if (!b) { notFound(res, headers); return true; }
   const body = gameHtml(seg, entry, b, req);
-  res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'private, no-cache', Vary: 'Cookie' }).end(body);
+  sendText(req, res, 200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'private, no-cache', Vary: 'Cookie' }, body);
   return true;
 }
 
@@ -250,9 +372,7 @@ http.createServer((req, res) => {
     // A landing page deployed at the root (games-web: index.html + catalog.json) wins over the plain list of games.
     const landing = path.join(rootAbs, 'index.html');
     if (fs.existsSync(landing)) {
-      res.writeHead(200, { ...headers, 'Content-Type': MIME['.html'] });
-      fs.createReadStream(landing).pipe(res);
-      return;
+      try { sendText(req, res, 200, { ...headers, 'Content-Type': MIME['.html'] }, fs.readFileSync(landing)); return; } catch { /* fall through */ }
     }
     res.writeHead(200, { ...headers, 'Content-Type': MIME['.html'] }).end(indexPage());
     return;
@@ -278,10 +398,5 @@ http.createServer((req, res) => {
   if (process.env.SERVE_CACHE === '1' && /\/(assets|canvaskit)\//.test(pathname)) {
     h['Cache-Control'] = 'public, max-age=300';
   }
-  if (req.headers['if-none-match'] === etag) {
-    res.writeHead(304, h).end();
-    return;
-  }
-  res.writeHead(200, h);
-  fs.createReadStream(file).pipe(res);
+  sendFile(req, res, file, st, h);
 }).listen(port, process.env.SERVE_HOST || '127.0.0.1');

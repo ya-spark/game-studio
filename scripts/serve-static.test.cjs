@@ -25,10 +25,21 @@ w('routes.json', JSON.stringify({
   },
 }));
 
+const zlib = require('zlib');
+const big = JSON.stringify({ q: Array.from({ length: 2000 }, (_, i) => `question number ${i} about fractions`) });
+w('_b/y0/assets/pack.json', big);
+w('_b/y0/main.wasm', Buffer.alloc(5000, 7).toString('latin1'));
+w('_b/y0/tiny.json', '{}');
+w('_b/y0/pic.png', big);
+w('_b/y0/pre.json', big);
+fs.writeFileSync(path.join(root, '_b/y0/pre.json.br'), zlib.brotliCompressSync(Buffer.from('PRE')));
 const port = 17000 + Math.floor(Math.random() * 2000);
 const srv = spawn('node', [path.join(__dirname, 'serve-static.cjs')], { env: { ...process.env, SERVE_PATH: root, SERVE_PORT: String(port) } });
 const get = (p, headers = {}) => new Promise((res, rej) => {
   http.get({ port, path: p, headers }, (r) => { let b = ''; r.on('data', (d) => (b += d)); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); }).on('error', rej);
+});
+const getBuf = (p, headers = {}) => new Promise((res, rej) => {
+  http.get({ port, path: p, headers }, (r) => { const c = []; r.on('data', (d) => c.push(d)); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: Buffer.concat(c) })); }).on('error', rej);
 });
 const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((await get(p, year === undefined ? {} : { cookie: `amc_year=${year}` })).body)?.[1];
 
@@ -49,7 +60,7 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.ok(g.body.includes('google-adsense-account'), 'adsense meta');
     assert.ok(!/noindex/.test(g.body) && g.body.includes('index, follow'));
     assert.ok(!/Scout|Craft Scout/.test(g.body.replace('Active Mind Craft', '')), 'no app name left');
-    assert.strictEqual(g.headers.vary, 'Cookie');
+    assert.strictEqual(g.headers.vary, 'Cookie, Accept-Encoding');
     assert.ok(/private/.test(g.headers['cache-control']));
     assert.ok(g.body.includes('"route":"/play/memory_match"'));
     // redirects and old addresses
@@ -67,6 +78,35 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.strictEqual((await get('/_b/y0/build-info.json')).body, '{"slug":"y0"}');
     assert.strictEqual((await get('/nope/')).status, 404);
     assert.strictEqual((await get('/')).body.includes('landing'), true);
+    // compression
+    const p = '/_b/y0/assets/pack.json';
+    let r = await getBuf(p, { 'accept-encoding': 'gzip, deflate, br' });
+    assert.strictEqual(r.headers['content-encoding'], 'br'); assert.ok(/Accept-Encoding/.test(r.headers.vary));
+    assert.strictEqual(zlib.brotliDecompressSync(r.body).toString(), big); assert.ok(r.body.length < big.length / 5);
+    assert.strictEqual(Number(r.headers['content-length']), r.body.length);
+    assert.strictEqual(r.headers['content-type'], 'application/json');
+    const etBr = r.headers.etag;
+    r = await getBuf(p, { 'accept-encoding': 'gzip' });
+    assert.strictEqual(r.headers['content-encoding'], 'gzip'); assert.strictEqual(zlib.gunzipSync(r.body).toString(), big);
+    assert.notStrictEqual(r.headers.etag, etBr, 'etag differs per encoding');
+    r = await getBuf(p, { 'accept-encoding': 'br;q=0, gzip;q=0.5' });
+    assert.strictEqual(r.headers['content-encoding'], 'gzip', 'q=0 refuses br');
+    r = await getBuf(p);
+    assert.strictEqual(r.headers['content-encoding'], undefined); assert.strictEqual(r.body.toString(), big); assert.ok(/Accept-Encoding/.test(r.headers.vary));
+    r = await getBuf(p, { 'accept-encoding': 'identity' }); assert.strictEqual(r.headers['content-encoding'], undefined);
+    r = await getBuf(p, { 'accept-encoding': 'br', 'if-none-match': etBr });
+    assert.strictEqual(r.status, 304, '304 for the encoded etag');
+    r = await getBuf(p, { 'accept-encoding': 'br', range: 'bytes=0-9' });
+    assert.strictEqual(r.headers['content-encoding'], undefined); assert.strictEqual(r.body.toString(), big, 'range: identity body');
+    r = await getBuf('/_b/y0/main.wasm', { 'accept-encoding': 'br' }); assert.strictEqual(r.headers['content-encoding'], 'br');
+    assert.strictEqual(zlib.brotliDecompressSync(r.body).length, 5000);
+    r = await getBuf('/_b/y0/tiny.json', { 'accept-encoding': 'br' }); assert.strictEqual(r.headers['content-encoding'], undefined, 'too small');
+    r = await getBuf('/_b/y0/pic.png', { 'accept-encoding': 'br' }); assert.strictEqual(r.headers['content-encoding'], undefined, 'png not compressed');
+    r = await getBuf('/_b/y0/pre.json', { 'accept-encoding': 'br' });
+    assert.strictEqual(r.headers['content-encoding'], 'br'); assert.strictEqual(zlib.brotliDecompressSync(r.body).toString(), 'PRE', 'precompressed .br served');
+    r = await getBuf('/memory-match/', { 'accept-encoding': 'gzip', cookie: 'amc_year=8' });
+    assert.strictEqual(r.headers['content-encoding'], 'gzip'); assert.ok(zlib.gunzipSync(r.body).toString().includes('amc-build'), 'game page gzip');
+    r = await getBuf('/', { 'accept-encoding': 'gzip' }); assert.ok(r.body.toString().includes('landing'));
     console.log('serve-static.test.cjs: all passed');
   } catch (e) { console.error(e); process.exitCode = 1; } finally { srv.kill(); fs.rmSync(root, { recursive: true, force: true }); }
 })();
