@@ -17,3 +17,10 @@ Open design points (to confirm with the owner one at a time): where a hard-set d
 Owner answers, 19 Dec 2026 AEDT:
 - ONE shared next-topic screen for every game, one countdown of 5 seconds (Go now and Stop stay). It replaces both the Auto select "Next up" bar and the results screen "Next topic" line, so only one proposal ever shows.
 - In the "Choose a topic" dropdown/dialog, the Auto select entry must be highlighted differently from the ordinary topics (own colour and style, e.g. a distinct accent card at the top) so the student can tell it is a different mode, not a topic. Applies to every game.
+
+## Door runner key rules (apply to other games when reworked)
+Owner, 19 Dec 2026: "for a wrong selection, in door runner ... pop up has next button with space and enter ... should respond to up arrow only so user don't need to move hand a lot."
+- Rule: a pop-up shown right after a pick the player makes with the arrow keys is closed by the arrow key already under the hand (Up), not by Space or Enter. Show it on the button as "Next (↑)" via `hintedLabel` and `keyNameOf(context, GameAction.up)`, hidden on phones.
+- Only that key closes it: Space, Enter, Q and number keys do nothing while it shows (no pause either). Handle one key-down once and drop repeats, so the closing press never also acts in the next state.
+- Door runner done in game-factory (door_runner_screen.dart, SPEC "Wrong-answer pop-up keys"). Left as they were: question dialog (Esc / Space / Enter back), results and start (Enter / Space), pause (Esc / Space), race Next (Enter / Space).
+- To check in other games: any wrong-answer or feedback pop-up that uses Space or Enter after arrow or lane play.
