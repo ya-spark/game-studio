@@ -1,0 +1,15 @@
+# Auto select per game, difficulty ticks, hard-set difficulty (owner, 19 Dec 2026 AEDT)
+
+Status: PLANNED (discussion with the owner; nothing coded). Applies to ALL games, not only Learn: build once in game_core and the web shell, then roll out to each game as it is reworked. Keep adding owner rules here as they arrive.
+
+Owner's rules (verbatim intent):
+1. Auto select is tied to the game the student is playing. It walks only the activities (topics) that this game supports, in activity order. It never jumps to another game by itself.
+2. When a topic is picked by hand, the first screen (before play starts) shows the OTHER games that also support that topic, so the student can switch game for the same topic.
+3. When the game has no more activities at the current difficulty, it STAYS in the game and moves up to the next difficulty (easy for all supported activities, then medium, then hard).
+4. When everything in this game is finished (all supported activities, all three difficulties): say "you have done all the excitement in this game", then propose the next topic with another game or Learn.
+5. After a pass (8 of any 10 in a row, 20 questions per difficulty) the screen proposes the next topic AND has a countdown timer, then moves on automatically (Go now and Stop stay).
+6. Each topic shows three marks (easy, medium, hard). A difficulty turns GREEN once completed.
+7. The student can hard-set the difficulty (easy, medium or hard) for a topic; that screen also shows the same other-games row for the topic.
+8. Everything in these rules should be implemented for the other games too (note each as the game is reworked). Also: no keyboard tips on phones (separate standing rule).
+
+Open design points (to confirm with the owner one at a time): where a hard-set difficulty is chosen on the first screen; whether progress counts across games (proposed: yes, keyed by activity and difficulty); countdown length (the Auto select bar uses 5 seconds); which games support which activities (games.yaml and skills).
