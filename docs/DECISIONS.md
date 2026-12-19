@@ -92,3 +92,4 @@ The topic files hold the full original text and win over the digest where they d
    `game-factory/docs/PLAY_SETUP.md`.
 5. ~~Upload the first release of each game by hand in Play Console~~ Done: every game was published once to internal testing (owner, 2026-10-31), so tag builds can upload new versions there.
 6. Device checks: ads, haptics, game feel, screenshots (no emulator in the sandbox).
+- No keyboard tips on mobile screens in any game (owner, 19 Dec 2026): key names on buttons, key hint lines and key numbers show only when the window's shorter side is 600 dp or more (`keyHintsVisible` in `game_core/lib/kit/keys/key_labels.dart`); phones, web or app, show none. Apply it when a game is next reworked; Door runner and the shared results screen already follow it.

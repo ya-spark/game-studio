@@ -26,6 +26,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | Item | Status | Next |
 |---|---|---|
 | [Progression design: easy, medium, hard per activity](queue/progression-design.md) | Design written 19 Dec 2026 2:30 AM AEDT; play modes added 2:45 AM AEDT; owner answers and pass rule confirmed 19 Dec 2026 (AEDT); needs-teaching mark recorded 19 Dec 2026 (AEDT); option-count and true/false rules recorded 19 Dec 2026 (AEDT) | Awaiting owner review (open: needs-teaching details, lessons for new activities) |
+| [Web shell: Auto select, dialog, panel, phone menu, versions](queue/web-shell-auto-select.md) | CODED 19 Dec 2026 (AEDT), browser-tested locally; not deployed | Owner pins game-factory c8b3cf3 and games-web, deploys, checks live |
 | [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | LIVE 17 Dec: 13 Year 7 maths lessons, 20 diagram kinds | Year 7 English lessons later (owner, 18 Dec) |
 | [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | LIVE 17 Dec; aligned to Activity, Strand, Outcome, size 19 Dec; Strand/Outcome filters 19 Dec 1:20 AM AEDT; pin job fixed 18 Dec | Further editor work later (owner, 18 Dec) |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
