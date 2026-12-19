@@ -116,3 +116,5 @@ Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The
 
 
 - A game's folder, package and id are its name (owner, 2026-11-22): rename on rewrite; the web shows the game's title. First done for U3 (`equation_builder` -> `bridge_builder`); see `docs/queue/GAMES-REWRITE.md`.
+
+- Owner, 19 Dec 2026 (AEDT): the tier names (Scout, Ranger, Champion, Ember, Presto, Mind) are back end only, never shown on the web. When the apps are made (app games are paused for now), the games are split across the apps by that classification: each app gets the games of its tier. The web shows one list by year and activity, not by tier.
