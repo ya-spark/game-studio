@@ -1,6 +1,6 @@
 # Year 7 maths content build (private, running note)
 
-Owner, 19 Dec 2026: build the activities of `game-content/docs/hierarchy/year-7.md` outcome by outcome, our own wording, by reusing matching old questions and writing new ones. Old packs (`maths_7_*`) stay untouched. Built 19 Dec 2026 (AEDT): Outcome 1 only. Outcomes 2 to 15: one agent each, following the recipe below.
+Owner, 19 Dec 2026: build the activities of `game-content/docs/hierarchy/year-7.md` outcome by outcome, our own wording, by reusing matching old questions and writing new ones. Old packs (`maths_7_*`) stay untouched. UPDATE 19 Dec 2026 (AEDT): ALL 15 OUTCOMES BUILT AND LIVE (69 activities act_0001 to act_0069; the live catalog lists 68 act ids; act_0009 stays under its legacy key angles_triangles). Registered with scripts/gen/activate_y7.py (now quotes names with a colon; activates staged_pack activities); topic art badges for every act id (games-web topic_art_acts.dart); lessons with figures (status draft). Five legacy live packs (number_properties, ratio_rates, money_best_buys, data_displays, statistics_basics) keep running beside their new act packs. Earlier: Outcome 1 only. Outcomes 2 to 15: one agent each, following the recipe below.
 
 ## Outcome 1 'Whole-number computation': done, built, NOT registered (not live)
 

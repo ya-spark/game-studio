@@ -1,6 +1,6 @@
 # Auto select per game, difficulty ticks, hard-set difficulty (owner, 19 Dec 2026 AEDT)
 
-Status: BUILT for Learn and Door runner (19 Dec 2026 AEDT; countdown fix below), pushed to game-factory `main` (a52b7ed) and games-web `main` (f70acff, factory.ref a52b7ed); NOT deployed (pins in game-studio not moved). Applies to ALL games: the shared pieces are in game_core and the web shell, the other games roll out as they are reworked (list at the end). Keep adding owner rules here as they arrive.
+Status: BUILT AND LIVE for Learn and Door runner (pins up to dbdcc2b, 21 Dec 2026 AEDT). Other games follow ONE AT A TIME as the owner reviews each (owner, 19 Dec 2026). Applies to ALL games: the shared next-topic card (5 s), difficulty selector, green marks, other-games strip, no hearts, rolling 8 of the last 10, struggle ladder and toasts, no keyboard tips on phones, Up arrow on wrong-answer pop-ups for arrow-key games. See the rollout list at the end of this file.
 
 What is built (SH1, one copy):
 - game_core `engine/content/auto_select.dart`: `DifficultyMode` (Auto select, easy, medium, hard), `AutoSelect.next(..., only:)` (fixed difficulty), `currentDifficulty`, `finished`. `engine/content/next_topic.dart`: `planNextTopic` (stays in the game, moves up, then "game done" and another game or Learn last), `gamesSupporting` (the "Also plays this topic" row). Tests `test/engine/next_topic_test.dart`, `auto_select_test.dart`.

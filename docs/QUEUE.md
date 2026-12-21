@@ -18,7 +18,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 - Issues come from `yaseengem` only.
 
 ## Loop (`/run-queue`; detail: [LOOP](queue/LOOP.md))
-- State: OFF (owner, 17 Dec 2026: leave the hourly loop off). Recurring task `trig_01LytVbHGqXbL6UeHP4pPLtT` stays disabled.
+- State: OFF (owner, 17 Dec 2026: leave the hourly loop off). Recurring task `trig_01LytVbHGqXbL6UeHP4pPLtT` stays disabled. No timers are running (21 Dec 2026; the hourly checks were turned off). Start a new session from [SESSION-HANDOFF](queue/SESSION-HANDOFF-2026-12-21.md).
 - One live session works the queue in sub agents; nothing in the backlog starts until the owner says start.
 
 ## Status board
@@ -26,13 +26,15 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | Item | Status | Next |
 |---|---|---|
 | [Progression design: easy, medium, hard per activity](queue/progression-design.md) | Design written 19 Dec 2026 2:30 AM AEDT; play modes added 2:45 AM AEDT; owner answers and pass rule confirmed 19 Dec 2026 (AEDT); needs-teaching mark recorded 19 Dec 2026 (AEDT); option-count and true/false rules recorded 19 Dec 2026 (AEDT) | Awaiting owner review (open: needs-teaching details, lessons for new activities) |
-| [Web shell: Auto select, dialog, panel, phone menu, versions](queue/web-shell-auto-select.md) | CODED 19 Dec 2026 (AEDT), browser-tested locally; not deployed | Owner pins game-factory c8b3cf3 and games-web, deploys, checks live |
-| [Auto select per game, difficulty ticks, hard-set difficulty](queue/auto-select-per-game.md) | PLANNED 19 Dec 2026 (AEDT); owner rules noted | Confirm open points, then build in game_core and the web shell |
+| [Web shell: Auto select, dialog, panel, phone menu, versions](queue/web-shell-auto-select.md) | LIVE 19 Dec 2026 (AEDT): deployed (pin d614b73 and later); local browser tests only | Check on real phones when the owner tests |
+| [Auto select per game, difficulty ticks, hard-set difficulty](queue/auto-select-per-game.md) | BUILT and LIVE for Learn and Door runner 19 to 21 Dec 2026 (AEDT); other games roll out one at a time as the owner reviews each | Owner picks the next game to rework (Bridge builder, Domino chain, Flash review, Judge bot, Word grid) |
+| [Door runner rework: no hearts, rush, zap, pause, results, art, animations](queue/door-runner-touch-nextup.md) | LIVE 19 to 21 Dec 2026 (AEDT): no hearts (run to 8 of last 10), struggle ladder with toasts, Up-arrow-only wrong pop-up, rotating questions, floor speed, game-like results, robot art | Owner plays and sends changes; the same rules roll to other games one at a time |
+| [Faster load: compression, Learn loads one year, one fetch](queue/web-shell-auto-select.md) | LIVE 19 Dec 2026 (AEDT): brotli/gzip in scripts/serve-static.cjs; Learn loads only the saved year; catalog read once | Cloudflare in front and longer caching are the owner/VPS side; measure after real use |
 | [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | LIVE 17 Dec: 13 Year 7 maths lessons, 20 diagram kinds | Year 7 English lessons later (owner, 18 Dec) |
 | [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | LIVE 17 Dec; aligned to Activity, Strand, Outcome, size 19 Dec; Strand/Outcome filters 19 Dec 1:20 AM AEDT; pin job fixed 18 Dec | Further editor work later (owner, 18 Dec) |
 | [Y7 maths for a weak Year 7 student](queue/Y7-maths.md) | Batches 1 to 3 LIVE 16 Dec 3:37 AM AEDT (8 new topics) | ALL LIVE 16 Dec: topic art, fractions, algebra, 8 items per type; game start art not done |
-| [Content hierarchy: Strand, Outcome, Activity](queue/content-hierarchy.md) | Hierarchy file with opaque ids built 19 Dec 2026 3:24 am AEDT; staged packs now maths_7_act_000N | Owner says start: nested topics.yaml, Year 7 maths; UI word Activity needs Flutter |
-| [Year 7 maths content build](queue/y7-content-build.md) | Outcome 1 BUILT, 20+ per type per difficulty, 19 Dec 2:40 am AEDT; staged, not live | 5 packs of 128 to 141 items; recipe has difficulty rules; Outcomes 2 to 15 next; owner says activate |
+| [Content hierarchy: Strand, Outcome, Activity](queue/content-hierarchy.md) | Hierarchy file built 19 Dec 2026; status of every activity (live, staged, not built) is generated into game-content/docs/hierarchy/year-7.md by scripts/hierarchy_tables.py | Rerun the script after any pack change; five legacy live packs keep running beside their new act packs |
+| [Year 7 maths content build](queue/y7-content-build.md) | ALL 15 OUTCOMES LIVE 19 Dec 2026 (AEDT): 69 activities, 68 act ids in the live catalog, lessons with figures, icons | Add content where a game plays too few items (Door runner plays only 12 of Decimals and percentages); new figure kinds need Flutter; owner reviews lessons (status draft) |
 | [Year 7 maths activity order](queue/content-hierarchy.md) | DONE 19 Dec 1:30 am AEDT | Order set in game-content topics.yaml from the 2013 book contents |
 | [Curriculum alignment Y7, Y8](queue/curriculum-align-y7-y8.md) | DONE 19 Dec 2026 (AEDT); tables in game-content/docs/hierarchy | Owner reviews year flags and gaps in year-7.md, year-8.md |
 | [Question buckets standard](FORMAT-CONSTRAINTS.md) | CONFIRMED 18 Dec (section 8) | Measure each game's real limits; then code change (needs Flutter) |
