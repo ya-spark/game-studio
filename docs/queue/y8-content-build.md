@@ -6,7 +6,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 
 | # | Outcome | Activities | Status |
 |---|---|---|---|
-| 1 | Negative numbers and roots | act_0085 to act_0088 (4) | not started |
+| 1 | Negative numbers and roots | act_0085 to act_0088 (4) | staged, 564 items, 21 Dec 7:39 pm AEDT |
 | 2 | Algebraic expressions | act_0089 to act_0094 (6) | not started |
 | 3 | Brackets and indices | act_0095 to act_0098 (4) | staged, 616 items, 21 Dec 7:38 pm AEDT |
 | 4 | Equations and inequalities | act_0099 to act_0107 (9) | not started |
