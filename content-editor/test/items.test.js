@@ -82,8 +82,8 @@ test('parseTopics reads the real topics.yaml', opts, () => {
 test('loadHierarchy reads strand and outcome per pack from the hierarchy tables', opts, () => {
   const { loadHierarchy } = require('../lib/hierarchy');
   const h = loadHierarchy(path.resolve(__dirname, '..', '..', 'game-content'));
-  const x = h.get('maths_7_angles_triangles');
-  assert.ok(x, 'maths_7_angles_triangles has a row');
+  const x = h.get('maths_7_act_0009');
+  assert.ok(x, 'maths_7_act_0009 has a row');
   assert.strictEqual(x.strand, 'Measurement');
   assert.ok(x.activity.length > 0);
   assert.ok(x.outcome.length > 0);
