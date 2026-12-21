@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 21 Dec 2026, 6:50 pm AEDT: My stars page readable (owner screenshot)
+- Year 7 showed 86 stars squeezed into one SVG band with overlapping labels. `games-web/site/trail.html` now shows one night-sky card per subject, stars in teaching order on a responsive grid joined by a faint thread, labels wrap up to three lines. Legend, states, links and storage unchanged. games-web 59c9fdf. Checked with a stubbed-DOM node run and the site JS tests; no browser check (owner asked not to).
+
 Moved out of `docs/QUEUE.md` on 2026-11-16 so the queue stays a short tracker. Times are AEDT. Add a dated entry at the TOP of "Log" when something notable happens (a run result, a finding, an owner answer); the one-line status lives in `docs/QUEUE.md` and the item's detail in `docs/queue/`. Written as lists, not tables.
 
 ## Log (was "Active")
