@@ -21,6 +21,6 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 13 | Transformations, congruence and similarity | act_0144 to act_0152 (9) | not started |
 | 14 | Data displays | act_0153 to act_0161 (9) | not started |
 | 15 | Summarising data | act_0162 to act_0164 (3) | staged, 444 items, 21 Dec 8:49 pm AEDT |
-| 16 | Probability | act_0165 to act_0169 (5) | not started |
+| 16 | Probability | act_0165 to act_0169 (5) | staged, 764 items, 21 Dec 10:50 pm AEDT |
 
 Build notes per outcome: `game-content/docs/outcome-builds/y8-outcome-NN.md`.
