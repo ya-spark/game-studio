@@ -34,11 +34,17 @@ while read -r slug repo family legacy; do
   if [ "$family" = craft ] && [ -n "$CONTENT_TIP" ] && [ "$live_content" != "$CONTENT_TIP" ]; then content_behind=yes; fi
   if [ "$live_app" != "$app_tip" ] || [ "$live_web" != "$WEB_TIP" ] || [ "$content_behind" = yes ]; then out+=("$slug"); fi
 done < <(awk '$1=="-" && $2=="slug:" {s=$3; l=$3} $1=="legacy:" {l=$2} $1=="app:" {a=$2} $1=="family:" {print s, a, $2, l}' "$YAML")
-# A landing-page file (site/trail.html) that is in games-web but not live (a partial deploy once dropped it, 404): rebuild
-# one live game, which also replaces the landing files.
+# A site page (site/trail.html, or the games list /go/ when site/under-development.html exists) that is in games-web but not
+# live (a partial deploy once dropped trail.html, 404): rebuild one live game, which also replaces the site pages.
+missing=no
 if [ "${#out[@]}" -eq 0 ] && [ -f "$ROOT/games-web/site/trail.html" ]; then
-  code="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/trail.html" || true)"
-  if [ "$code" = 404 ]; then
+  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/trail.html" || true)" = 404 ]; then missing=yes; fi
+fi
+if [ "${#out[@]}" -eq 0 ] && [ "$missing" = no ] && [ -f "$ROOT/games-web/site/under-development.html" ]; then
+  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/go/" || true)" = 404 ]; then missing=yes; fi
+fi
+if [ "${#out[@]}" -eq 0 ]; then
+  if [ "$missing" = yes ]; then
     first="$(awk '$1=="-" && $2=="slug:" {print $3}' "$YAML" | while read -r s; do
       curl -fsS -m 20 "$SITE/_b/$s/build-info.json" 2>/dev/null | grep -q '^{"slug"' && { echo "$s"; break; }
     done)"

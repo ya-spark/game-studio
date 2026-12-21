@@ -9,6 +9,10 @@
  * build addresses (/scout/ ...) answer a tiny redirect page that maps the old hash route to the new address. Without
  * routes.json the plain layout below (SERVE_PATH/<game>/) is served as before.
  *
+ * Under development (owner, 2026-12-21): the root / is a noindex "under development" placeholder (games-web
+ * site/under-development.html, deployed as index.html) and the games list is SERVE_PATH/go/index.html, served at /go/ as a
+ * plain folder. Every "all games" link (404 page, old-address redirect page) points at /go/.
+ *
  * Serves the Flutter web builds: SERVE_PATH/<game>/ per game, plus an index page listing them, all under
  * the URL prefix SERVE_BASE (e.g. /appgames, so a game is at /appgames/wingy/). Caddy forwards the prefix unchanged.
  * Flutter web uses hash URLs, so no SPA rewrite is needed; unknown paths are 404.
@@ -189,7 +193,7 @@ function notFound(res, headers) {
     `a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style></head><body><main>` +
     `<img src="${base}/_site/art/brand/logo-vertical-dark.svg" alt="Active Mind Craft" width="220" height="220">` +
     `<h1>We could not find that page</h1><p>It may have moved, or the address has a typing mistake.</p>` +
-    `<a href="${base}/">All games</a></main></body></html>`;
+    `<a href="${base}/go/">All games</a></main></body></html>`;
   res.writeHead(404, { ...headers, 'Content-Type': MIME['.html'] }).end(body);
 }
 
@@ -218,11 +222,14 @@ let ROUTES = null;
 try { ROUTES = JSON.parse(fs.readFileSync(path.join(rootAbs, 'routes.json'), 'utf8')); } catch { /* old layout */ }
 const BRAND = 'Active Mind Craft';
 const ORIGIN = process.env.SITE_ORIGIN || 'https://activemindcraft.com';
+// The AdSense account meta of the games list (/go/, else an older root landing page), copied into every game page.
 let ADSENSE_META = '';
-try {
-  const m = /<meta[^>]+name=["']google-adsense-account["'][^>]*>/i.exec(fs.readFileSync(path.join(rootAbs, 'index.html'), 'utf8'));
-  if (m) ADSENSE_META = m[0];
-} catch { /* no landing page */ }
+for (const f of ['go/index.html', 'index.html']) {
+  try {
+    const m = /<meta[^>]+name=["']google-adsense-account["'][^>]*>/i.exec(fs.readFileSync(path.join(rootAbs, f), 'utf8'));
+    if (m) { ADSENSE_META = m[0]; break; }
+  } catch { /* no such page */ }
+}
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const buildDir = (id) => path.join(rootAbs, '_b', id);
@@ -309,8 +316,8 @@ function redirectPage() {
   for (const [addr, g] of Object.entries(ROUTES.games)) if (g.kind !== 'learn') byId[g.gameId] = { a: addr, r: g.route };
   const cfg = JSON.stringify({ ids: byId, renamed: ROUTES.renamed || {} });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<meta name="robots" content="noindex"><link rel="canonical" href="${ORIGIN}/"><title>${BRAND}</title></head><body>` +
-    `<noscript><p><a href="/">Go to the games</a></p></noscript><script>(function(){var C=${cfg};var h=location.hash||'',to='/';` +
+    `<meta name="robots" content="noindex"><link rel="canonical" href="${ORIGIN}/go/"><title>${BRAND}</title></head><body>` +
+    `<noscript><p><a href="/go/">Go to the games</a></p></noscript><script>(function(){var C=${cfg};var h=location.hash||'',to='/go/';` +
     `var m=/^#\\/(play|game)\\/([^\\/?]+)(.*)$/.exec(h),q=/^#\\/(learn|quiz)(\\/.*)?$/.exec(h);` +
     `if(m){var id=C.renamed[m[2]]||m[2];if(id==='quick_quiz')to='/learn/#/learn'+m[3];else if(C.ids[id])to='/'+C.ids[id].a+'/#'+C.ids[id].r+m[3];}` +
     `else if(q){to='/learn/#/learn'+(q[2]||'');}location.replace(to);})();</script></body></html>`;
@@ -326,7 +333,7 @@ function route(req, res, pathname, headers) {
   if (oldId && asLegacy) {
     if (rest === '') { res.writeHead(301, { ...headers, Location: base + pathname + '/' }).end(); return true; }
     if (rest === '/' || rest === '/index.html') {
-      if (BOT.test(req.headers['user-agent'] || '')) { res.writeHead(301, { ...headers, Location: base + '/' }).end(); return true; }
+      if (BOT.test(req.headers['user-agent'] || '')) { res.writeHead(301, { ...headers, Location: base + '/go/' }).end(); return true; }
       res.writeHead(200, { ...headers, 'Content-Type': MIME['.html'], 'X-Robots-Tag': 'noindex' }).end(redirectPage());
       return true;
     }
@@ -369,7 +376,7 @@ http.createServer((req, res) => {
   }
   const pathname = base ? full.slice(base.length) : full;
   if (pathname === '/') {
-    // A landing page deployed at the root (games-web: index.html + catalog.json) wins over the plain list of games.
+    // The page deployed at the root (games-web: the under-development placeholder; the games list is at /go/) wins over the plain page.
     const landing = path.join(rootAbs, 'index.html');
     if (fs.existsSync(landing)) {
       try { sendText(req, res, 200, { ...headers, 'Content-Type': MIME['.html'] }, fs.readFileSync(landing)); return; } catch { /* fall through */ }

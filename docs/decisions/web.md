@@ -40,3 +40,12 @@ Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The
 - Game artwork from Hugging Face image generation (owner, 2026-12-16; CHANGES the earlier "no AI-generated images" art rule for GAME artwork): the owner added a Hugging Face API; when Figma art is not available or does not work, game artwork may be generated with it (`game-factory/scripts/gen_art.py`, FLUX.1 schnell through the HF router). Figma first. Still in force: no living beings (people or animals) in any art, every kept image is listed in `assets/LICENSES.md` with its prompt in `assets/art-prompts.md`, each image is looked at before use, and the key is never in the repo (the session's network adds it; locally use `HF_TOKEN`). Generated pictures are raster files, so keep them small (512 px, JPEG or PNG, under 150 KB) and prefer code-drawn flat art from Figma SVGs (`games/sort_bins/tool/svg_to_dart.py`) when the art is a simple flat shape.
 
 - No keyboard tips on mobile screens in any game (owner, 19 Dec 2026): key names on buttons, key hint lines and key numbers show only when the window's shorter side is 600 dp or more (`keyHintsVisible` in `game_core/lib/kit/keys/key_labels.dart`); phones, web or app, show none. Apply it when a game is next reworked; Door runner and the shared results screen already follow it.
+
+## Site not public yet (owner, 2026-12-21)
+- The owner does not want the site to look public for now. The root `https://activemindcraft.com/` answers a minimal placeholder
+  (`games-web/site/under-development.html`: "Under development", inline CSS, `noindex`, no ads, no analytics, no links to the games).
+  The games list (`games-web/site/index.html`) moved to `/go/` (deployed as `go/index.html`, `noindex`, canonical `/go/`,
+  `Disallow: /go/` in `robots.txt`, not in `sitemap.xml`; `go` is a reserved game address). Every "All games" link (the game
+  bar in `overlay/common/.../web_rules.dart`, My stars, the 404 page and the old-address redirect page in `scripts/serve-static.cjs`)
+  points at `/go/`. The game pages themselves keep `index, follow` and stay in the sitemap (AdSense decision of 2026-11-22) unless
+  the owner says otherwise. To go public again: deploy the list at `/` and point those links back.

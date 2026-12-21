@@ -12,7 +12,8 @@ const w = (f, t) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive
 const page = (id) => `<!DOCTYPE html><html><head><base href="/_b/${id}/"><title>Craft Scout Games</title><meta name="robots" content="noindex, nofollow">` +
   `<meta property="og:title" content="Craft Scout Games"><meta name="description" content="x"></head><body>${id}</body></html>`;
 for (const id of ['y0', 'y7', 'y11', 'p1']) { w(`_b/${id}/index.html`, page(id)); w(`_b/${id}/build-info.json`, `{"slug":"${id}"}`); }
-w('index.html', '<meta name="google-adsense-account" content="ca-pub-1">landing');
+w('index.html', '<meta name="robots" content="noindex">under development');
+w('go/index.html', '<meta name="google-adsense-account" content="ca-pub-1">landing');
 w('ads.txt', 'google.com, pub-1');
 w('routes.json', JSON.stringify({
   builds: { y0: { minYear: 0, maxYear: 6 }, y7: { minYear: 7, maxYear: 10 }, y11: { minYear: 11, maxYear: 12 }, p1: {} },
@@ -44,6 +45,7 @@ const getBuf = (p, headers = {}) => new Promise((res, rej) => {
 const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((await get(p, year === undefined ? {} : { cookie: `amc_year=${year}` })).body)?.[1];
 
 (async () => {
+  let r0;
   await new Promise((r) => setTimeout(r, 600));
   try {
     // year -> build for a game held by two bands and one held by three
@@ -77,7 +79,12 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.strictEqual((await get('/ads.txt')).body, 'google.com, pub-1');
     assert.strictEqual((await get('/_b/y0/build-info.json')).body, '{"slug":"y0"}');
     assert.strictEqual((await get('/nope/')).status, 404);
-    assert.strictEqual((await get('/')).body.includes('landing'), true);
+    assert.ok((await get('/')).body.includes('under development'), 'root: the placeholder');
+    assert.strictEqual((await get('/go/')).body.includes('landing'), true, 'games list at /go/');
+    r0 = await get('/go'); assert.strictEqual(r0.status, 301); assert.strictEqual(r0.headers.location, '/go/');
+    assert.ok((await get('/nope/')).body.includes('href="/go/"'), '404 links to the games list');
+    assert.ok(o.body.includes("to='/go/'") && o.body.includes('href="/go/"'), 'redirect page falls back to /go/');
+    assert.strictEqual((await get('/ranger/', { 'user-agent': 'Googlebot/2.1' })).headers.location, '/go/');
     // compression
     const p = '/_b/y0/assets/pack.json';
     let r = await getBuf(p, { 'accept-encoding': 'gzip, deflate, br' });
@@ -106,7 +113,7 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.strictEqual(r.headers['content-encoding'], 'br'); assert.strictEqual(zlib.brotliDecompressSync(r.body).toString(), 'PRE', 'precompressed .br served');
     r = await getBuf('/memory-match/', { 'accept-encoding': 'gzip', cookie: 'amc_year=8' });
     assert.strictEqual(r.headers['content-encoding'], 'gzip'); assert.ok(zlib.gunzipSync(r.body).toString().includes('amc-build'), 'game page gzip');
-    r = await getBuf('/', { 'accept-encoding': 'gzip' }); assert.ok(r.body.toString().includes('landing'));
+    r = await getBuf('/go/', { 'accept-encoding': 'gzip' }); assert.ok(r.body.toString().includes('landing'));
     console.log('serve-static.test.cjs: all passed');
   } catch (e) { console.error(e); process.exitCode = 1; } finally { srv.kill(); fs.rmSync(root, { recursive: true, force: true }); }
 })();

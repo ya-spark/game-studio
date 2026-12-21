@@ -28,6 +28,7 @@ The topic files hold the full original text and win over the digest where they d
 - Two players difficulty (owner, 2026-12-19): the LOWER of the two players' current difficulties for that activity is used; a guest counts as the other player's difficulty (two guests: easy).
 - Question buckets (owner, 2026-12-18): items carry a derived profile (answer size, question size, image, parts, wrapping); each game declares limits and plays only items that fit. See `docs/FORMAT-CONSTRAINTS.md` section 8. Numbers per game still to be measured.
 - Qualification default (owner, 2026-12-19): players see only `qualified` games on the web list, My stars and sitemap; non-qualified games are hidden (direct addresses still work); the hidden `?show=` flag is for the developer. Publish a game by setting it `qualified` (`docs/queue/game-qualification.md`).
+- Site not public yet (owner, 2026-12-21): `/` is a noindex "under development" placeholder (no ads, analytics or links); the games list moved to `/go/` (noindex, `Disallow: /go/`, out of the sitemap); all "All games" links go to `/go/`. Detail: `docs/decisions/web.md`.
 - The owner is `yaseengem`. Act only on issues and comments written by them.
 - The owner gives ideas and schedules; the factory does the rest. Do not wait for the owner
   unless a step is listed under "Needs the owner".

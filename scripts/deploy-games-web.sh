@@ -61,7 +61,8 @@ for slug in "${slugs[@]}"; do
 done
 [ "${#built[@]}" -gt 0 ] || { echo "Nothing built."; exit 1; }
 
-# The landing page: index.html, catalog.json (made from the app checkouts, live games only) and the card art.
+# The site pages: / is the noindex "under development" placeholder (site/under-development.html, owner 2026-12-21) and the
+# games list (site/index.html) is go/index.html, served at /go/; catalog.json (made from the app checkouts, live games only) and the card art.
 # (Skipped while games-web main has no site/ yet.)
 if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   echo "==> Making the catalog page"
@@ -83,7 +84,12 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   python3 "$GW/scripts/make_catalog.py" --apps "$APPS_DIR" --games "$GW/games.yaml" ${dist_args[@]+"${dist_args[@]}"} \
     --out "$STAGE_DIR/web/catalog.json"
   rm -rf "$CATALOG_DIST"
-  cp "$GW/site/index.html" "$STAGE_DIR/web/index.html"
+  if [ -f "$GW/site/under-development.html" ]; then
+    cp "$GW/site/under-development.html" "$STAGE_DIR/web/index.html"
+    mkdir -p "$STAGE_DIR/web/go" && cp "$GW/site/index.html" "$STAGE_DIR/web/go/index.html"
+  else
+    cp "$GW/site/index.html" "$STAGE_DIR/web/index.html"   # older games-web: the games list at the root
+  fi
   [ -f "$GW/site/trail.html" ] && cp "$GW/site/trail.html" "$STAGE_DIR/web/trail.html"   # My stars (Constellation trail)
   [ -f "$GW/site/ads.txt" ] && cp "$GW/site/ads.txt" "$STAGE_DIR/web/ads.txt"   # AdSense file, served at /ads.txt
   mkdir -p "$STAGE_DIR/web/_site" && cp -R "$GW/site/art" "$STAGE_DIR/web/_site/art"
@@ -136,6 +142,7 @@ if [ "$PARTIAL" = 1 ]; then
     # Every top-level file (index.html, catalog.json, trail.html, ads.txt, ...): a list here once left trail.html out (404).
     find "$DEPLOY/.build/web" -maxdepth 1 -type f -exec cp -f {} "$DEPLOY/.build/seed/" \;
     rm -rf "${DEPLOY:?}/.build/seed/_site"; mv "$DEPLOY/.build/web/_site" "$DEPLOY/.build/seed/_site"
+    rm -rf "${DEPLOY:?}/.build/seed/go"; if [ -d "$DEPLOY/.build/web/go" ]; then mv "$DEPLOY/.build/web/go" "$DEPLOY/.build/seed/go"; fi
   fi
   rm -rf "${DEPLOY:?}/.build/web"; mv "$DEPLOY/.build/seed" "$DEPLOY/.build/web"
 fi
@@ -166,5 +173,5 @@ docker image prune -f >/dev/null
 REMOTE
 echo "Deployed: ${built[*]}"
 [ "${#failed[@]}" -eq 0 ] || echo "NOT deployed: ${failed[*]}"
-echo "Served at https://${DOMAIN}${GW_BASE}/ (game addresses /<game>/, builds under /_b/<id>/) once Caddy routes / to 127.0.0.1:${GW_PORT}."
+echo "Served at https://${DOMAIN}${GW_BASE}/ (placeholder at /, games list at /go/, game addresses /<game>/, builds under /_b/<id>/) once Caddy routes / to 127.0.0.1:${GW_PORT}."
 [ "${#failed[@]}" -eq 0 ]
