@@ -27,3 +27,6 @@ Build notes per outcome: `game-content/docs/outcome-builds/y8-outcome-NN.md`.
 
 ## Done, 21 Dec 2026 10:54 pm AEDT
 All 85 activities staged in game-content `staging/y8/` (12,319 questions, 85 draft lessons), every checker passing with `--require20 --mutate`, Dart from-csv byte-identical and validate 0 errors, hierarchy check 0 problems, leak check 0. Pin f9b8979; deploy-games-web green. Not registered: Year 8 stays hidden until the owner switches it on (an `activate_y7.py`-style step for Year 8 is still to write). `deploy-editor` fails in its server tests on main since before this work. New Flutter figure kinds needed are listed in each `docs/outcome-builds/y8-outcome-NN.md`.
+
+## Live, 21 Dec 2026 11:20 pm AEDT
+Owner: "Make Year 8 Live." Switched on with `python3 scripts/gen/activate_y7.py --year 8 act_0085 ... act_0169` (the script now takes --year and runs every Year 8 outcome checker first: all passed with --require20). topics.yaml gains the 85 keys under `maths: 8:` (Year 7 block unchanged), packs moved to `packs/` without `status: draft`, skills.yaml only gains entries, hierarchy status built. Dart validate of all 301 packs: 0 errors; 154 lessons 0 errors. The five old Year 8 packs stay live beside them. Deployed with a deploy-games-web dispatch (games y7, the Years 7 to 10 build). No topic art yet for act_0085 to act_0169 (plain icon).
