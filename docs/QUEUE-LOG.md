@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 21 Dec 2026, 6:48 pm AEDT: Door runner two players: a pick locks in, the right door shows once both have locked in (owner)
+- Owner: "In door runner, in two player mode, the correct door shuold be shwon only after both players select the right answer, just lock the answer."
+- game-factory `door_runner_race.dart`: a zap only locks in the player's door (no point, no grey or green door, runner stops); the second lock reveals: right ones score, wrong ones count. A player who never answers: older level, the doors reaching the line pick their lane door (existing rule), then the reveal; younger level or reduced motion, the doors wait for both (as before). Screen messages "Player N locked in. Waiting for player M." and the reveal lines. SPEC section added.
+- Commits: game-factory 41b8c46, games-web 2b4035d (factory.ref). Checks: `flutter analyze` (one old unused-import warning in keys test), all 120 door_runner tests pass. No browser check (owner asked not to).
+
 ## 21 Dec 2026, 6:55 pm AEDT: Game icons in the Game menu; "Also plays this topic" is a dropdown (owner)
 - Owner: "The game selection dropdown does not have the game icons.. Add. Also plays shows the list of each game that can be taken as a button.. But it should be a drop down that shows the applicable games."
 - games-web `web_bar.dart`: the Game menu draws each game's own tile art (`DsGameArt`, new helper `webGameIcon`; Learn uses `quick_quiz`). `craft_shell.dart` `_topicStrip`: the row of "Also plays this topic" chips is now one dropdown button ("Also plays this topic (N)") listing only the games that play the topic, each with its icon; still built from `_otherGames`, so the homepage rule (qualified, plus the saved `?show=`) holds.
