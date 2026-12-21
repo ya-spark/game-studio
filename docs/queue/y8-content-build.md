@@ -9,7 +9,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 1 | Negative numbers and roots | act_0085 to act_0088 (4) | staged, 564 items, 21 Dec 7:39 pm AEDT |
 | 2 | Algebraic expressions | act_0089 to act_0094 (6) | staged, 816 items, 21 Dec 7:41 pm AEDT |
 | 3 | Brackets and indices | act_0095 to act_0098 (4) | staged, 616 items, 21 Dec 7:38 pm AEDT |
-| 4 | Equations and inequalities | act_0099 to act_0107 (9) | not started |
+| 4 | Equations and inequalities | act_0099 to act_0107 (9) | staged, 1323 items, 21 Dec 7:44 pm AEDT |
 | 5 | Area and circles | act_0108 to act_0111 (4) | not started |
 | 6 | Volume and time | act_0112 to act_0114 (3) | not started |
 | 7 | Right-angled triangles | act_0115 to act_0118 (4) | not started |
