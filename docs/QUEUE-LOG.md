@@ -1,5 +1,11 @@
 # Queue log (dated detail, newest first)
 
+## 21 Dec 2026, 6:45 pm AEDT: Auto select honours the chosen difficulty; cleared harder difficulty greys out the lower ones (owner)
+- Owner: "If the student sets the difficulty level, the auto select should honor that.. Not pick the easy ones first.. And if higher difficulty is cleared, the lower difficulty greys out as it is not needed anymore".
+- game_core `auto_select.dart`: `ActivityProgress.covered(d)` (not complete, a harder one is) and `settled(d)`; `AutoSelect.next`, `isOpen`, `currentDifficulty` and `tally` treat a covered difficulty as done. So Auto select never sends the player back to easy or medium of an activity whose hard (or medium) is cleared, and a hand-picked activity starts at the lowest difficulty still needed. A fixed difficulty already walked only that difficulty; one test changed on purpose (hard cleared everywhere now finishes the circle).
+- games-web shell: covered marks are grey with a dash, the name struck through, "not needed" for screen readers, never amber (a struggling flag under a covered difficulty is hidden). The struggle ladder skips settled lower difficulties. A fixed difficulty on a hand-picked topic where the game has fewer than 20 questions in it now plays that difficulty's questions (not counted toward the pass) instead of a mixed round that started with easy ones.
+- Commits: game-factory 8d5ddcb, games-web 8576d9c (factory.ref 8d5ddcb). Tests: game_core 525 pass; shell web_auto and web_struggle 34 pass (4 new); the full Craft test run has only the 5 known old failures (4 web_shell, 1 registry). No browser check (owner asked not to).
+
 ## 21 Dec 2026, 6:50 pm AEDT: My stars page readable (owner screenshot)
 - Year 7 showed 86 stars squeezed into one SVG band with overlapping labels. `games-web/site/trail.html` now shows one night-sky card per subject, stars in teaching order on a responsive grid joined by a faint thread, labels wrap up to three lines. Legend, states, links and storage unchanged. games-web 59c9fdf. Checked with a stubbed-DOM node run and the site JS tests; no browser check (owner asked not to).
 

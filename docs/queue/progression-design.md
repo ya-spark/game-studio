@@ -124,3 +124,6 @@ Leaving a two-player round midway: "Answers already given count, no winner." If 
 17. NEW: confirm the details of section 4b: when an activity counts as attempted-not-cleared (10 answered, or leaving), where the mark shows, lesson offered first by Auto select, mark clears only on a pass.
 18. NEW: lessons for the new activities: who writes them, and in what order (activity order, or the activities most often marked)?
 19. ANSWERED (owner, 19 Dec 2026): true/false items use the same 8 of 10 rule as every other question; no special rule.
+
+## Cleared harder difficulty settles the lower ones (owner, 21 Dec 2026, 6:45 pm AEDT)
+"If higher difficulty is cleared, the lower difficulty greys out as it is not needed anymore." A difficulty below a completed one counts as settled for Auto select and is shown grey; this answers open point 3 of the hand-off (no warm-up on a lower level the student already cleared). The rule "easier is completed before tougher" still holds in Auto select with the selector on Auto; a cleared harder difficulty can only come first when the student fixed it.

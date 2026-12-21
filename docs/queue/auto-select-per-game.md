@@ -74,3 +74,10 @@ Tests: game_core `next_topic_card_test.dart`, `round_results_test.dart` (fake cl
 Untested: a real Door runner round driven to the end by a human, a real hidden browser tab, a proposal to ANOTHER game (the test pool has no activity that Learn lacks and another game has), a countdown over a lesson-less first run in the other games listed above.
 
 Owner decision, 19 Dec 2026 AEDT: the no-hearts rule, Auto select per game, the stuck ladder and the other rules here apply to every game, but they are rolled out one game at a time as each game is reviewed. Focus on Door runner for now; do not change other games until the owner reviews them.
+
+## Fixed difficulty honoured; a cleared harder difficulty greys out the lower ones (owner, 21 Dec 2026, 6:45 pm AEDT)
+Owner: "If the student sets the difficulty level, the auto select should honor that.. Not pick the easy ones first.. And if higher difficulty is cleared, the lower difficulty greys out as it is not needed anymore".
+- A difficulty below a completed one is COVERED (game_core `ActivityProgress.covered`, `settled`): Auto select (and the next-topic plan, the struggle ladder and a hand-picked topic's starting difficulty) treats it as done and never goes back to it. It is not "complete": no green, no achievement; a completed easy stays green.
+- Marks: covered shows grey with a dash, the name struck through ("not needed" for screen readers), in the activity dialog and the first-screen strip. Covered beats struggling (no amber, no "Come back to this").
+- A fixed difficulty (selector Easy, Medium, Hard) stays honoured everywhere; where a game has fewer than 20 questions in it for a hand-picked topic, that difficulty's questions still play (not counted) rather than a mixed round starting easy.
+- LIVE: game-factory 8d5ddcb, games-web 8576d9c; deployed by the pin push.
