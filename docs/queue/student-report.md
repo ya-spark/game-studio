@@ -3,6 +3,7 @@
 Owner, 21 Dec 2026: "a place to check how long the student was actively playing, what is completed on which date and time, and each question: what he did right or wrong", plus "a bar chart that shows active time, hour wise, day wise, etc." Decision card: data kept **on the device only** (nothing sent anywhere, no names).
 
 ## Status
+- 7:07 pm AEDT 21 Dec 2026: LIVE. Pushed game-factory 26fa2e3, games-web 7e4d2d0, pins in game-studio 609c075; deploy-games-web run 50756094064 green (rebuilt p1 p2 y0 y7 y11). No browser check (owner rule).
 - 6:54 pm AEDT 21 Dec 2026: BUILT and committed locally (game-factory 26fa2e3, games-web 7e4d2d0). NOT PUSHED: this session's git proxy has no push access to `ya-spark/game-factory` or `ya-spark/games-web` (403), so the pins are not moved and nothing is deployed. Next: push game-factory `main` (26fa2e3), then games-web `main` (7e4d2d0, factory.ref already 26fa2e3), move both pins here, push, watch deploy-games-web.
 
 ## What it is
