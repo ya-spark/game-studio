@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 21 Dec 2026, 11:05 pm AEDT: Door runner qualified, open to every player (owner)
+- Owner: "Door runner testing is all complete.. So it should be open now".
+- game-factory `registry/qualification.yaml`: door_runner multiple choice and series `testing` -> `qualified` (`scripts/qualification.py set door_runner all qualified`); `make_catalog.py` now writes `state: qualified` for it, which the homepage (`site/visibility.js`), the Games menu and "Also plays this topic" (`web_catalog.dart`, default `qualified`) all read. No other game changed.
+- Commits: game-factory 7b506ec, games-web 12228f1 (factory.ref). Checks: `qualification.py check` ok, `test_make_catalog.py` pass, `visibility.test.js` pass. No browser check (owner asked not to).
+
 ## 21 Dec 2026, 6:48 pm AEDT: Door runner two players: a pick locks in, the right door shows once both have locked in (owner)
 - Owner: "In door runner, in two player mode, the correct door shuold be shwon only after both players select the right answer, just lock the answer."
 - game-factory `door_runner_race.dart`: a zap only locks in the player's door (no point, no grey or green door, runner stops); the second lock reveals: right ones score, wrong ones count. A player who never answers: older level, the doors reaching the line pick their lane door (existing rule), then the reveal; younger level or reduced motion, the doors wait for both (as before). Screen messages "Player N locked in. Waiting for player M." and the reveal lines. SPEC section added.
