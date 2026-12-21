@@ -19,7 +19,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 11 | Position in three dimensions | act_0136 to act_0136 (1) | staged, 155 items, 21 Dec 8:21 pm AEDT |
 | 12 | Straight-line graphs | act_0137 to act_0143 (7) | staged, 1024 items, 21 Dec 8:27 pm AEDT |
 | 13 | Transformations, congruence and similarity | act_0144 to act_0152 (9) | not started |
-| 14 | Data displays | act_0153 to act_0161 (9) | not started |
+| 14 | Data displays | act_0153 to act_0161 (9) | staged, 1211 items, 21 Dec 10:49 pm AEDT |
 | 15 | Summarising data | act_0162 to act_0164 (3) | staged, 444 items, 21 Dec 8:49 pm AEDT |
 | 16 | Probability | act_0165 to act_0169 (5) | staged, 764 items, 21 Dec 10:50 pm AEDT |
 
