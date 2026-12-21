@@ -26,7 +26,7 @@ State (generated from `registry/qualification.yaml`; started 18 Dec 2026: Door r
 | Word builder | word (CS2), fill gaps (CS2) | not_yet |  |
 | Word grid | word (CS1) | not_yet |  |
 | Cloze fix (Fill the gap) | fill gaps (CS3), multiple choice (CS3) | not_yet |  |
-| Flash review | multiple choice (CS3), series (CS3), pairs (CS3), match (CS3), category (CS3), number (CS3), word (CS3), fill gaps (CS3) | not_yet | every type |
+| Flash review | multiple choice (CS3), series (CS3), pairs (CS3), match (CS3), category (CS3), number (CS3), word (CS3), fill gaps (CS3) | testing | owner: moved to testing (21 Dec 2026) |
 | Match the following | match (CS2) | not_yet | game still to build |
 | Ball sort, Block puzzle, Blockfall, Brick breaker, Mahjong, Merge, Parcel train, Solitaire, Crane tower, Sudoku, Wind-up dash, Wingy | no question link | not_yet | no question type; qualification applies if a question link is added |
 <!-- qualification-table:end -->

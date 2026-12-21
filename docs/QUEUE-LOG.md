@@ -1,5 +1,11 @@
 # Queue log (dated detail, newest first)
 
+## 22 Dec 2026, 2:45 am AEDT: Flash review moved to testing (owner)
+- Owner: "change quick quiz and flash cards to testing.." ("flash cards" read as Flash review).
+- game-factory `registry/qualification.yaml`: flash_review, all eight types `not_yet` -> `testing` (`scripts/qualification.py set flash_review all testing`); it now shows to developers with `?show=testing`, still hidden from players. No other game changed.
+- Quick quiz not changed: it has no qualification entry; it is Learn (the Learn button, always shown to every player). Asked the owner what "testing" should mean for it.
+- Commits: game-factory d578c3d, games-web c7ed443 (factory.ref). Checks: `qualification.py check` ok, `test_make_catalog.py` pass, `visibility.test.js` pass. No browser check (owner asked not to).
+
 ## 21 Dec 2026, 11:05 pm AEDT: Door runner qualified, open to every player (owner)
 - Owner: "Door runner testing is all complete.. So it should be open now".
 - game-factory `registry/qualification.yaml`: door_runner multiple choice and series `testing` -> `qualified` (`scripts/qualification.py set door_runner all qualified`); `make_catalog.py` now writes `state: qualified` for it, which the homepage (`site/visibility.js`), the Games menu and "Also plays this topic" (`web_catalog.dart`, default `qualified`) all read. No other game changed.
