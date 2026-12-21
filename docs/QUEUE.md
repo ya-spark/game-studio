@@ -25,7 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Student report: active time chart, completions, every answer](queue/student-report.md) | LIVE 21 Dec 7:07 pm AEDT at /report | Owner review; answer given not recorded for Learn and some games |
+| [Student report: active time chart, completions, every answer](queue/student-report.md) | LIVE at /report; date/week picker pushed 21 Dec 8:46 pm AEDT | Owner review; answer given not recorded for Learn and some games |
 | [Progression design: easy, medium, hard per activity](queue/progression-design.md) | Design written 19 Dec 2026 2:30 AM AEDT; play modes added 2:45 AM AEDT; owner answers and pass rule confirmed 19 Dec 2026 (AEDT); needs-teaching mark recorded 19 Dec 2026 (AEDT); option-count and true/false rules recorded 19 Dec 2026 (AEDT) | Awaiting owner review (open: needs-teaching details, lessons for new activities) |
 | [Web shell: Auto select, dialog, panel, phone menu, versions](queue/web-shell-auto-select.md) | LIVE 19 Dec 2026 (AEDT): deployed (pin d614b73 and later); local browser tests only | Check on real phones when the owner tests |
 | [Auto select per game, difficulty ticks, hard-set difficulty](queue/auto-select-per-game.md) | LIVE for Learn and Door runner; fixed difficulty honoured, cleared harder greys lower ones (21 Dec 6:45 pm AEDT) | Owner picks the next game to rework (Bridge builder, Domino chain, Flash review, Judge bot, Word grid) |
