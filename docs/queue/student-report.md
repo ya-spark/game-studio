@@ -3,6 +3,7 @@
 Owner, 21 Dec 2026: "a place to check how long the student was actively playing, what is completed on which date and time, and each question: what he did right or wrong", plus "a bar chart that shows active time, hour wise, day wise, etc." Decision card: data kept **on the device only** (nothing sent anywhere, no names).
 
 ## Status
+- 11:35 pm AEDT 21 Dec 2026: completions and the answer drill-down split by outcome (owner, 21 Dec 2026). make_catalog.py reads game-content hierarchy.yaml and adds `outcome` and `outcomeOrder` to each catalog topic entry (only the name and order ship). hierarchy.yaml's header still says no build reads it: update when game-content is next edited.
 - 11:06 pm AEDT 21 Dec 2026: "Clear report data" button removed; Report and My stars open in a new tab (owner, 21 Dec 2026). Deployed on the owner's go.
 - 8:46 pm AEDT 21 Dec 2026: Chart period picker pushed (games-web f4699a9): date picker (month picker in Month view), Prev / Next (Hour 1 day, Day 7 days, Week 1 week, Month 1 month; never past today), Today; Hour shows 0 to 23 of the chosen day (23/25 on clock-change days), Day the 14 days to it, Week 12 weeks to its week (marked), Month 12 months; chosen period total above the chart. Node tests under Sydney, New York, UTC. No browser check (owner rule). Deploy: see next line.
 - 7:07 pm AEDT 21 Dec 2026: LIVE. Pushed game-factory 26fa2e3, games-web 7e4d2d0, pins in game-studio 609c075; deploy-games-web run 50756094064 green (rebuilt p1 p2 y0 y7 y11). No browser check (owner rule).
