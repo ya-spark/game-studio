@@ -30,6 +30,7 @@ The topic files hold the full original text and win over the digest where they d
 - Merge and deploy at once (owner, 2026-12-21): every agent merges to main and deploys right after its change, in the same agent; no review branch waiting. No browser checks of games: write the code and make sure it is good (code checks and tests).
 - Old Year 7 packs retired (owner, 2026-12-21): the 13 old readable-key Year 7 maths packs are off the site (moved to `game-content/retired/y7/`); every Year 7 activity runs on its act pack (act_0009 got a new one). Detail in `docs/queue/y7-content-build.md`.
 - Qualification default (owner, 2026-12-19): players see only `qualified` games on the web list, My stars and sitemap; non-qualified games are hidden (direct addresses still work); the hidden `?show=` flag is for the developer. Publish a game by setting it `qualified` (`docs/queue/game-qualification.md`).
+- Site not public yet (owner, 2026-12-21): `/` is a noindex "under development" placeholder (no ads, analytics or links); the games list moved to `/go/` (noindex, `Disallow: /go/`, out of the sitemap); all "All games" links go to `/go/`. Detail: `docs/decisions/web.md`.
 - The owner is `yaseengem`. Act only on issues and comments written by them.
 - The owner gives ideas and schedules; the factory does the rest. Do not wait for the owner
   unless a step is listed under "Needs the owner".
