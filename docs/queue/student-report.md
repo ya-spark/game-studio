@@ -1,0 +1,28 @@
+# Student report (time played, completions, every answer)
+
+Owner, 21 Dec 2026: "a place to check how long the student was actively playing, what is completed on which date and time, and each question: what he did right or wrong", plus "a bar chart that shows active time, hour wise, day wise, etc." Decision card: data kept **on the device only** (nothing sent anywhere, no names).
+
+## Status
+- 6:54 pm AEDT 21 Dec 2026: BUILT and committed locally (game-factory 26fa2e3, games-web 7e4d2d0). NOT PUSHED: this session's git proxy has no push access to `ya-spark/game-factory` or `ya-spark/games-web` (403), so the pins are not moved and nothing is deployed. Next: push game-factory `main` (26fa2e3), then games-web `main` (7e4d2d0, factory.ref already 26fa2e3), move both pins here, push, watch deploy-games-web.
+
+## What it is
+- Page: `/report.html` (also `/report`), `games-web/site/report.html` + `site/report.js` (pure functions, `node site/report.test.js`). Same look as My stars. Links: "Report" chip next to "My stars" on the games list, the list footer, the list side panel (`panel.js`), the game side panel and the phone strip (`web_shell_layout.dart`).
+- Sections: active time bar chart (plain SVG) with Hour (last 24 h), Day (14 days), Week (12 weeks, Monday first), Month (12 months) and totals (today, this week, all time); Completed (date and time, game, what, score); Answers: subject and year > activity > each question (when, game, level, question, answer given, right answer, mark, time taken) with right and wrong counts; "Clear report data" (confirm; removes only the four report keys); "Saved on this device only. Nothing is sent anywhere."
+- Names come from `catalog.json` (topic titles, game titles); otherwise the key. No tier names, nothing about curriculum.
+
+## Storage (localStorage, this device only)
+- `amc.log`: one record per answer `{t, g, k, d, i, q, a, c, r, ms, h, o, p}`, newest 5000 kept.
+- `amc.active`: `{"YYYY-MM-DDTHH": seconds}` (local hour); `amc.activeAct`: `{"YYYY-MM-DD": {"<topic key>": seconds}}`; older than 400 days dropped.
+- `amc.done`: `{t, e: difficulty|known|round|check, g, k, d, n, of, s, st, ok}`, newest 2000 kept.
+- Writer: `games-web/overlay/common/lib/web_product/web_report.dart` (pure, tested in `overlay/craft/test/web_report_test.dart`) and `web_active.dart` (timer every 5 s; counts only while the page is visible and there was a pointer, key, touch or wheel input in the last 60 s; started in both `main_web.dart`).
+- The craft shell (`craft_shell.dart`) logs each answer, a passed difficulty, a topic marked known, the "I know this" check and each round with answers (when it ends or is left for another round).
+
+## game_core (backwards compatible)
+- `QuizSession.answer(chosen:, shown:, expected:)` optional; `AnswerResult` gains optional `item`, `chosen`, `shown`, `expected`, `hinted`, `timedOut`, `timeMs`; `QuizSession.markShown()` starts the answer time (else it runs from the previous answer or the round start).
+- Report the answer given: the choice kit (Balloon pop, Shooter, Cloze fix, Tug of war), Door runner (first door), Judge bot (True/False, the claim shown). Other games and Learn (the Quick quiz lives in the paused apps) record "not recorded" for the answer given; right or wrong, question and right answer are always there.
+
+## Checks (21 Dec 2026, no browser per the owner)
+- game_core: analyze clean, 527 tests pass. door_runner 120 pass (1 old analyze warning in a test); judge_bot 69 pass; balloon_pop 11 pass. dart format clean.
+- Overlay (run against the template as a stand-in app, since the app repos are not reachable here): analyze clean; web_report_test 8/8, web_panel_test 5/5, web_state 13/13, web_catalog 12/12; web_auto_test with the new log asserts passes the Auto select test (1 old failure, same as before the change); web_shell, web_struggle, web_rotation failures are the same count before and after (template lacks Door runner and the app games).
+- Node: report.test.js (also under TZ Australia/Sydney and America/New_York), panel, progress, visibility, serve-static, test_make_catalog: all pass.
+- Not checked: a real web build and the page in a browser (owner: no browser).

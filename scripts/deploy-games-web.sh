@@ -91,10 +91,12 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
     cp "$GW/site/index.html" "$STAGE_DIR/web/index.html"   # older games-web: the games list at the root
   fi
   [ -f "$GW/site/trail.html" ] && cp "$GW/site/trail.html" "$STAGE_DIR/web/trail.html"   # My stars (Constellation trail)
+  [ -f "$GW/site/report.html" ] && cp "$GW/site/report.html" "$STAGE_DIR/web/report.html"   # the student report (2026-12-21)
   [ -f "$GW/site/ads.txt" ] && cp "$GW/site/ads.txt" "$STAGE_DIR/web/ads.txt"   # AdSense file, served at /ads.txt
   mkdir -p "$STAGE_DIR/web/_site" && cp -R "$GW/site/art" "$STAGE_DIR/web/_site/art"
   [ -f "$GW/site/progress.js" ] && cp "$GW/site/progress.js" "$STAGE_DIR/web/_site/progress.js"
   [ -f "$GW/site/panel.js" ] && cp "$GW/site/panel.js" "$STAGE_DIR/web/_site/panel.js"   # side panel of the list page (W7)
+  [ -f "$GW/site/report.js" ] && cp "$GW/site/report.js" "$STAGE_DIR/web/_site/report.js"   # the student report (2026-12-21)
   [ -f "$GW/site/visibility.js" ] && cp "$GW/site/visibility.js" "$STAGE_DIR/web/_site/visibility.js"   # which games players see (owner, 2026-12-19)
 fi
 

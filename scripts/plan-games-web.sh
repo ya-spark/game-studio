@@ -40,6 +40,9 @@ missing=no
 if [ "${#out[@]}" -eq 0 ] && [ -f "$ROOT/games-web/site/trail.html" ]; then
   if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/trail.html" || true)" = 404 ]; then missing=yes; fi
 fi
+if [ "${#out[@]}" -eq 0 ] && [ "$missing" = no ] && [ -f "$ROOT/games-web/site/report.html" ]; then
+  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/report.html" || true)" = 404 ]; then missing=yes; fi
+fi
 if [ "${#out[@]}" -eq 0 ] && [ "$missing" = no ] && [ -f "$ROOT/games-web/site/under-development.html" ]; then
   if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/go/" || true)" = 404 ]; then missing=yes; fi
 fi
