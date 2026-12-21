@@ -8,7 +8,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 |---|---|---|---|
 | 1 | Negative numbers and roots | act_0085 to act_0088 (4) | not started |
 | 2 | Algebraic expressions | act_0089 to act_0094 (6) | not started |
-| 3 | Brackets and indices | act_0095 to act_0098 (4) | not started |
+| 3 | Brackets and indices | act_0095 to act_0098 (4) | staged, 616 items, 21 Dec 7:38 pm AEDT |
 | 4 | Equations and inequalities | act_0099 to act_0107 (9) | not started |
 | 5 | Area and circles | act_0108 to act_0111 (4) | not started |
 | 6 | Volume and time | act_0112 to act_0114 (3) | not started |
