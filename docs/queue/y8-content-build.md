@@ -24,3 +24,6 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 16 | Probability | act_0165 to act_0169 (5) | staged, 764 items, 21 Dec 10:50 pm AEDT |
 
 Build notes per outcome: `game-content/docs/outcome-builds/y8-outcome-NN.md`.
+
+## Done, 21 Dec 2026 10:54 pm AEDT
+All 85 activities staged in game-content `staging/y8/` (12,319 questions, 85 draft lessons), every checker passing with `--require20 --mutate`, Dart from-csv byte-identical and validate 0 errors, hierarchy check 0 problems, leak check 0. Pin f9b8979; deploy-games-web green. Not registered: Year 8 stays hidden until the owner switches it on (an `activate_y7.py`-style step for Year 8 is still to write). `deploy-editor` fails in its server tests on main since before this work. New Flutter figure kinds needed are listed in each `docs/outcome-builds/y8-outcome-NN.md`.
