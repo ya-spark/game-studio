@@ -1,0 +1,26 @@
+# Year 8 maths content build (private, running note)
+
+Owner, 21 Dec 2026 (7:18 pm AEDT "OK start now"): build Year 8 maths the way Year 7 was built ([y7-content-build.md](y7-content-build.md)). Plan approved: 16 outcomes, 85 activities (act_0085 to act_0169), listed in game-content `hierarchy.yaml` (Year 8 order) and `docs/hierarchy/year-8.md`. Every official Year 8 maths content description is covered (private mapping in the plan doc and in the `codes` of each activity). Revision topics and extensions that no description needs were dropped (owner: keep around 85).
+
+Rules: our own names and wording; questions from our own generators (`scripts/gen/gen_y8_oNN.py`, library `y8lib.py`, a thin wrapper of `y7lib.py` with the year set to 8 and staging in `staging/y8/`); every answer recomputed by a checker (`check_y8_oNN.py`, with `--require20` and `--mutate`); lessons written fresh (`status: draft`). No book, publisher, author or curriculum name anywhere public (code, content, file names, commits); no page numbers or ISBN. Packs `maths_8_act_NNNN`, staged in `staging/y8/`, NOT registered: Year 8 stays hidden until the owner switches it on. Owner rule (21 Dec 2026): merge and deploy right after each change, in the sub agent itself. No browser checks and no visits to the live site (owner).
+
+| # | Outcome | Activities | Status |
+|---|---|---|---|
+| 1 | Negative numbers and roots | act_0085 to act_0088 (4) | not started |
+| 2 | Algebraic expressions | act_0089 to act_0094 (6) | not started |
+| 3 | Brackets and indices | act_0095 to act_0098 (4) | not started |
+| 4 | Equations and inequalities | act_0099 to act_0107 (9) | not started |
+| 5 | Area and circles | act_0108 to act_0111 (4) | not started |
+| 6 | Volume and time | act_0112 to act_0114 (3) | not started |
+| 7 | Right-angled triangles | act_0115 to act_0118 (4) | not started |
+| 8 | Fractions and decimals | act_0119 to act_0121 (3) | not started |
+| 9 | Percentages and money | act_0122 to act_0127 (6) | not started |
+| 10 | Ratios and rates | act_0128 to act_0135 (8) | not started |
+| 11 | Position in three dimensions | act_0136 to act_0136 (1) | not started |
+| 12 | Straight-line graphs | act_0137 to act_0143 (7) | not started |
+| 13 | Transformations, congruence and similarity | act_0144 to act_0152 (9) | not started |
+| 14 | Data displays | act_0153 to act_0161 (9) | not started |
+| 15 | Summarising data | act_0162 to act_0164 (3) | not started |
+| 16 | Probability | act_0165 to act_0169 (5) | not started |
+
+Build notes per outcome: `game-content/docs/outcome-builds/y8-outcome-NN.md`.
