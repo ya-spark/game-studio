@@ -20,7 +20,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 12 | Straight-line graphs | act_0137 to act_0143 (7) | staged, 1024 items, 21 Dec 8:27 pm AEDT |
 | 13 | Transformations, congruence and similarity | act_0144 to act_0152 (9) | not started |
 | 14 | Data displays | act_0153 to act_0161 (9) | not started |
-| 15 | Summarising data | act_0162 to act_0164 (3) | not started |
+| 15 | Summarising data | act_0162 to act_0164 (3) | staged, 444 items, 21 Dec 8:49 pm AEDT |
 | 16 | Probability | act_0165 to act_0169 (5) | not started |
 
 Build notes per outcome: `game-content/docs/outcome-builds/y8-outcome-NN.md`.
