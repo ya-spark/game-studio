@@ -14,7 +14,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 6 | Volume and time | act_0112 to act_0114 (3) | staged, 412 items, 21 Dec 8:04 pm AEDT |
 | 7 | Right-angled triangles | act_0115 to act_0118 (4) | staged, 598 items, 21 Dec 8:03 pm AEDT |
 | 8 | Fractions and decimals | act_0119 to act_0121 (3) | staged, 441 items, 21 Dec 8:06 pm AEDT |
-| 9 | Percentages and money | act_0122 to act_0127 (6) | not started |
+| 9 | Percentages and money | act_0122 to act_0127 (6) | staged, 881 items, 21 Dec 8:30 pm AEDT |
 | 10 | Ratios and rates | act_0128 to act_0135 (8) | not started |
 | 11 | Position in three dimensions | act_0136 to act_0136 (1) | staged, 155 items, 21 Dec 8:21 pm AEDT |
 | 12 | Straight-line graphs | act_0137 to act_0143 (7) | staged, 1024 items, 21 Dec 8:27 pm AEDT |
