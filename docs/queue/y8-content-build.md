@@ -17,7 +17,7 @@ Rules: our own names and wording; questions from our own generators (`scripts/ge
 | 9 | Percentages and money | act_0122 to act_0127 (6) | not started |
 | 10 | Ratios and rates | act_0128 to act_0135 (8) | not started |
 | 11 | Position in three dimensions | act_0136 to act_0136 (1) | staged, 155 items, 21 Dec 8:21 pm AEDT |
-| 12 | Straight-line graphs | act_0137 to act_0143 (7) | not started |
+| 12 | Straight-line graphs | act_0137 to act_0143 (7) | staged, 1024 items, 21 Dec 8:27 pm AEDT |
 | 13 | Transformations, congruence and similarity | act_0144 to act_0152 (9) | not started |
 | 14 | Data displays | act_0153 to act_0161 (9) | not started |
 | 15 | Summarising data | act_0162 to act_0164 (3) | not started |
