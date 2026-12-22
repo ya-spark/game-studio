@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, AEDT: top bar order (owner)
+- Game, Rules, Year, Practice, then Activity and the rest. All games and Rules are icons under 1100 wide. Theme changer: options asked, not built yet. Web tests: same 7 old failures.
+
 ## 23 Dec 2026, AEDT: Practice, Revise and Timed test flows (owner)
 - Detail: [exam-desk](queue/exam-desk.md). game-factory 7e94f18, game-content 7e37ac7, games-web f6ea76d. Tests: no new failures. No browser check (owner rule).
 
