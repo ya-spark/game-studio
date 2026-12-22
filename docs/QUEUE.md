@@ -25,6 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
+| [Exam desk: exam-style practice test, Year 7](queue/exam-desk.md) | TESTING, pushed 22 Dec 10:25 pm AEDT | Owner tries it with ?show=testing |
 | [Student report: active time chart, completions, every answer](queue/student-report.md) | LIVE at /report; date/week picker pushed 21 Dec 8:46 pm AEDT | Owner review; answer given not recorded for Learn and some games |
 | [Progression design: easy, medium, hard per activity](queue/progression-design.md) | Design written 19 Dec 2026 2:30 AM AEDT; play modes added 2:45 AM AEDT; owner answers and pass rule confirmed 19 Dec 2026 (AEDT); needs-teaching mark recorded 19 Dec 2026 (AEDT); option-count and true/false rules recorded 19 Dec 2026 (AEDT) | Awaiting owner review (open: needs-teaching details, lessons for new activities) |
 | [Web shell: Auto select, dialog, panel, phone menu, versions](queue/web-shell-auto-select.md) | LIVE 19 Dec 2026 (AEDT): deployed (pin d614b73 and later); local browser tests only | Check on real phones when the owner tests |

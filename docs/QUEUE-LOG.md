@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 22 Dec 2026, 10:25 pm AEDT: Exam desk built, pushed as a testing game (owner)
+- Owner: "Create Exam desk. But style it as per Naplan view" with 16 screenshots; "Ok go" to the Year 7 plan. Detail: [exam-desk](queue/exam-desk.md).
+- game-factory ba7c7d7, e7c72b2, 635bdfa, ae3b020, e2410fe; game-content 9318484, 008d0f1; games-web 791ad1f. Qualification: exam_desk all types CS3, `testing`.
+- Checks: game_core 544 pass, exam_desk 33 pass, all games pass; validate packs 0 errors; web overlay tests: same 7 old failures, none new. No browser check (owner rule).
+
 ## 22 Dec 2026, 2:45 am AEDT: Flash review moved to testing (owner)
 - Owner: "change quick quiz and flash cards to testing.." ("flash cards" read as Flash review).
 - game-factory `registry/qualification.yaml`: flash_review, all eight types `not_yet` -> `testing` (`scripts/qualification.py set flash_review all testing`); it now shows to developers with `?show=testing`, still hidden from players. No other game changed.

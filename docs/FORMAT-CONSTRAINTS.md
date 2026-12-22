@@ -139,6 +139,14 @@ Starting declarations:
 5. The pool report shows, per topic and per game, how many items qualify, by profile. The editor shows each item's profile.
 6. Widening a limit is safe. Narrowing one needs the content fixed first.
 
+## 9a. Exam items (Exam desk, owner 22 Dec 2026)
+
+- A `figure` (a drawn diagram: the lesson kinds plus `data_table`) may go on any item. With `"needed": true` the question cannot be answered without it.
+- Two-answer multiple choice: exactly 2 correct of exactly 4 options.
+- Fill the gaps may carry `choices` per gap (2 to 4, each 1 to 20 characters), shown as drop-downs.
+- Exam-only items (two-answer multiple choice, or a needed figure) are played only by games that declare exam items (Exam desk); every other game and Learn never get them.
+- Exam desk plays every type it shows at CS3, and may show an I3 figure with a CS3 question: its question area is full width and scrolls.
+
 ## 10. To be settled
 
 - The exact numbers per game, from each game's layout
