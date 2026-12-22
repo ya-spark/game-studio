@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, AEDT: Practice, Revise and Timed test flows (owner)
+- Detail: [exam-desk](queue/exam-desk.md). game-factory 7e94f18, game-content 7e37ac7, games-web f6ea76d. Tests: no new failures. No browser check (owner rule).
+
 ## 22 Dec 2026, 10:25 pm AEDT: Exam desk built, pushed as a testing game (owner)
 - Owner: "Create Exam desk. But style it as per Naplan view" with 16 screenshots; "Ok go" to the Year 7 plan. Detail: [exam-desk](queue/exam-desk.md).
 - game-factory ba7c7d7, e7c72b2, 635bdfa, ae3b020, e2410fe; game-content 9318484, 008d0f1; games-web 791ad1f. Qualification: exam_desk all types CS3, `testing`.

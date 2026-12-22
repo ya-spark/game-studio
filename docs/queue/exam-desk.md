@@ -4,6 +4,17 @@ Status (22 Dec 2026, 10:32 pm AEDT): LIVE as a `testing` game (shown only with `
 
 Owner: "Create Exam desk. But style it as per Naplan view" (16 sample screenshots of an online school test), then "Ok go" to the Year 7 plan. Our own look and wording; no names, logos or questions of any real test body. No browser check (owner rule): checked with analyze, format and tests only.
 
+## Three play flows (owner, 22 Dec 2026 late evening AEDT)
+
+Owner: "We need one more type of flow in the game shell": **Practice** (the default), **Revise** and **Timed test**. "The timer never pauses.. till the end. and then closes the timed test" and scores it.
+- Practice: Door runner rules (continuous questions, 8 of the last 10, no timer, only Next, feedback after each answer). Same stars and report as before.
+- Revise: every web game; only completed activity and difficulty pairs; student picks activity and difficulty or Auto; 10 questions; feedback per answer; own stars and report section.
+- Timed test: Exam desk only; length 10, 20, 30 or 45 minutes (8, 15, 20, 30 questions); activity and difficulty (or Auto) from completed work; timer never pauses; grid, Flag, Back; marked at the end; own report section.
+- Exam desk: the non-calculator part is removed; the calculator shows only on questions with `calculator` (493 Year 7 items, `game-content/scripts/gen/mark_calculator.py`; decimal operations act_0026 and act_0027 left unmarked).
+- Commits: game-factory 7e94f18, game-content 7e37ac7, games-web a5c0c34 and f6ea76d.
+- Checks: game_core 545, exam_desk 48, all games pass; validate packs 0 errors; web tests 471 pass, the same 7 old failures, none new; local y7 web build succeeded. No browser check (owner rule).
+- Below: the first version (20-question test, non-calculator part) is superseded by the above.
+
 ## What it is
 - Game `games/exam_desk` in game-factory (spec: `games/exam_desk/docs/SPEC.md`). 20 questions (web shell `_roundSize`), any order: top bar (zoom, countdown 90 s per question with Hide time, "Question N of 20", question grid, read aloud, calculator), Back / Flag / Next, end page with Progress summary (answered, not answered, not read, flagged), Finish, score and a review with each explanation.
 - First 30 percent (6 of 20) are the non-calculator part; they lock once passed.
