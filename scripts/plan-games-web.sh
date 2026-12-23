@@ -21,6 +21,19 @@ info_of() {
   [[ "$i" == '{"slug"'* ]] || i="$(curl -fsS -m 20 "$SITE/${2:-$1}/build-info.json" 2>/dev/null || true)"
   printf '%s' "$i"
 }
+# The site does not answer (timeout, refused, 5xx): nothing can be compared, and "no answer" must not read as "up to date"
+# (23 Dec 2026: a deploy was skipped that way). Rebuild every `live: true` build; a server that is really down then fails loudly.
+code=000
+for try in 1 2 3; do
+  code="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/" || true)"
+  [[ "$code" =~ ^[234] ]] && break
+  sleep "${RETRY_WAIT:-10}"
+done
+if ! [[ "$code" =~ ^[234] ]]; then
+  echo "$SITE does not answer (HTTP $code): rebuilding every live game" >&2
+  awk '$1=="-" && $2=="slug:" {s=$3} $1=="live:" && $2=="true" {printf "%s%s", sep, s; sep=" "} END {print ""}' "$YAML"
+  exit 0
+fi
 out=()
 while read -r slug repo family legacy; do
   info="$(info_of "$slug" "$legacy")"
