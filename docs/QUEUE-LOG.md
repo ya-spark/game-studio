@@ -1,5 +1,9 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 9:25 pm AEDT: picking another game on a phone opens it again (owner)
+- Owner: "In mobile view, when i select toher game, the app is not loading it." The Game button sits in the phone menu drawer, which closes while the list is open; the popup button was then gone and dropped the choice (Learn too). Each item now acts in its own `onTap`.
+- games-web 9051783 (`web_bar.dart`). New widget tests at 390x844, 844x390 and 1280x720: the two phone ones failed before the fix and pass now. Web tests on the y0 app: 3 failures, the same without this change. No browser check (owner rule).
+
 ## 23 Dec 2026, 9:07 pm AEDT: AR game moved to cold storage (owner)
 - Owner: put the AR game plan to cold storage (items that may or may not be done later). New "Cold storage" section in `docs/QUEUE.md`; detail in `docs/queue/ar-game.md`. Nothing built.
 
