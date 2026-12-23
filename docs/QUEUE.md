@@ -33,6 +33,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Door runner rework: no hearts, rush, zap, pause, results, art, animations](queue/door-runner-touch-nextup.md) | LIVE; runner is now Cubo the number cube with stunts, deployed 21 Dec 7:20 pm AEDT | Owner plays and sends changes on Cubo |
 | [Next game to rework with the Door runner rules](queue/next-game-rework.md) | QUEUED 21 Dec 2026 6:05 pm AEDT (owner) | Owner picks the game and says start |
 | [Cloudflare and longer caching](queue/cloudflare-caching.md) | QUEUED 21 Dec 2026 6:05 pm AEDT (owner: later) | Owner says when; owner/VPS side |
+| [Fast start: a game loads one activity first](queue/fast-start.md) | PUSHED 24 Dec 2026 AEDT; files kept by the browser between games | Owner tries it on a phone |
 | [Faster load: compression, Learn loads one year, one fetch](queue/web-shell-auto-select.md) | LIVE 19 Dec 2026 (AEDT): brotli/gzip in scripts/serve-static.cjs; Learn loads only the saved year; catalog read once | Cloudflare in front and longer caching are the owner/VPS side; measure after real use |
 | [Learn lessons: content to read, not only questions](queue/LEARN-lessons.md) | LIVE 17 Dec; Lesson button above questions, every game, 23 Dec 5:50 pm AEDT | Year 7 English lessons later (owner, 18 Dec) |
 | [Content editor at /editor (code in content-editor/)](queue/AMC-content-editor.md) | LIVE 17 Dec; aligned to Activity, Strand, Outcome, size 19 Dec; Strand/Outcome filters 19 Dec 1:20 AM AEDT; pin job fixed 18 Dec | Further editor work later (owner, 18 Dec) |

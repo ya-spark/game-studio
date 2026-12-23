@@ -99,6 +99,7 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   [ -f "$GW/site/panel.js" ] && cp "$GW/site/panel.js" "$STAGE_DIR/web/_site/panel.js"   # side panel of the list page (W7)
   [ -f "$GW/site/report.js" ] && cp "$GW/site/report.js" "$STAGE_DIR/web/_site/report.js"   # the student report (2026-12-21)
   [ -f "$GW/site/visibility.js" ] && cp "$GW/site/visibility.js" "$STAGE_DIR/web/_site/visibility.js"   # which games players see (owner, 2026-12-19)
+  [ -f "$GW/site/warm.js" ] && cp "$GW/site/warm.js" "$STAGE_DIR/web/_site/warm.js"   # fetches a game's first files while the visitor is choosing (2026-12-24)
 fi
 
 if [ -n "${DRY_RUN:-}" ]; then

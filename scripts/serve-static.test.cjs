@@ -35,7 +35,7 @@ w('_b/y0/pic.png', big);
 w('_b/y0/pre.json', big);
 fs.writeFileSync(path.join(root, '_b/y0/pre.json.br'), zlib.brotliCompressSync(Buffer.from('PRE')));
 const port = 17000 + Math.floor(Math.random() * 2000);
-const srv = spawn('node', [path.join(__dirname, 'serve-static.cjs')], { env: { ...process.env, SERVE_PATH: root, SERVE_PORT: String(port) } });
+const srv = spawn('node', [path.join(__dirname, 'serve-static.cjs')], { env: { ...process.env, SERVE_PATH: root, SERVE_PORT: String(port), SERVE_CACHE: '1' } });
 const get = (p, headers = {}) => new Promise((res, rej) => {
   http.get({ port, path: p, headers }, (r) => { let b = ''; r.on('data', (d) => (b += d)); r.on('end', () => res({ status: r.statusCode, headers: r.headers, body: b })); }).on('error', rej);
 });
@@ -89,6 +89,15 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.ok((await get('/nope/')).body.includes('href="/go/"'), '404 links to the games list');
     assert.ok(o.body.includes("to='/go/'") && o.body.includes('href="/go/"'), 'redirect page falls back to /go/');
     assert.strictEqual((await get('/ranger/', { 'user-agent': 'Googlebot/2.1' })).headers.location, '/go/');
+    // caching: a file with its version in the address is kept; the same file without it, and the page itself, are not
+    const cc = async (p) => (await get(p)).headers['cache-control'];
+    w('_b/y0/canvaskit-0123456789ab/canvaskit.wasm', 'x'); w('_b/y0/main.dart.js', 'x');
+    assert.strictEqual(await cc('/_b/y0/main.dart.js?v=0123456789abcdef'), 'public, max-age=31536000, immutable');
+    assert.strictEqual(await cc('/_b/y0/canvaskit-0123456789ab/canvaskit.wasm'), 'public, max-age=31536000, immutable');
+    assert.strictEqual(await cc('/_b/y0/main.dart.js'), 'no-cache');
+    assert.strictEqual(await cc('/_b/y0/main.dart.js?v=1'), 'no-cache');
+    assert.strictEqual(await cc('/_b/y0/assets/pack.json'), 'public, max-age=300');
+    assert.strictEqual((await get('/_b/y0/gone.js?v=0123456789abcdef')).headers['cache-control'], 'no-cache', 'a missing file is not kept');
     // compression
     const p = '/_b/y0/assets/pack.json';
     let r = await getBuf(p, { 'accept-encoding': 'gzip, deflate, br' });

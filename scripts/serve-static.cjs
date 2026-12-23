@@ -416,5 +416,11 @@ http.createServer((req, res) => {
   if (process.env.SERVE_CACHE === '1' && /\/(assets|canvaskit)\//.test(pathname)) {
     h['Cache-Control'] = 'public, max-age=300';
   }
+  // Files whose address changes with their content (games-web/scripts/fast_start.py: `?v=<hash>`, and the engine in
+  // canvaskit-<hash>/): the browser keeps them, so the next game does not ask for them again.
+  if (process.env.SERVE_CACHE === '1' && pathname.startsWith('/_b/') &&
+      (/^\?v=[0-9a-f]{16}$/.test(query(req)) || /^\/_b\/[^/]+\/canvaskit-[0-9a-f]{12}\//.test(pathname))) {
+    h['Cache-Control'] = 'public, max-age=31536000, immutable';
+  }
   sendFile(req, res, file, st, h);
 }).listen(port, process.env.SERVE_HOST || '127.0.0.1');
