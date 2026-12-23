@@ -1,6 +1,6 @@
 # Exam desk: an exam-style practice test (owner, 22 Dec 2026)
 
-Status (22 Dec 2026, 10:32 pm AEDT): LIVE as a `testing` game (shown only with `?show=testing`), Year 7 maths only. The push run (51044955947) found nothing behind, so the Year 7 build was deployed by hand: run 51045998143 green (add_web_games added it, factory e2410fe, catalog 25 games). Live site not opened (owner rule).
+Status (22 Dec 2026, 10:32 pm AEDT): LIVE as a `dev` game (shown only with `?show=dev`), Year 7 maths only. The push run (51044955947) found nothing behind, so the Year 7 build was deployed by hand: run 51045998143 green (add_web_games added it, factory e2410fe, catalog 25 games). Live site not opened (owner rule).
 
 Owner: "Create Exam desk. But style it as per Naplan view" (16 sample screenshots of an online school test), then "Ok go" to the Year 7 plan. Our own look and wording; no names, logos or questions of any real test body. No browser check (owner rule): checked with analyze, format and tests only.
 
@@ -36,9 +36,9 @@ Owner: "We need one more type of flow in the game shell": **Practice** (the defa
 ## Checks
 - game_core 544 tests pass; exam_desk 33 pass (including no overflow at 390x844, 844x390, 1280x720); all 24 games' tests pass; content `validate packs` 0 errors, `check_y7_exam.py` no errors.
 - Web overlay tests on a Year 7 app copy: the same 7 failures as before the change (known: web_shell unsupported screen, domino_chain registry, rotation, struggle); none new.
-- Pre-existing: `check_y7_o07.py` 4 "pack must be draft" errors; `test_qualification` 2 tests expect Door runner `testing`.
+- Pre-existing: `check_y7_o07.py` 4 "pack must be draft" errors; `test_qualification` 2 tests expected the old Door runner state (fixed 23 Dec).
 
 ## Open
 - Content editor (`content-editor/lib/items.js`) does not know `figure` or `choices`: editing those items there fails until it learns them.
 - Old outcome generators rebuild packs without these columns: run `gen_y7_exam.py` again after any of them.
-- Owner to try it with `?show=testing` and say what to change.
+- Owner to try it with `?show=dev` and say what to change.

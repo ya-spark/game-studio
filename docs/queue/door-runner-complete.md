@@ -27,7 +27,7 @@
 | 15 | Remove the old race (`door_runner_race.dart`, `DoorRunnerRaceScreen`, `lane2`/`locked1`/`locked2`, `door_runner.race.*` IDs, its tests, 600 dp rule) in the same change as 14 | DECIDED, not built | yes |
 | 16 | Content: Year 7 questions, difficulty-tagged, at least 20 per difficulty per activity that fit CS1 (4 options preferred) | PARTLY: Outcome 1 built and staged in `game-content/staging/y7` (5 packs: order_of_operations, place_value, rounding_estimating, whole_add_subtract, whole_multiply_divide) with difficulty tags; other outcomes not built | no (content) |
 | 17 | Lessons for every activity that Door runner offers (needed for needs-teaching; today 13 Year 7 maths lessons exist, `docs/queue/LEARN-lessons.md`) | NOT BUILT; Outcome 1 activities need a check | no (content) |
-| 18 | Qualification: yaml rows `testing` to `qualified` after checks and the owner's yes; in-game topic list and "Next game" follow the state | DECIDED, not built (Dart part) | yes |
+| 18 | Qualification: yaml rows `dev` to `prod` after checks and the owner's yes; in-game topic list and "Next game" follow the state | DECIDED, not built (Dart part) | yes |
 | 19 | Update SPEC after each build step (CLAUDE.md rule) and the game's `how to play` text if wording changes | ongoing | no |
 
 Rule (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements, labels or screens mention them; "Outcome 1" below is internal content wording only. The game does not use outcomes or strands: Auto select follows activity order. Achievements First Steps, Level Up, Activity Master and Streak approved (owner, 19 Dec 2026).
@@ -40,7 +40,7 @@ Rule (owner, 19 Dec 2026): Players never see Strand or Outcome: no achievements,
 5. Play modes and needs-teaching (items 9, 10) in the web shell; lessons offer.
 6. Player switch and `GameHost` players (items 12, 13): web shell, then `GameHost`.
 7. Two players one after another and removal of the race (items 14, 15): last, because it needs 4, 8, 12 and 13.
-8. Qualification (item 18): measure, owner's yes, set `qualified`, release order of `dart-plan-limits.md` step 10 (game-factory first, then the pins, then deploy and live check).
+8. Qualification (item 18): measure, owner's yes, set `prod`, release order of `dart-plan-limits.md` step 10 (game-factory first, then the pins, then deploy and live check).
 
 Dependencies: two players needs the player switch, the difficulty engine and the activity selection; needs-teaching needs lessons; qualifying needs content.
 

@@ -129,7 +129,7 @@ int countFor(MiniGame game, {String? subject, int? year, String? topic});   // q
 Map<String, int> byProfile({ItemType? type, String? subject, int? year, String? topic});  // "mcq CS1 A1 Q2 I0" -> count
 List<ActivityRow> activities(Iterable<MiniGame> games);  // per game, per topic: qualifying, minPool, offered (bool)
 ```
-Output for the tool: a command in the game_core CLI (there is `test/engine/cli_test.dart`, so a `bin/` CLI exists; find its entry with `grep -rn PoolReport game-factory/game_core/bin`) prints JSON `{game: {topic: {qualifying, minPool, offered}}}`. `scripts/qualification.py` gets `pools --json FILE` to read it and `check` fails (state `qualified` needs every listed topic offered). The exact wiring of the CLI command is for the Flutter session to confirm.
+Output for the tool: a command in the game_core CLI (there is `test/engine/cli_test.dart`, so a `bin/` CLI exists; find its entry with `grep -rn PoolReport game-factory/game_core/bin`) prints JSON `{game: {topic: {qualifying, minPool, offered}}}`. `scripts/qualification.py` gets `pools --json FILE` to read it and `check` fails (state `prod` needs every listed topic offered). The exact wiring of the CLI command is for the Flutter session to confirm.
 
 ## 3. Door runner and Balloon pop declarations
 
@@ -153,7 +153,7 @@ declares: const [
 ],
 // remove: sizes: SizeAccept.shortOnly,  minPool: 4 -> default 20
 ```
-Balloon pop's measured safe width is 5 characters or digits (yellow and orange balloons clip the sixth); numeric CS1 shows up to 5 characters, so they agree. Balloon pop numeric items were not measured (5 balloons); the qualification state stays `not_yet` until measured (the yaml `state` is separate from the declaration).
+Balloon pop's measured safe width is 5 characters or digits (yellow and orange balloons clip the sixth); numeric CS1 shows up to 5 characters, so they agree. Balloon pop numeric items were not measured (5 balloons); the qualification state stays `backlog` until measured (the yaml `state` is separate from the declaration).
 
 Files that change in each game:
 - Door runner: `door_runner_screen.dart` (the declaration); `test/door_runner_screen_test.dart` or a new `test/door_runner_declaration_test.dart` (step 4); `docs/SPEC.md` of the game (a "Question limits" section and the portrait-only rule; CLAUDE.md says behaviour goes in the game's SPEC.md in the same commit).

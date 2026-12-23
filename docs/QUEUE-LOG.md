@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 8:40 pm AEDT: game states renamed to prod, dev, backlog (owner)
+- Owner: "Change qualified to prod. Not yet to backlog. In testing to dev. All reset are good. Remove everything else". `?show=` now takes `prod`, `dev`, `backlog`, `all` or `reset`; comma lists and the old names are gone. Saved browser choices move to the new names. Card chips read "Dev" and "Backlog".
+- game-factory ee450a0, games-web 73f8dd4. No game changed state.
+- Checks: site, catalog, qualification (its 2 stale tests fixed) and Dart catalog tests pass; the full Flutter suite was not run (no app checkouts in this session). No browser check (owner rule).
+
 ## 23 Dec 2026, 5:50 pm AEDT: Lesson button above the questions and in every game (owner)
 - Owner: Year 8 "Multiplying and dividing negative numbers" had "just questions", and "no way to go back" to the lesson from the quiz. The lesson exists; it opened by itself once, and afterwards the only way back was the top bar button (inside the menu on a phone). Other games never offered it.
 - games-web 41b8be5 (PR 3), `craft_shell.dart`: orange Lesson button in the strip above the questions (Learn: all through the quiz; games: until the first answer, "Back to the game" returns to it); also in the Auto select bar. A lesson that fails to load is tried again instead of counting as missing for the visit.
