@@ -3,7 +3,7 @@
 ## 23 Dec 2026, 3:40 pm AEDT: the Active Mind Craft logo is the site icon everywhere (owner)
 - Owner: "Active mind craft logo has to be there in the website icon everytime." Site pages had no icon and games showed the app's own icon. Now the logo mark is the tab, bookmark and home screen icon on every page, game and the not-found and redirect pages; `/favicon.ico` exists.
 - games-web 904003b (`site/favicon.ico`, `site/art/icon/`, `scripts/site_icon.py` in `build_game.sh`); here `scripts/serve-static.cjs`, `scripts/deploy-games-web.sh`. Router and catalog tests pass. Local browser check of the pages done with stand-in game shells before the owner said "dont check in browser"; none after that.
-- Deploy: run 51249065012 was green but deployed nothing: the site gave no answer to the runner (13 timeouts of 20 s) and `plan-games-web.sh` read that as "up to date". Now no answer = rebuild every live game, so a down server fails loudly.
+- Deploy: run 51249065012 was green but deployed nothing: the site gave no answer to the runner (13 timeouts of 20 s) and `plan-games-web.sh` read that as "up to date". Now no answer = rebuild every live game, so a down server fails loudly. Run 51250344313 then deployed all five builds with the logo (3:54 pm AEDT, server healthy). Live site not opened (owner: no browser check).
 
 ## 23 Dec 2026, 3:05 pm AEDT: theme menu in the top bar (owner)
 - "Choose the earlier option for themes.. + three colors": Classic, Dark, Sunset, Forest, Ocean, palette button at the far right of the top bar, saved on the device (`amc.theme` shared with the games list, `amc.color`). games-web 3bd86a6. Web tests +472, same 7 old failures; y7 and p1 builds succeed. No browser check (owner rule).
