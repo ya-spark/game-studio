@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 9:07 pm AEDT: AR game moved to cold storage (owner)
+- Owner: put the AR game plan to cold storage (items that may or may not be done later). New "Cold storage" section in `docs/QUEUE.md`; detail in `docs/queue/ar-game.md`. Nothing built.
+
 ## 23 Dec 2026, 8:40 pm AEDT: game states renamed to prod, dev, backlog (owner)
 - Owner: "Change qualified to prod. Not yet to backlog. In testing to dev. All reset are good. Remove everything else". `?show=` now takes `prod`, `dev`, `backlog`, `all` or `reset`; comma lists and the old names are gone. Saved browser choices move to the new names. Card chips read "Dev" and "Backlog".
 - game-factory ee450a0, games-web 73f8dd4. No game changed state.

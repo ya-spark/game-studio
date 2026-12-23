@@ -65,6 +65,10 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [R2 Rewrite earlier Craft apps and games](queue/R2-rewrite-craft-apps.md) | SPEC IN PROGRESS; parked (iteration 4) | Waiting for Figma result, apps' own screens, Constellation |
 | [Done items](queue/DONE.md) | Finished items, including those moved 18 Dec | Detail in file |
 
+## Cold storage (may or may not do later; nothing starts until the owner brings it back)
+
+- [AR game (Crystal Scan)](queue/ar-game.md): plan written, shelved 23 Dec 2026.
+
 ## Backlog (nothing starts until the owner says start; detail: [BACKLOG](queue/BACKLOG.md))
 - B-15 Question text moves on before feedback (Balloon pop, Shooter, True or false).
 - B-18 Hide Remove ads and rewarded Continue on web game-over cards.
