@@ -3,6 +3,7 @@
 ## 23 Dec 2026, 5:50 pm AEDT: Lesson button above the questions and in every game (owner)
 - Owner: Year 8 "Multiplying and dividing negative numbers" had "just questions", and "no way to go back" to the lesson from the quiz. The lesson exists; it opened by itself once, and afterwards the only way back was the top bar button (inside the menu on a phone). Other games never offered it.
 - games-web 41b8be5 (PR 3), `craft_shell.dart`: orange Lesson button in the strip above the questions (Learn: all through the quiz; games: until the first answer, "Back to the game" returns to it); also in the Auto select bar. A lesson that fails to load is tried again instead of counting as missing for the visit.
+- Deploy: run 51269515939 deployed p1 p2 y0 y7 y11, server healthy, 5:56 pm AEDT. Live site not opened (host blocked in this session).
 - Checks: 2 new widget tests pass; 6 older web test failures on the y7 app, the same without this change. Local y7 web build driven in Chromium at 390x844, 844x390 and 1280x720 (Learn, Door runner), no page scroll. The retry has no automated test.
 
 ## 23 Dec 2026, 3:40 pm AEDT: the Active Mind Craft logo is the site icon everywhere (owner)
