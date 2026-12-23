@@ -4,6 +4,7 @@
 - Owner: "Change qualified to prod. Not yet to backlog. In testing to dev. All reset are good. Remove everything else". `?show=` now takes `prod`, `dev`, `backlog`, `all` or `reset`; comma lists and the old names are gone. Saved browser choices move to the new names. Card chips read "Dev" and "Backlog".
 - game-factory ee450a0, games-web 73f8dd4. No game changed state.
 - Checks: site, catalog, qualification (its 2 stale tests fixed) and Dart catalog tests pass; the full Flutter suite was not run (no app checkouts in this session). No browser check (owner rule).
+- Deploy: run 51300048347 deployed p1 p2 y0 y7 y11, 8:46 pm AEDT. Built catalog: 1 prod (Door runner), 1 dev (Exam desk), 23 backlog, the same split as before the rename. Flash review is `dev` in the registry but is not in the web games list (study mode only; `make_catalog.py` lists games with a game mode; same before the rename), so no `?show=` value lists it. Live site not opened.
 
 ## 23 Dec 2026, 5:50 pm AEDT: Lesson button above the questions and in every game (owner)
 - Owner: Year 8 "Multiplying and dividing negative numbers" had "just questions", and "no way to go back" to the lesson from the quiz. The lesson exists; it opened by itself once, and afterwards the only way back was the top bar button (inside the menu on a phone). Other games never offered it.
