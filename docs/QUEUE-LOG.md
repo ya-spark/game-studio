@@ -1,5 +1,7 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 3:05 pm AEDT: theme menu in the top bar (owner)
+- "Choose the earlier option for themes.. + three colors": Classic, Dark, Sunset, Forest, Ocean, palette button at the far right of the top bar, saved on the device (`amc.theme` shared with the games list, `amc.color`). games-web 3bd86a6. Web tests +472, same 7 old failures; y7 and p1 builds succeed. No browser check (owner rule).
 ## 23 Dec 2026, AEDT: top bar order (owner)
 - Game, Rules, Year, Practice, then Activity and the rest. All games and Rules are icons under 1100 wide. Theme changer: options asked, not built yet. Web tests: same 7 old failures.
 
