@@ -4,6 +4,7 @@
 - Owner: "In the game shell add an icon on the top bar that spans the game to full screen."
 - games-web 3e949fc: new `web_fullscreen.dart`, left of the theme button on the full and phone bars, every game. The whole page goes full screen, so the top bar and dialogs stay; the icon follows Esc. Hidden where the browser cannot do it (Safari on iPhone). The two icons are 40 px wide each and a long game name is cut at 110 px under 1100 wide, so the Activity button keeps its room.
 - `web_shell_layout.dart`: the game keeps its state when the window crosses 1100 wide (before, going full screen or resizing past it restarted the round).
+- Deploy: run 51309607995 deployed p1 p2 y0 y7 y11, server healthy, 9:38 pm AEDT; the next run (51310904005) compared the live site with games-web 3e949fc and found it up to date. Live site not opened.
 - Checks: `flutter analyze lib/web_product` clean; new web_fullscreen tests pass; 3 older web test failures (rotation, shell 1280x720, struggle), the same without this change. No browser check (owner rule).
 
 ## 23 Dec 2026, 9:25 pm AEDT: picking another game on a phone opens it again (owner)
