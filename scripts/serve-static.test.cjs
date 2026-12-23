@@ -84,6 +84,8 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.ok((await get('/')).body.includes('under development'), 'root: the placeholder');
     assert.strictEqual((await get('/go/')).body.includes('landing'), true, 'games list at /go/');
     r0 = await get('/go'); assert.strictEqual(r0.status, 301); assert.strictEqual(r0.headers.location, '/go/');
+    assert.strictEqual((await get('/go?show=dev')).headers.location, '/go/?show=dev', 'the slash redirect keeps the query');
+    assert.strictEqual((await get('/sudoku?show=dev')).headers.location, '/sudoku/?show=dev');
     assert.ok((await get('/nope/')).body.includes('href="/go/"'), '404 links to the games list');
     assert.ok(o.body.includes("to='/go/'") && o.body.includes('href="/go/"'), 'redirect page falls back to /go/');
     assert.strictEqual((await get('/ranger/', { 'user-agent': 'Googlebot/2.1' })).headers.location, '/go/');

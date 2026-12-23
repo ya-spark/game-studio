@@ -328,6 +328,12 @@ function redirectPage() {
     `else if(q){to='/learn/#/learn'+(q[2]||'');}location.replace(to);})();</script></body></html>`;
 }
 
+// The query of a request (`?show=dev`), kept when an address only gets its trailing slash.
+function query(req) {
+  const i = (req.url || '').indexOf('?');
+  return i < 0 ? '' : req.url.slice(i);
+}
+
 // Returns true when the request was answered. [pathname] is the path below SERVE_BASE.
 function route(req, res, pathname, headers) {
   const m = /^(?:\/games)?\/([^/]+)(\/.*)?$/.exec(pathname);
@@ -359,7 +365,7 @@ function route(req, res, pathname, headers) {
   }
   const entry = ROUTES.games[seg];
   if (!entry || pathname.startsWith('/games/')) return false;
-  if (rest === '' || rest === '/index.html') { res.writeHead(301, { ...headers, Location: base + '/' + seg + '/' }).end(); return true; }
+  if (rest === '' || rest === '/index.html') { res.writeHead(301, { ...headers, Location: base + '/' + seg + '/' + query(req) }).end(); return true; }
   if (rest !== '/') return false;
   const b = gameBuild(entry, cookieYear(req));
   if (!b) { notFound(res, headers); return true; }
@@ -392,7 +398,7 @@ http.createServer((req, res) => {
   if (ROUTES && route(req, res, pathname, headers)) return;
   // <base>/<game> without a trailing slash: redirect so relative asset URLs (base href) resolve.
   if (/^\/[^/]+$/.test(pathname) && resolveFile(pathname)?.endsWith('index.html')) {
-    res.writeHead(301, { ...headers, Location: base + pathname + '/' }).end();
+    res.writeHead(301, { ...headers, Location: base + pathname + '/' + query(req) }).end();
     return;
   }
   let file = resolveFile(pathname);
