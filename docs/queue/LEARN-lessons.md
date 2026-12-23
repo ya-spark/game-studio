@@ -1,5 +1,7 @@
 # Learn at /learn/: lessons to read, not only questions
 
+Update, 23 Dec 2026 5:50 pm AEDT: a Lesson button sits above the questions in Learn (all through the quiz) and in every game until the first answer (games-web 41b8be5, PR 3). Detail: `docs/QUEUE-LOG.md`.
+
 Owner, 16 Dec 2026: "learn is just asking questions now. It should also have things like content to read, understand the topic, etc."
 
 Status: WAVES 2 AND 3 BUILT 17 Dec 2026 (game-factory 12cc7e5, game-content b4287cf, games-web 38cdb5b): all 13 Year 7 maths lessons, 20 diagram kinds, topic page, Read the lesson again, Lesson updated dot. Deploy and live check in `docs/QUEUE-LOG.md`. Editor Lesson tab built 17 Dec 2026 (local, awaiting review/push; see docs/specs/content-editor.md). Not done: Year 7 English (step 7), diagram preview in the editor, app games (paused).

@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 5:50 pm AEDT: Lesson button above the questions and in every game (owner)
+- Owner: Year 8 "Multiplying and dividing negative numbers" had "just questions", and "no way to go back" to the lesson from the quiz. The lesson exists; it opened by itself once, and afterwards the only way back was the top bar button (inside the menu on a phone). Other games never offered it.
+- games-web 41b8be5 (PR 3), `craft_shell.dart`: orange Lesson button in the strip above the questions (Learn: all through the quiz; games: until the first answer, "Back to the game" returns to it); also in the Auto select bar. A lesson that fails to load is tried again instead of counting as missing for the visit.
+- Checks: 2 new widget tests pass; 6 older web test failures on the y7 app, the same without this change. Local y7 web build driven in Chromium at 390x844, 844x390 and 1280x720 (Learn, Door runner), no page scroll. The retry has no automated test.
+
 ## 23 Dec 2026, 3:40 pm AEDT: the Active Mind Craft logo is the site icon everywhere (owner)
 - Owner: "Active mind craft logo has to be there in the website icon everytime." Site pages had no icon and games showed the app's own icon. Now the logo mark is the tab, bookmark and home screen icon on every page, game and the not-found and redirect pages; `/favicon.ico` exists.
 - games-web 904003b (`site/favicon.ico`, `site/art/icon/`, `scripts/site_icon.py` in `build_game.sh`); here `scripts/serve-static.cjs`, `scripts/deploy-games-web.sh`. Router and catalog tests pass. Local browser check of the pages done with stand-in game shells before the owner said "dont check in browser"; none after that.
