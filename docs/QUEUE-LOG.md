@@ -1,5 +1,11 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 9:28 pm AEDT: full screen button in the top bar (owner)
+- Owner: "In the game shell add an icon on the top bar that spans the game to full screen."
+- games-web 3e949fc: new `web_fullscreen.dart`, left of the theme button on the full and phone bars, every game. The whole page goes full screen, so the top bar and dialogs stay; the icon follows Esc. Hidden where the browser cannot do it (Safari on iPhone). The two icons are 40 px wide each and a long game name is cut at 110 px under 1100 wide, so the Activity button keeps its room.
+- `web_shell_layout.dart`: the game keeps its state when the window crosses 1100 wide (before, going full screen or resizing past it restarted the round).
+- Checks: `flutter analyze lib/web_product` clean; new web_fullscreen tests pass; 3 older web test failures (rotation, shell 1280x720, struggle), the same without this change. No browser check (owner rule).
+
 ## 23 Dec 2026, 9:25 pm AEDT: picking another game on a phone opens it again (owner)
 - Owner: "In mobile view, when i select toher game, the app is not loading it." The Game button sits in the phone menu drawer, which closes while the list is open; the popup button was then gone and dropped the choice (Learn too). Each item now acts in its own `onTap`.
 - games-web 9051783 (`web_bar.dart`). New widget tests at 390x844, 844x390 and 1280x720: the two phone ones failed before the fix and pass now. Web tests on the y0 app: 3 failures, the same without this change. No browser check (owner rule).
