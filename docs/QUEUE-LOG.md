@@ -6,6 +6,7 @@
 - Fixed in games-web 9a7a782: (1) until `catalog.json` was read, or when it could not be, the game pages offered every game of the build; an unknown state now counts as `backlog`, as on the homepage. (2) The puzzle builds' own list (an address with an unknown game) listed every puzzle; it follows the rule now. (3) `?show=` was ignored on a game page's address; it is read and saved there too (`applyShowFlag`). Here: `scripts/serve-static.cjs` keeps the query when it adds the trailing slash (`/go?show=dev` lost it).
 - Left as decided 19 Dec 2026: a direct game address opens the game whatever its state, and the game on screen stays in its own menu. Flash review is `dev` but study mode only, so it is not in the games list.
 - Checks: web tests on the Year 7 app: new and changed tests pass; the 6 failures left (rotation 1, shell 4, struggle 1) are the same without this change. Mind list test, visibility, catalog and server tests pass. No browser check (owner rule).
+- Deploy: run 51350753439 deployed p1 p2 y0 y7 y11, 1:10 am AEDT; all five live builds report games-web 9a7a782, and `/go?show=dev` keeps the flag.
 
 ## 23 Dec 2026, 10:00 pm AEDT: More menu in the top bar (owner)
 - Owner: "Create a drop down for additional buttons if any button on the top bar in game shell is cut off due to width".
