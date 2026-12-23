@@ -92,6 +92,7 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   fi
   [ -f "$GW/site/trail.html" ] && cp "$GW/site/trail.html" "$STAGE_DIR/web/trail.html"   # My stars (Constellation trail)
   [ -f "$GW/site/report.html" ] && cp "$GW/site/report.html" "$STAGE_DIR/web/report.html"   # the student report (2026-12-21)
+  [ -f "$GW/site/favicon.ico" ] && cp "$GW/site/favicon.ico" "$STAGE_DIR/web/favicon.ico"   # the logo, for pages and tools that ask for /favicon.ico
   [ -f "$GW/site/ads.txt" ] && cp "$GW/site/ads.txt" "$STAGE_DIR/web/ads.txt"   # AdSense file, served at /ads.txt
   mkdir -p "$STAGE_DIR/web/_site" && cp -R "$GW/site/art" "$STAGE_DIR/web/_site/art"
   [ -f "$GW/site/progress.js" ] && cp "$GW/site/progress.js" "$STAGE_DIR/web/_site/progress.js"

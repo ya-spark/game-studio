@@ -55,6 +55,8 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.strictEqual(await build('/learn/', 11), 'y11');
     assert.strictEqual(await build('/sudoku/', 3), 'p1');
     assert.strictEqual(await build('/shooter/', 99), 'y0', 'a bad cookie is ignored');
+    // the logo is the icon of the pages the server writes itself
+    for (const p of ['/no-such-page', '/scout/']) assert.ok(/rel="icon"[^>]*href="\/_site\/art\/icon\/icon\.svg"/.test((await get(p)).body), `icon on ${p}`);
     const g = await get('/memory-match/', { cookie: 'amc_year=8' });
     assert.ok(/<title>Memory match \| Active Mind Craft<\/title>/.test(g.body));
     assert.ok(/og:title" content="Memory match \| Active Mind Craft"/.test(g.body));

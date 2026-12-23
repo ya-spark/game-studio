@@ -175,16 +175,21 @@ function sendFile(req, res, file, st, h) {
   });
 }
 
+// The Active Mind Craft logo as the icon of the pages written here (the other pages carry the same links themselves).
+const ICON_LINKS = `<link rel="icon" href="${base}/favicon.ico" sizes="16x16 32x32 48x48">` +
+  `<link rel="icon" type="image/svg+xml" href="${base}/_site/art/icon/icon.svg">` +
+  `<link rel="apple-touch-icon" href="${base}/_site/art/icon/apple-touch-icon.png">`;
+
 function indexPage() {
   // Only reached while the site has no landing page (nothing deployed yet): never lists build folders.
   return `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<title>Active Mind Craft</title><h1>Active Mind Craft</h1><p>The games are being set up. Please come back soon.</p>`;
+    `${ICON_LINKS}<title>Active Mind Craft</title><h1>Active Mind Craft</h1><p>The games are being set up. Please come back soon.</p>`;
 }
 
 // Styled page for unknown addresses: the logo, a short sentence and a way home (B-20 point 7).
 function notFound(res, headers) {
   const body = `<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<meta name="robots" content="noindex"><title>Page not found | Active Mind Craft</title><style>` +
+    `<meta name="robots" content="noindex">${ICON_LINKS}<title>Page not found | Active Mind Craft</title><style>` +
     `*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;` +
     `background:#101820;color:#eef2ff;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}` +
     `main{max-width:420px}img{display:block;margin:0 auto 24px;width:min(220px,56vw,30vh);height:auto}h1{margin:0 0 8px;font-size:1.6rem}` +
@@ -316,7 +321,7 @@ function redirectPage() {
   for (const [addr, g] of Object.entries(ROUTES.games)) if (g.kind !== 'learn') byId[g.gameId] = { a: addr, r: g.route };
   const cfg = JSON.stringify({ ids: byId, renamed: ROUTES.renamed || {} });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
-    `<meta name="robots" content="noindex"><link rel="canonical" href="${ORIGIN}/go/"><title>${BRAND}</title></head><body>` +
+    `<meta name="robots" content="noindex"><link rel="canonical" href="${ORIGIN}/go/">${ICON_LINKS}<title>${BRAND}</title></head><body>` +
     `<noscript><p><a href="/go/">Go to the games</a></p></noscript><script>(function(){var C=${cfg};var h=location.hash||'',to='/go/';` +
     `var m=/^#\\/(play|game)\\/([^\\/?]+)(.*)$/.exec(h),q=/^#\\/(learn|quiz)(\\/.*)?$/.exec(h);` +
     `if(m){var id=C.renamed[m[2]]||m[2];if(id==='quick_quiz')to='/learn/#/learn'+m[3];else if(C.ids[id])to='/'+C.ids[id].a+'/#'+C.ids[id].r+m[3];}` +

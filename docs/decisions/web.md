@@ -49,3 +49,5 @@ Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The
   bar in `overlay/common/.../web_rules.dart`, My stars, the 404 page and the old-address redirect page in `scripts/serve-static.cjs`)
   points at `/go/`. The game pages themselves keep `index, follow` and stay in the sitemap (AdSense decision of 2026-11-22) unless
   the owner says otherwise. To go public again: deploy the list at `/` and point those links back.
+
+- Site icon (owner, 23 Dec 2026): the Active Mind Craft logo is the icon on every page and game, every time, never an app icon. A new site page carries the icon links; games get them from `games-web/scripts/site_icon.py`.
