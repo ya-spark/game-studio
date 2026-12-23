@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 23 Dec 2026, 10:00 pm AEDT: More menu in the top bar (owner)
+- Owner: "Create a drop down for additional buttons if any button on the top bar in game shell is cut off due to width".
+- games-web 48588c5: new `web_bar_overflow.dart` replaces the sideways scroll of the full bar. Buttons that do not fit go into a "..." More menu after the last visible button. Game and Activity always stay; the others stay in this order while they fit: Year, Practice, Rules, Lesson, Difficulty, I know this, Learn. A long activity name is shortened (to 160 px) before other buttons leave the bar. More carries the "Lesson updated" dot when Lesson is inside it. Phones keep their menu drawer.
+- Checks (y0 app): `flutter analyze` clean on the changed files; new `web_bar_overflow_test.dart` passes at 8 widths from 700 to 3000. The same 3 older web failures as without this change (rotation, shell 1280x720, struggle). No browser check (owner rule).
+
 ## 23 Dec 2026, 9:28 pm AEDT: full screen button in the top bar (owner)
 - Owner: "In the game shell add an icon on the top bar that spans the game to full screen."
 - games-web 3e949fc: new `web_fullscreen.dart`, left of the theme button on the full and phone bars, every game. The whole page goes full screen, so the top bar and dialogs stay; the icon follows Esc. Hidden where the browser cannot do it (Safari on iPhone). The two icons are 40 px wide each and a long game name is cut at 110 px under 1100 wide, so the Activity button keeps its room.
