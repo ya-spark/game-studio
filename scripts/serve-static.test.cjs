@@ -15,6 +15,8 @@ for (const id of ['y0', 'y7', 'y11', 'p1']) { w(`_b/${id}/index.html`, page(id))
 w('index.html', '<meta name="robots" content="noindex">under development');
 w('go/index.html', '<meta name="google-adsense-account" content="ca-pub-1">landing');
 w('ads.txt', 'google.com, pub-1');
+w('lessons/maths-year-7/place-value/index.html', 'a lesson');
+w('privacy/index.html', 'privacy page');
 w('routes.json', JSON.stringify({
   builds: { y0: { minYear: 0, maxYear: 6 }, y7: { minYear: 7, maxYear: 10 }, y11: { minYear: 11, maxYear: 12 }, p1: {} },
   legacy: { scout: 'y0', ranger: 'y7', champion: 'y11', ember: 'p1' }, renamed: { true_false: 'judge_bot' },
@@ -81,6 +83,9 @@ const build = async (p, year) => /name="amc-build" content="([a-z0-9]+)"/.exec((
     assert.strictEqual((await get('/ads.txt')).body, 'google.com, pub-1');
     assert.strictEqual((await get('/_b/y0/build-info.json')).body, '{"slug":"y0"}');
     assert.strictEqual((await get('/nope/')).status, 404);
+    assert.strictEqual((await get('/lessons/maths-year-7/place-value/')).body, 'a lesson');
+    assert.strictEqual((await get('/privacy/')).body, 'privacy page');
+    assert.strictEqual((await get('/privacy')).headers.location, '/privacy/');
     assert.ok((await get('/')).body.includes('under development'), 'root: the placeholder');
     assert.strictEqual((await get('/go/')).body.includes('landing'), true, 'games list at /go/');
     r0 = await get('/go'); assert.strictEqual(r0.status, 301); assert.strictEqual(r0.headers.location, '/go/');

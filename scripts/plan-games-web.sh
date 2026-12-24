@@ -47,7 +47,7 @@ while read -r slug repo family legacy; do
   if [ "$family" = craft ] && [ -n "$CONTENT_TIP" ] && [ "$live_content" != "$CONTENT_TIP" ]; then content_behind=yes; fi
   if [ "$live_app" != "$app_tip" ] || [ "$live_web" != "$WEB_TIP" ] || [ "$content_behind" = yes ]; then out+=("$slug"); fi
 done < <(awk '$1=="-" && $2=="slug:" {s=$3; l=$3} $1=="legacy:" {l=$2} $1=="app:" {a=$2} $1=="family:" {print s, a, $2, l}' "$YAML")
-# A site page (site/trail.html, or the games list /go/ when site/under-development.html exists) that is in games-web but not
+# A site page (site/trail.html, or the pages of scripts/site_pages.py) that is in games-web but not
 # live (a partial deploy once dropped trail.html, 404): rebuild one live game, which also replaces the site pages.
 missing=no
 if [ "${#out[@]}" -eq 0 ] && [ -f "$ROOT/games-web/site/trail.html" ]; then
@@ -56,8 +56,8 @@ fi
 if [ "${#out[@]}" -eq 0 ] && [ "$missing" = no ] && [ -f "$ROOT/games-web/site/report.html" ]; then
   if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/report.html" || true)" = 404 ]; then missing=yes; fi
 fi
-if [ "${#out[@]}" -eq 0 ] && [ "$missing" = no ] && [ -f "$ROOT/games-web/site/under-development.html" ]; then
-  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/go/" || true)" = 404 ]; then missing=yes; fi
+if [ "${#out[@]}" -eq 0 ] && [ "$missing" = no ] && [ -f "$ROOT/games-web/scripts/site_pages.py" ]; then
+  if [ "$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/privacy/" || true)" = 404 ]; then missing=yes; fi
 fi
 if [ "${#out[@]}" -eq 0 ]; then
   if [ "$missing" = yes ]; then

@@ -9,9 +9,8 @@
  * build addresses (/scout/ ...) answer a tiny redirect page that maps the old hash route to the new address. Without
  * routes.json the plain layout below (SERVE_PATH/<game>/) is served as before.
  *
- * Under development (owner, 2026-12-21): the root / is a noindex "under development" placeholder (games-web
- * site/under-development.html, deployed as index.html) and the games list is SERVE_PATH/go/index.html, served at /go/ as a
- * plain folder. Every "all games" link (404 page, old-address redirect page) points at /go/.
+ * The root / is the landing page and games-web/scripts/site_pages.py also writes /lessons/, /about/ and the other readable
+ * pages (owner, 24 Dec 2026). The games list is SERVE_PATH/go/index.html, served at /go/ as a plain folder. Every "all games" link (404 page, old-address redirect page) points at /go/.
  *
  * Serves the Flutter web builds: SERVE_PATH/<game>/ per game, plus an index page listing them, all under
  * the URL prefix SERVE_BASE (e.g. /appgames, so a game is at /appgames/wingy/). Caddy forwards the prefix unchanged.
@@ -305,7 +304,12 @@ function gameHtml(addr, entry, build, req) {
   const cfg = { build, bands: entry.kind === 'mind' ? [] : bands, route: entry.route };
   const head = `<meta name="robots" content="index, follow"><link rel="canonical" href="${url}">` +
     `<meta property="og:url" content="${url}"><meta name="amc-build" content="${esc(build)}">${ADSENSE_META}` +
+    `<script src="${base}/_site/ads.js" defer></script>` +
     `<script>${CLIENT.replace('__CFG__', JSON.stringify(cfg))}</script>`;
+  // For a visitor or a crawler without JavaScript: what the page is, and where the readable pages are.
+  const about = `<noscript><h1>${esc(title)}</h1><p>${esc(desc)}</p><p><a href="${base}/how-to-play/">How to play</a> · ` +
+    `<a href="${base}/lessons/">Lessons</a> · <a href="${base}/about/">About</a> · <a href="${base}/privacy/">Privacy</a></p></noscript>`;
+  html = html.replace(/<body[^>]*>/i, (m) => m + about);
   const at = /<base\s[^>]*>/i.exec(html);
   if (at) return html.slice(0, at.index + at[0].length) + head + html.slice(at.index + at[0].length);
   return html.replace(/<head[^>]*>/i, (m) => m + head);
@@ -387,7 +391,7 @@ http.createServer((req, res) => {
   }
   const pathname = base ? full.slice(base.length) : full;
   if (pathname === '/') {
-    // The page deployed at the root (games-web: the under-development placeholder; the games list is at /go/) wins over the plain page.
+    // The page deployed at the root (games-web: the landing page; the games list is at /go/) wins over the plain page.
     const landing = path.join(rootAbs, 'index.html');
     if (fs.existsSync(landing)) {
       try { sendText(req, res, 200, { ...headers, 'Content-Type': MIME['.html'] }, fs.readFileSync(landing)); return; } catch { /* fall through */ }

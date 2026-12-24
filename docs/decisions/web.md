@@ -51,3 +51,7 @@ Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The
   the owner says otherwise. To go public again: deploy the list at `/` and point those links back.
 
 - Site icon (owner, 23 Dec 2026): the Active Mind Craft logo is the icon on every page and game, every time, never an app icon. A new site page carries the icon links; games get them from `games-web/scripts/site_icon.py`.
+
+## Public site and child-safe ads (owner, 2026-12-24; replaces "Site not public yet" of 21 Dec)
+- AdSense only, every ad tagged child-directed and non-personalised, display ads only, never during a round, none in Europe until a consent message exists. Auto ads stay off.
+- The site is open: `/` is a landing page with no games on it and an "Under development, developers only" banner; lessons, How to play, About, Contact and Privacy are readable pages; the games list stays at `/go/` (noindex).

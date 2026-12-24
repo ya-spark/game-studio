@@ -61,7 +61,7 @@ for slug in "${slugs[@]}"; do
 done
 [ "${#built[@]}" -gt 0 ] || { echo "Nothing built."; exit 1; }
 
-# The site pages: / is the noindex "under development" placeholder (site/under-development.html, owner 2026-12-21) and the
+# The site pages: / is the landing page and there are lesson and information pages (games-web/scripts/site_pages.py); the
 # games list (site/index.html) is go/index.html, served at /go/; catalog.json (made from the app checkouts, live games only) and the card art.
 # (Skipped while games-web main has no site/ yet.)
 if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
@@ -84,17 +84,18 @@ if [ -f "$GW/scripts/make_catalog.py" ] && [ -f "$GW/site/index.html" ]; then
   python3 "$GW/scripts/make_catalog.py" --apps "$APPS_DIR" --games "$GW/games.yaml" ${dist_args[@]+"${dist_args[@]}"} \
     --out "$STAGE_DIR/web/catalog.json"
   rm -rf "$CATALOG_DIST"
-  if [ -f "$GW/site/under-development.html" ]; then
-    cp "$GW/site/under-development.html" "$STAGE_DIR/web/index.html"
-    mkdir -p "$STAGE_DIR/web/go" && cp "$GW/site/index.html" "$STAGE_DIR/web/go/index.html"
+  if [ -f "$GW/scripts/site_pages.py" ]; then
+    # The landing page at /, the games list at /go/, the lessons and the information pages (owner, 24 Dec 2026).
+    python3 "$GW/scripts/site_pages.py" --content "${GAME_CONTENT_DIR:-$ROOT_DIR/game-content}" --out "$STAGE_DIR/web"
   else
-    cp "$GW/site/index.html" "$STAGE_DIR/web/index.html"   # older games-web: the games list at the root
+    cp "$GW/site/index.html" "$STAGE_DIR/web/index.html"
   fi
   [ -f "$GW/site/trail.html" ] && cp "$GW/site/trail.html" "$STAGE_DIR/web/trail.html"   # My stars (Constellation trail)
   [ -f "$GW/site/report.html" ] && cp "$GW/site/report.html" "$STAGE_DIR/web/report.html"   # the student report (2026-12-21)
   [ -f "$GW/site/favicon.ico" ] && cp "$GW/site/favicon.ico" "$STAGE_DIR/web/favicon.ico"   # the logo, for pages and tools that ask for /favicon.ico
   [ -f "$GW/site/ads.txt" ] && cp "$GW/site/ads.txt" "$STAGE_DIR/web/ads.txt"   # AdSense file, served at /ads.txt
   mkdir -p "$STAGE_DIR/web/_site" && cp -R "$GW/site/art" "$STAGE_DIR/web/_site/art"
+  [ -f "$GW/site/ads.js" ] && cp "$GW/site/ads.js" "$STAGE_DIR/web/_site/ads.js"   # the one place that decides about ads
   [ -f "$GW/site/progress.js" ] && cp "$GW/site/progress.js" "$STAGE_DIR/web/_site/progress.js"
   [ -f "$GW/site/panel.js" ] && cp "$GW/site/panel.js" "$STAGE_DIR/web/_site/panel.js"   # side panel of the list page (W7)
   [ -f "$GW/site/report.js" ] && cp "$GW/site/report.js" "$STAGE_DIR/web/_site/report.js"   # the student report (2026-12-21)
@@ -146,7 +147,9 @@ if [ "$PARTIAL" = 1 ]; then
     # Every top-level file (index.html, catalog.json, trail.html, ads.txt, ...): a list here once left trail.html out (404).
     find "$DEPLOY/.build/web" -maxdepth 1 -type f -exec cp -f {} "$DEPLOY/.build/seed/" \;
     rm -rf "${DEPLOY:?}/.build/seed/_site"; mv "$DEPLOY/.build/web/_site" "$DEPLOY/.build/seed/_site"
-    rm -rf "${DEPLOY:?}/.build/seed/go"; if [ -d "$DEPLOY/.build/web/go" ]; then mv "$DEPLOY/.build/web/go" "$DEPLOY/.build/seed/go"; fi
+    for d in go lessons how-to-play about contact privacy; do
+      rm -rf "${DEPLOY:?}/.build/seed/$d"; if [ -d "$DEPLOY/.build/web/$d" ]; then mv "$DEPLOY/.build/web/$d" "$DEPLOY/.build/seed/$d"; fi
+    done
   fi
   rm -rf "${DEPLOY:?}/.build/web"; mv "$DEPLOY/.build/seed" "$DEPLOY/.build/web"
 fi
@@ -177,5 +180,5 @@ docker image prune -f >/dev/null
 REMOTE
 echo "Deployed: ${built[*]}"
 [ "${#failed[@]}" -eq 0 ] || echo "NOT deployed: ${failed[*]}"
-echo "Served at https://${DOMAIN}${GW_BASE}/ (placeholder at /, games list at /go/, game addresses /<game>/, builds under /_b/<id>/) once Caddy routes / to 127.0.0.1:${GW_PORT}."
+echo "Served at https://${DOMAIN}${GW_BASE}/ (landing page at /, games list at /go/, game addresses /<game>/, builds under /_b/<id>/) once Caddy routes / to 127.0.0.1:${GW_PORT}."
 [ "${#failed[@]}" -eq 0 ]
