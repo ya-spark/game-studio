@@ -107,13 +107,16 @@ W2 / W2.1 landing page redesign (RELEASED by the owner 2026-11-21: it continues,
 
 
 ## 11. The larger vision: our own content format, and books built on it (owner, 25 Dec 2026)
-In the owner's words and ideas:
+The direction, from the owner:
 
-1. **We will work in a document format that is good for our content.** That format will be our IP, or we check whether there is an open format too.
-2. **We then use that format to create books and content** from "astron writer" (see open questions).
-3. **By default the apps have some content.**
-4. **We can sell an import-format option** that gives the learner more study capabilities.
-5. **Someone else can then write content in that format.**
+1. **Format:** we try to find an open source format for our content. Only if none fits do we create our own, as our IP.
+2. **ASTRO writer** is the owner's separate project for creating books. Anybody can write books on it.
+3. **Default content:** the apps come with content that we are already writing.
+4. **Paid import:** an option to upload books made in ASTRO writer. It applies to all Craft games.
+5. **What an imported book gives:** learning content, quizzes and more.
+6. **Offline:** default and imported content both work offline, cached on the device.
+7. **Authors:** whether they sell their books is not our concern. We only allow import into our app.
+8. **Where:** either inside the Craft apps or in a separate app (not yet chosen).
 
 No prices are set here.
 
@@ -125,12 +128,12 @@ No prices are set here.
 | [EPUB 3](https://www.w3.org/publishing/epub33/) (W3C) | Open e-book format | Best fit for the books themselves | No structured question model of the kind our games need |
 | GIFT (Moodle), Anki decks | Plain-text quiz questions; flashcard decks | Possible import or export routes | Narrow: they cover only some of our seven formats (not checked in detail) |
 
-**Recommendation for that research:** start from our own small, versioned format that extends today's question formats (section 3) with book structure (chapters, lessons, skill ids), and plan converters to and from the open ones (QTI for questions, EPUB for reading) where someone needs them. Our games already depend on our seven formats (section 2), and a format we control can change with them. Owning a format does not by itself stop others reading or writing it; most of the value is likely to be in the content and the authoring tools (not legal advice).
+**Next research step:** test the open options against real books and our seven question formats (section 3), including EPUB for reading combined with QTI for questions. From the desk check, no single one covers both books and all our formats out of the box, but this is not yet verified. If none fits, define our own small, versioned format that extends today's question formats with book structure (chapters, lessons, skill ids), with converters where needed. Owning a format does not by itself stop others reading or writing it; most of the value is likely to be in the content and the authoring tools (not legal advice).
 
 ### Open questions
-- What is **"astron writer"**? A tool to be built, an existing product, or a person or role? Kept in the owner's wording until answered.
-- Our own format, an open one, or our own with converters?
-- What "more study capabilities" the paid import unlocks, and in which apps.
-- Third-party writers: may they only write for their own use, or also share or sell content? Who checks it, especially for children's apps?
-- How this sits with section 10 (children's games: no ads, content bought by year) and the no-backend rule (import would be a file opened on the device).
-- Curriculum alignment stays invisible (section 8): a published format or third-party files must not carry our curriculum mapping.
+- Which open format fits, or do we need our own?
+- What learners get from an imported book beyond learning content and quizzes.
+- Import inside the Craft apps, or a separate app?
+- Imported books in children's apps are content we have not checked. Look at the app store rules for children's apps before building import.
+- How this sits with section 10 (children's games: no ads, content bought by year) and the no-backend rule (for example, the book is a file opened on the device).
+- Curriculum alignment stays invisible (section 8): a published format or imported books must not carry our curriculum mapping.
