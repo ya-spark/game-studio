@@ -1,0 +1,8 @@
+# Fire TV (Vega OS) and Android TV games
+
+- 24 Dec 2026, 11:11 pm AEDT: plan written, waiting for the owner's approval. Plan: `docs/PLAN.md` in `ya-spark/games-firestick`. No game code changed.
+- Owner, 24 Dec 2026: first games Block Fall, Block Puzzle, Wingy, Door runner; single player only; works with a shared remote; no ads, a
+  purchase prompt after a time limit (limit decided later, can differ per app); reuse the game logic and keep all platforms in sync; more
+  games will be added to both platforms. He has a Fire Stick and an Amazon developer account.
+- Android TV has its own repo, `ya-spark/games-androidtv` (created by the owner 24 Dec 2026, empty); work starts after Fire TV.
+- Neither repo is a submodule here yet; add them when the plan is approved.
