@@ -3,6 +3,7 @@
 ## 24 Dec 2026, 5:25 pm AEDT: My stars shows topics completed by difficulty (owner)
 - games-web 223051d: "Progress by difficulty" panel at the top of `/trail.html`, for the chosen year. Detail: `docs/queue/progression-design.md`.
 - Checks: site node tests and the server test pass; the page script was run in jsdom against the live catalog (Years 7 and 8). No browser check (owner rule).
+- Deploy: run 51526059836 succeeded, 5:32 pm AEDT; the live y7 build reports games-web 223051d and `/trail.html` has the panel (curl).
 
 ## 24 Dec 2026, 3:20 am AEDT: fast start, a game loads one activity first (owner)
 - Detail and sizes: `docs/queue/fast-start.md`. games-web (`year_offers.dart`, `lazy_packs.dart`, `craft_shell.dart`, `fast_start.py`, `precompress.mjs`, `site/warm.js`), here `scripts/serve-static.cjs` (year-long caching of versioned files) and `scripts/deploy-games-web.sh` (copies `warm.js`).
