@@ -1,5 +1,9 @@
 # Fire TV (Vega OS) and Android TV games
 
+- 25 Dec 2026, 1:07 am AEDT, Android TV: all eight apps are in `ya-spark/games-androidtv` (274843a), generated from game-factory b6499f9
+  (`scripts/new_game.py --tv`, shell in `tv/container/`). Each passed its remote-only test. Test APKs build in that repo's
+  `build-test-apks` run; not yet tried on a real TV. Nothing goes to Play (release is manual, no secrets set).
+
 - 25 Dec 2026, 12:05 am AEDT: plan approved by the owner; Wingy speed test built (ya-spark/games-firestick, run 51589669217, page confirmed inside
   the armv7 package). Owner has the stick on Vega OS 2.0, the SDK and Developer Mode ready. Next: owner installs it and reports the speed readout.
 - 24 Dec 2026, 11:14 pm AEDT, owner: eight apps to start on both platforms: Block Puzzle, Block Fall, Wingy, and the five Craft and Mind

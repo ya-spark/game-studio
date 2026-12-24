@@ -13,5 +13,7 @@
 - `game-content/` (private repo `ya-spark/game-content`: packs, topics, price tiers, publish and product-sync workflows;
   see `docs/issue-drafts/09-content-repo.md`). The content editor's code is NOT in it: it is the folder `content-editor/` in this
   repo (owner, 17 Dec 2026, an exception to "no application code in game-studio"; see `docs/specs/content-editor.md`)
+- `games-androidtv/` (private repo `ya-spark/games-androidtv`: the Android TV apps generated from game-factory). It has
+  `update = none`, so recursive checkouts in workflows skip it; fetch it with `git submodule update --init --checkout games-androidtv`
 - `public/` (privacy policy site, GitHub Pages from `ya-spark/public`; one policy per game at `<game>/privacy.md`,
   kept in sync with each game's `store/google-play/privacy_policy.md`; the repo must stay public)

@@ -25,7 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Fire TV (Vega OS) games, then Android TV](queue/fire-tv-vega.md) | Wingy speed test built 25 Dec 12:05 am AEDT | Owner tries it on the stick |
+| [Fire TV (Vega OS) games, then Android TV](queue/fire-tv-vega.md) | Android TV 8 apps pushed 25 Dec 1:07 am AEDT | Owner tries TV builds |
 | [Public site and child-safe ads](queue/web-ads-landing.md) | Ads on 24 Dec 7:55 pm AEDT | Owner: AdSense approval, Auto ads off |
 | [Exam desk: exam-style practice test, Year 7](queue/exam-desk.md) | DEV; Practice, Revise, Timed flows pushed 23 Dec AEDT | Owner tries with ?show=dev |
 | [My stars: progress by difficulty panel](queue/progression-design.md) | LIVE 24 Dec 5:32 pm AEDT | Owner looks at My stars |

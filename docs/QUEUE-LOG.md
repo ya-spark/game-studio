@@ -1,5 +1,9 @@
 # Queue log (dated detail, newest first)
 
+## 25 Dec 2026, 1:07 am AEDT: Android TV apps for all eight games
+- game-factory b6499f9: TV remote support in every game the Mind and Craft apps use, TV container, app template, `new_game.py --tv`; shared check and release workflows take `working_directory` (default `.`, phone repos unchanged). games-androidtv 274843a. Detail: `docs/queue/fire-tv-vega.md`.
+- Choice games on all platforms now keep the answered question on screen while the answer is explained (was showing the next one).
+
 ## 24 Dec 2026, 6:03 pm AEDT: same theme button on the games list and in the games (owner)
 - 7:55 pm AEDT 24 Dec: ads ON (games-web 37f76ee): games list 4498211146, side banner 7807075770, end of round 6493994106; child-directed, non-personalised. AdSense site status was "Getting ready".
 - 6:26 pm AEDT 24 Dec: owner: "Featured lessons" and "Topics covered" removed from the home page (games-web 23beb60).
