@@ -118,3 +118,5 @@ Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The
 - A game's folder, package and id are its name (owner, 2026-11-22): rename on rewrite; the web shows the game's title. First done for U3 (`equation_builder` -> `bridge_builder`); see `docs/queue/GAMES-REWRITE.md`.
 
 - Owner, 19 Dec 2026 (AEDT): the tier names (Scout, Ranger, Champion, Ember, Presto, Mind) are back end only, never shown on the web. When the apps are made (app games are paused for now), the games are split across the apps by that classification: each app gets the games of its tier. The web shows one list by year and activity, not by tier.
+- Monetisation direction (owner, 25 Dec 2026): adult games (the three single games and the Mind games) use ads, with some free ad-funded games, some purchase-only games, and a no-ads purchase that may include extra games. All Craft (children's) games have no ads: some learning or play is free and the year's content is bought. This replaces the earlier child-safe ads and Remove Ads in the Craft apps. See `docs/VISION-education.md` section 10. Code, store text and prices are not changed yet.
+

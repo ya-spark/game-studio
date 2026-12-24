@@ -74,6 +74,7 @@ The topic files hold the full original text and win over the digest where they d
   Children's apps: family-safe ads, parental gate, no Play Games sign-in in Scout/Ranger. Money model, coin prices,
   game access (free vs coins), engine vendoring and the content repo are all there. The 2026-11-15 move away from
   coins is in `web.md`.
+  **25 Dec 2026: no ads in any Craft (children's) game; year content is bought. Adult games use ads and some purchases (`docs/VISION-education.md` section 10).**
 - `decisions/release-and-store.md`: **default track is closed testing (alpha), never internal or beta unless asked;
   production always needs the owner**; browser test before every closed-testing release; testing countries are
   Australia and India only; Play service account permissions; privacy policies on GitHub Pages (`ya-spark/public`,

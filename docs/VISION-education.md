@@ -99,3 +99,9 @@ Skills and the trail (T2, T3, T5), game limits (T4), Shooter (T6), Mind skills a
 
 ## 9. On hold until the loop exists
 W2 / W2.1 landing page redesign (RELEASED by the owner 2026-11-21: it continues, Learn first), X2 AdSense, and any new standalone Mind game that has no skill. Web catalog and store work continue only where they already run.
+
+## 10. Monetisation (owner direction, 25 Dec 2026)
+- **Adult games (the three single games and the Mind games): ads.** Some games are free and live on ads; some games are purchase only.
+- **No ads, sold:** a purchase without ads, which may include additional games beyond those in the free apps.
+- **Children's games (all Craft): no ads.** Some learning or play is free, and the year's content is bought if you are happy with it.
+
