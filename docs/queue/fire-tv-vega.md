@@ -1,5 +1,7 @@
 # Fire TV (Vega OS) and Android TV games
 
+- 25 Dec 2026, 12:05 am AEDT: plan approved by the owner; Wingy speed test built (ya-spark/games-firestick, run 51589669217, page confirmed inside
+  the armv7 package). Owner has the stick on Vega OS 2.0, the SDK and Developer Mode ready. Next: owner installs it and reports the speed readout.
 - 24 Dec 2026, 11:14 pm AEDT, owner: eight apps to start on both platforms: Block Puzzle, Block Fall, Wingy, and the five Craft and Mind
   collections. One repo per TV platform, a folder per app. Paid with something free; purchase logic later. Stick: Fire TV Stick 4K Select;
   computer: Ubuntu. This replaces the four-app list and the time limit below. Plan updated; approval still open.
