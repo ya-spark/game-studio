@@ -1,7 +1,7 @@
 # Public site, landing page and child-safe ads
 
-- Status: pages and ad places pushed 24 Dec 2026 about 6:20 pm AEDT; ads OFF
-- Next: owner restarts AdSense review, keeps Auto ads off, sends three ad unit ids (games list, side, phone results)
+- Status: pages and ad places pushed 24 Dec 2026 about 6:20 pm AEDT; ads ON since 24 Dec about 8 pm AEDT (games list 4498211146, side 7807075770, end of round 6493994106)
+- Previous next step: owner restarts AdSense review, keeps Auto ads off, sends three ad unit ids (games list, side, phone results)
 - Code: `games-web/site/ads.js` (the only ad switch), `games-web/scripts/site_pages.py` (landing, lessons, about, contact, privacy), `overlay/common/lib/web_product/web_ads.dart` (right column)
 
 ## Notes

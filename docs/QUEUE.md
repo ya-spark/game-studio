@@ -25,7 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Public site and child-safe ads](queue/web-ads-landing.md) | Site pages pushed 24 Dec AEDT; ads off | Owner: AdSense review, ad unit ids |
+| [Public site and child-safe ads](queue/web-ads-landing.md) | Ads on 24 Dec 7:55 pm AEDT | Owner: AdSense approval, Auto ads off |
 | [Exam desk: exam-style practice test, Year 7](queue/exam-desk.md) | DEV; Practice, Revise, Timed flows pushed 23 Dec AEDT | Owner tries with ?show=dev |
 | [My stars: progress by difficulty panel](queue/progression-design.md) | LIVE 24 Dec 5:32 pm AEDT | Owner looks at My stars |
 | [Student report: active time chart, completions, every answer](queue/student-report.md) | LIVE at /report; date/week picker pushed 21 Dec 8:46 pm AEDT | Owner review; answer given not recorded for Learn and some games |
