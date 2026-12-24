@@ -4,6 +4,7 @@
 - Owner: "Make the theme button consistent for game sheel screen and the games list page". Read as: the games list gets the button of the game top bar.
 - games-web 062e2e9: `/go/` had a sun/moon light-dark switch; it now has the palette button with Classic, Dark, Sunset, Forest, Ocean, the current one ticked, and the same saved keys (`amc.theme`, `amc.color`), so a choice on either screen shows on the other (also on Back and in another open tab). The list page has its own Sunset, Forest and Ocean colours, from the games' seeds. Nothing saved still follows the device's light or dark setting. My stars and Report still show light or dark only.
 - Checks: new `site/theme.test.js` (page and `web_theme.dart` offer the same themes) and the other site tests pass; the menu was run in jsdom. No browser check (owner rule).
+- Deploy: run 51532274188 succeeded, 6:13 pm AEDT; all five live builds report games-web 062e2e9 and `/go/` has the theme menu (curl).
 
 ## 24 Dec 2026, 5:25 pm AEDT: My stars shows topics completed by difficulty (owner)
 - 6:20 pm AEDT 24 Dec: site opened with a landing page, 154 lesson pages and About, Contact, Privacy, How to play; right column (how to play, ad after a round) and child-safe AdSense places built, ads OFF. Tests: game_core 545 passed; node and python site tests passed; web overlay tests 150, 6 fail the same way before and after (web_rotation, 4 web_shell, web_struggle). No browser check (owner).
