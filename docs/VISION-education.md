@@ -105,3 +105,32 @@ W2 / W2.1 landing page redesign (RELEASED by the owner 2026-11-21: it continues,
 - **No ads, sold:** a purchase without ads, which may include additional games beyond those in the free apps.
 - **Children's games (all Craft): no ads.** Some learning or play is free, and the year's content is bought if you are happy with it.
 
+
+## 11. The larger vision: our own content format, and books built on it (owner, 25 Dec 2026)
+In the owner's words and ideas:
+
+1. **We will work in a document format that is good for our content.** That format will be our IP, or we check whether there is an open format too.
+2. **We then use that format to create books and content** from "astron writer" (see open questions).
+3. **By default the apps have some content.**
+4. **We can sell an import-format option** that gives the learner more study capabilities.
+5. **Someone else can then write content in that format.**
+
+No prices are set here.
+
+### Open formats to research (not a decision; desk check 25 Dec 2026)
+| Option | What it is | Fit for us | Watch out for |
+|---|---|---|---|
+| [QTI 3](https://www.1edtech.org/standards/qti/index) (1EdTech) | XML standard for questions and tests | Closest match for questions; royalty-free to implement ([licence](https://www.1edtech.org/standards/specification-license)) | Verbose to hand-write; not a book format; the licence does not cover changing the spec; "compliant" claims are 1EdTech's to grant |
+| [H5P](https://h5p.org/documentation/developers/h5p-specification) | Zip package of JSON and web code for interactive content | Many ready-made activity types; code mostly MIT ([licensing](https://h5p.org/licensing)) | Built to run in a web player, not in our Flutter engine; part of the PHP library is GPL |
+| [EPUB 3](https://www.w3.org/publishing/epub33/) (W3C) | Open e-book format | Best fit for the books themselves | No structured question model of the kind our games need |
+| GIFT (Moodle), Anki decks | Plain-text quiz questions; flashcard decks | Possible import or export routes | Narrow: they cover only some of our seven formats (not checked in detail) |
+
+**Recommendation for that research:** start from our own small, versioned format that extends today's question formats (section 3) with book structure (chapters, lessons, skill ids), and plan converters to and from the open ones (QTI for questions, EPUB for reading) where someone needs them. Our games already depend on our seven formats (section 2), and a format we control can change with them. Owning a format does not by itself stop others reading or writing it; most of the value is likely to be in the content and the authoring tools (not legal advice).
+
+### Open questions
+- What is **"astron writer"**? A tool to be built, an existing product, or a person or role? Kept in the owner's wording until answered.
+- Our own format, an open one, or our own with converters?
+- What "more study capabilities" the paid import unlocks, and in which apps.
+- Third-party writers: may they only write for their own use, or also share or sell content? Who checks it, especially for children's apps?
+- How this sits with section 10 (children's games: no ads, content bought by year) and the no-backend rule (import would be a file opened on the device).
+- Curriculum alignment stays invisible (section 8): a published format or third-party files must not carry our curriculum mapping.
