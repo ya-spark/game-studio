@@ -1,5 +1,7 @@
 # Progression design: how players move through activities (owner, 19 Dec 2026)
 
+UPDATE 24 Dec 2026 5:25 pm AEDT (owner: show how many topics are completed at which difficulty; "My stars is good place. Do it"): BUILT (games-web 223051d). My stars (`/trail.html`) opens with a "Progress by difficulty" panel: Easy, Medium, Hard, each with a bar and "N of all topics of the chosen year". Counts real passes in `amc.auto` (all games together), like the medals on the game pages; passing Hard alone does not add to Easy or Medium. Code: `difficultyCounts` in `site/progress.js`.
+
 UPDATE 21 Dec 2026 7:10 pm AEDT (owner: "Stars: should passing Easy, Medium and Hard light the topic star, with I know this shown as a separate Skipped tick? Go ahead"): BUILT AND LIVE in games-web (fd685d2). The topic star (status known, shown "Completed", green) lights when every difficulty the game offers is settled and at least one is passed (`activityMastered` in web_progress_view.dart; stars already earned at hard light on load). "I know this" is a plain tick: status skipped ("Skipped", grey-blue tick), no questions, no star, no achievement, left out of Auto select and the next-topic plan until unticked; a completed topic has no tick. The 5-question check and the "Proved it" achievement are gone. My stars page shows Completed and Skipped.
 
 Status: DESIGN WRITTEN 19 Dec 2026 (AEDT), awaiting owner review. No code, content or app changed. Items marked "proposed, owner to confirm" are the agent's suggestions, not decisions.

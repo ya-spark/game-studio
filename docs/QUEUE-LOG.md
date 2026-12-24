@@ -1,5 +1,9 @@
 # Queue log (dated detail, newest first)
 
+## 24 Dec 2026, 5:25 pm AEDT: My stars shows topics completed by difficulty (owner)
+- games-web 223051d: "Progress by difficulty" panel at the top of `/trail.html`, for the chosen year. Detail: `docs/queue/progression-design.md`.
+- Checks: site node tests and the server test pass; the page script was run in jsdom against the live catalog (Years 7 and 8). No browser check (owner rule).
+
 ## 24 Dec 2026, 3:20 am AEDT: fast start, a game loads one activity first (owner)
 - Detail and sizes: `docs/queue/fast-start.md`. games-web (`year_offers.dart`, `lazy_packs.dart`, `craft_shell.dart`, `fast_start.py`, `precompress.mjs`, `site/warm.js`), here `scripts/serve-static.cjs` (year-long caching of versioned files) and `scripts/deploy-games-web.sh` (copies `warm.js`).
 - Checks: new tests pass (web_lazy_content 10, fast start, warm, server caching). Web tests on the Year 7 and Year 0 to 6 apps: the only failures are the 6 known ones (rotation 1, shell 4, struggle 1), the same without this change. Year 7 and puzzle builds made and served locally over HTTP. No browser check (owner rule).
