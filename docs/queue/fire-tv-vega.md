@@ -1,5 +1,8 @@
 # Fire TV (Vega OS) and Android TV games
 
+- 25 Dec 2026, 1:30 am AEDT, Fire TV: all eight apps are in `ya-spark/games-firestick` (140560b), games from game-factory b6499f9. The Mind
+  and Craft apps are written by `scripts/make_collection.py`. Tests and packed pages pass here; the GitHub build passes (it leaves out the
+  Craft apps, whose questions are in private game-content). Not yet tried on the stick. Next: owner pulls and runs `scripts/build_game.sh all --install`.
 - 25 Dec 2026, 1:07 am AEDT, Android TV: all eight apps are in `ya-spark/games-androidtv` (274843a), generated from game-factory b6499f9
   (`scripts/new_game.py --tv`, shell in `tv/container/`). Each passed its remote-only test. Test APKs build in that repo's
   `build-test-apks` run; not yet tried on a real TV. Nothing goes to Play (release is manual, no secrets set).
