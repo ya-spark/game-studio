@@ -1,5 +1,12 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 1:35 am AEDT: Android phone apps moved to games-phone, 2.0.0
+- Owner: move Block Fall, Block Puzzle and Wingy to `ya-spark/games-phone`, versions 2.x.x, keep every feature, be able to roll back; game code stays central in game-factory.
+- games-phone: the three apps with full history; latest code (game pin 4c07f78, so two-player Block Fall and shared sound are in); adults (not child-directed, PG, advertising ID, consent for all); privacy policy link; store share links; grown-up question removed; version code = run number + 100.
+- game-factory 9865f83: shared release, status, promote and screenshot workflows take `working_directory`; release takes `build_number_offset`.
+- Local checks: analyze clean, tests passed (Block Fall 256, Block Puzzle 195, Wingy 149), safety scripts OK.
+- NOT uploaded: waits for the owner to add secrets to games-phone. Privacy policies in `public/` change at upload time. Old app repos untouched; rollback in games-phone `ROLLBACK.md`.
+
 ## 25 Dec 2026, 1:07 am AEDT: Android TV apps for all eight games
 - game-factory b6499f9: TV remote support in every game the Mind and Craft apps use, TV container, app template, `new_game.py --tv`; shared check and release workflows take `working_directory` (default `.`, phone repos unchanged). games-androidtv 274843a. Detail: `docs/queue/fire-tv-vega.md`.
 - Choice games on all platforms now keep the answered question on screen while the answer is explained (was showing the next one).

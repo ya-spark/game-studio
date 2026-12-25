@@ -2,6 +2,8 @@
 
 `game-studio` is the master repo. The submodules:
 
+- `games-phone/` (private repo `ya-spark/games-phone`: the Android phone apps Block Fall, Block Puzzle and Wingy, 2.x; replaces
+  their `apps/*` repos, which are kept for rollback). `update = none` like the TV repo: `git submodule update --init --checkout games-phone`
 - `game-factory/`
 - `apps/game-block-fall`, `apps/game-block-puzzle`, `apps/game-wingy`
 - the five new apps: `apps/game-craft-preteen` = Craft Scout, `apps/game-craft-lowteen` = Craft Ranger,

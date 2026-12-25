@@ -2,6 +2,10 @@
 
 Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The index there says when to read this file.
 
+## Android phone apps (owner, 2026-12-26)
+- Block Fall, Block Puzzle and Wingy live in `ya-spark/games-phone` (`apps/<name>`), versions 2.x.x; game code stays in game-factory. The old `game-block-fall`, `game-block-puzzle`, `game-wingy` repos are kept unchanged for rollback. This lifts the app pause for these three only.
+- The three apps are for adults (owner, 2026-12-24): not child-directed ads, consent asked of every player; no launch in the EU or UK. The website stays child-safe.
+
 ## Privacy policies
 - Hosted by GitHub Pages from the public repo `ya-spark/public` (source: `ya-spark/public`,
   branch `main`, root). Keep that repo public.

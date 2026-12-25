@@ -38,3 +38,7 @@
 	path = games-androidtv
 	url = https://github.com/ya-spark/games-androidtv.git
 	update = none
+[submodule "games-phone"]
+	path = games-phone
+	url = https://github.com/ya-spark/games-phone.git
+	update = none
