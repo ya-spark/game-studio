@@ -174,13 +174,13 @@ function createApp(cfg) {
       return sendJSON(res, 200, filterPacks(all, q.get('subject'), q.get('year'), q.get('topic'), q.get('q'), q.get('strand'), q.get('outcome')));
     })],
     ['GET', '/packs/:id', guard(false, async (req, res, s, p) => {
-      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (!(await knownPack(p.id))) return fail(res, 404, 'There is no such activity.');
       let d;
-      try { d = await repo.rw.withRead(async () => { const x = model.packDoc(cfg.repoDir, p.id); x.base = repo.tipSHA; return x; }); } catch { return fail(res, 500, 'Cannot read the pack.'); }
+      try { d = await repo.rw.withRead(async () => { const x = model.packDoc(cfg.repoDir, p.id); x.base = repo.tipSHA; return x; }); } catch { return fail(res, 500, 'Cannot read this activity.'); }
       return sendJSON(res, 200, d);
     })],
     ['POST', '/packs/:id/validate', guard(true, async (req, res, s, p) => {
-      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (!(await knownPack(p.id))) return fail(res, 404, 'There is no such activity.');
       const b = await draftBody(req, res);
       if (!b) return undefined;
       const shape = checkItemsShape(b.items);
@@ -190,23 +190,23 @@ function createApp(cfg) {
       return sendJSON(res, 200, { ok: r.errors.length === 0, errors: pubList(r.errors), warnings: pubList(r.warnings), otherErrors: r.otherErrors.length });
     })],
     ['PUT', '/packs/:id', guard(true, async (req, res, s, p) => {
-      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (!(await knownPack(p.id))) return fail(res, 404, 'There is no such activity.');
       const b = await draftBody(req, res);
       if (!b) return undefined;
       if (!validMessage(b.message)) {
-        return sendJSON(res, 422, { errors: pubList([issue('message', 'The commit message needs 3 to 120 characters on one line.', { field: 'message' })]), warnings: [] });
+        return sendJSON(res, 422, { errors: pubList([issue('message', 'The note needs 3 to 120 characters on one line.', { field: 'message' })]), warnings: [] });
       }
       return outcome(res, await save(svc, s.user, p.id, b.base, b.message, b.items));
     })],
     ['GET', '/packs/:id/lesson', guard(false, async (req, res, s, p) => {
-      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (!(await knownPack(p.id))) return fail(res, 404, 'There is no such activity.');
       let d;
       try { d = await repo.rw.withRead(async () => ({ lesson: readLesson(cfg.repoDir, p.id), base: repo.tipSHA })); } catch { return fail(res, 500, 'Cannot read the lesson.'); }
       if (!d.lesson) return sendJSON(res, 404, { error: 'This activity has no lesson.', base: d.base });
       return sendJSON(res, 200, d);
     })],
     ['POST', '/packs/:id/lesson/validate', guard(true, async (req, res, s, p) => {
-      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (!(await knownPack(p.id))) return fail(res, 404, 'There is no such activity.');
       const v = await jsonBody(req, res);
       if (!v) return undefined;
       let r;
@@ -214,12 +214,12 @@ function createApp(cfg) {
       return sendJSON(res, 200, { ok: r.errors.length === 0, errors: pubList(r.errors), warnings: pubList(r.warnings) });
     })],
     ['PUT', '/packs/:id/lesson', guard(true, async (req, res, s, p) => {
-      if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
+      if (!(await knownPack(p.id))) return fail(res, 404, 'There is no such activity.');
       const v = await jsonBody(req, res);
       if (!v) return undefined;
       const message = typeof v.message === 'string' ? v.message : '';
       if (!validMessage(message)) {
-        return sendJSON(res, 422, { errors: pubList([issue('message', 'The commit message needs 3 to 120 characters on one line.', { field: 'message' })]), warnings: [] });
+        return sendJSON(res, 422, { errors: pubList([issue('message', 'The note needs 3 to 120 characters on one line.', { field: 'message' })]), warnings: [] });
       }
       return outcome(res, await saveLesson(svc, s.user, p.id, typeof v.base === 'string' ? v.base : '', message, v.lesson, v.markUpdated === true));
     })],

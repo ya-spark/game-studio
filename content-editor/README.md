@@ -8,11 +8,26 @@ publishing edits work independently. A change here redeploys only the editor (wo
 It is an owner-approved exception to "no application code in game-studio".
 
 ## What it does
-Sign in (one user, one password, checked on the server), browse packs, edit items of all seven types, see the
-checker's errors live, save. A save runs the real checker (`content_cli from-csv`, `gen_skills.py`, `validate`
-over all packs) in a temporary copy; on any error nothing is committed. A good save is one commit to the editor's own working copy of `game-content` on the VPS (never to GitHub) by `Content editor <editor@activemindcraft.com>`, touching only
-`packs/<id>/<id>.{csv,json,ids}` and `skills.yaml`. History shows the last 10 edits; Undo makes a revert commit
-(checked first, history is never rewritten). `*.lesson.json` files are never read as packs and never changed.
+Sign in (one user, one password, checked on the server), then manage all the Maths and English content, Foundation to
+Year 12, in plain language:
+- **Content map:** Subject, Year, Strand, Outcome, Activity, with status (Live, Draft, No questions yet), question counts by
+  difficulty and lesson state. Add, rename, reorder, move and retire strands, outcomes and activities; organise a year into
+  strands; bring retired ones back.
+- **Activities:** new ones start empty and hidden, the first save makes a draft, "Make live" needs 20 questions.
+- **Questions:** all seven types and every column the checker reads (pictures drawn from data, drop-down choices,
+  calculator, trail step, working, tolerance, unit). Add, duplicate, reorder, delete, find, copy or move to another activity.
+  Picture and sound *files* can only be removed, not uploaded.
+- **Lessons:** create, edit (forms for all 21 picture kinds), show or hide, retire.
+- **Settings:** title, activity name, the three trail step names.
+- **Search** across all content, and **History** with undo.
+Not editable: prices and products, permanent ids, legacy keys, versions, subjects and years, the official curriculum
+codes (never read), `catalogue.*`, assets.
+
+Every save runs the real checker (`content_cli`, `gen_skills.py`, `hierarchy_check.py`) on a temporary copy; on any error
+nothing is committed. A good save is one commit in the editor's own working copy of `game-content` on the VPS (never to
+GitHub) by `Content editor <editor@activemindcraft.com>`, limited to the allow list in `lib/paths.js`. Nothing is deleted:
+retired things move to `retired/` and History can undo. New activities live in `staging/`, which neither the games nor the
+website read, until "Make live".
 
 ## Going live: pull and publish (no GitHub token on the VPS)
 The editor never talks to GitHub. Saved edits are commits in its working copy (each has an `Edit-Id:` line); the History
@@ -57,22 +72,28 @@ AMC_AUTH_FILE=/tmp/amc/auth AMC_LOG=/tmp/amc/edits.log AMC_ORIGIN=http://127.0.0
 ```
 
 ## Addresses
-`/editor/` (pack list, filters in `?subject=&year=&topic=&q=`), `/editor/packs/<id>`, `/editor/history`. The server returns the
-same app shell for any extension-less path under `/editor/`; the browser routes (history API). Sign-in shows at the same
-address and the same view opens afterwards (no return parameter). Added 17 Dec 2026, 6:10 pm AEDT.
+`/editor/?subject=maths&year=7` (content map), `/editor/packs/<id>` (questions), `/editor/packs/<id>/lesson`,
+`/editor/packs/<id>/settings`, `/editor/search?q=`, `/editor/history` (`?show=unpublished`). The server returns the same app
+shell for any extension-less path under `/editor/`; the browser routes. Unsaved questions and lessons are kept in the browser
+and brought back after a refresh.
 
-## Lessons, drafts and history (17 Dec 2026, 10:50 pm AEDT)
-Packs with a lesson have a Lesson tab (`/editor/packs/<id>/lesson`): a form for the sections, diagram data as JSON, and "Edit as JSON". Saving runs the same flow as questions (work copy, `validate-lessons`, refused on error, local commit, undo, History). The version rises only when "Mark as updated (shows the dot)" is ticked. Unsaved edits are kept in the browser (localStorage) and restored after a refresh. History links to the pack, pages by 10, and lists the unpublished edits at `/editor/history?show=unpublished`.
+The page is plain scripts in `web/`: `core.js` (shared), `map.js`, `questions.js`, `lesson.js`, `diagrams.js` (picture
+forms), `activity.js`, `pages.js` (search, history), `app.js` (sign-in and addresses).
+
+## Rolling back the editor
+- A new image that is not healthy is replaced by the previous one by `deploy-editor` itself.
+- To go back by choice: `git revert` the editor commits in game-studio, push `main` (runs `deploy-editor`). If saved edits are
+  unpublished, publish them first (the deploy refuses to overwrite them).
+- The data on the VPS (volume with the working copy and published-ids list) keeps the same format, so the previous editor
+  reads it. It does not understand drafts in `staging/` made by this version (it shows them read only) and cannot undo
+  this version's structure changes; `publish-content-edits` works either way.
+- A content change (not code) is undone from History, or with `git revert` in `game-content` and a pin move.
 
 ## Tests
-Browser checks (Playwright Chromium, phone and laptop, deep links, back/forward, unsaved warning):
-`NODE_PATH=$(npm root -g) AMC_TEST_CHECKER=... node test/browser-check.js [screenshot dir]`.
-
-`AMC_TEST_CHECKER=/path/to/content_cli node --test test/*.test.js` (`AMC_TEST_CONTENT` names the game-content checkout the tests copy; default `../game-content`; build the checker with `build-checker.sh`; without
-`AMC_TEST_CHECKER` the tests that need it are skipped; they also need `git` and `python3` with PyYAML). Tests use a
-throwaway bare repo cloned from the local checkout, never GitHub. They cover: all 160 packs write back byte for
-byte, every item re-encodes to its CSV cells, a no-change save is an empty diff, login lockout (per address and
-overall), CSRF, origin, path checks, the allow list, save, refused bad saves, id stability, new items, history,
-undo, conflicts (same pack: 409; other pack: saved), a lesson file next to a pack, no remote and no token, the unpublished
-list, export, `git am` on a clone, mark-published, the deploy sync (refuses with unpublished edits), `check-tree`, the password
-hash (also one made by the earlier Go program) and `hash-password`.
+`AMC_TEST_CHECKER=/path/to/content_cli AMC_TEST_CONTENT=../game-content node --test test/*.test.js` (build the checker with
+`build-checker.sh`; without it the tests that need it are skipped; they also need `git` and `python3` with PyYAML; about
+4 minutes). Tests use a throwaway bare repo cloned from the local checkout, never GitHub. `intact.test.js` saves every
+pack, lesson and yaml file unchanged and expects an empty diff; `structure.test.js` covers the content map changes and
+publishing (`git am`, `check-tree`); `web.test.js` runs the page in node against the server (a small stand-in DOM, so it
+checks behaviour, not looks). `test/browser-check.js` still targets the old screens and needs rewriting before use
+(owner's rule: no browser checks).

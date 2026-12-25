@@ -3,6 +3,20 @@
 Drafted 16 Dec 2026, 6:06 pm AEDT. Reworked to pull-and-publish 17 Dec 2026, 5:10 pm AEDT (owner, in chat: "Yes, rework the editor now"):
 the VPS holds no GitHub token. Editor code moved to `content-editor/` in game-studio, apart from the content, 17 Dec 2026, 5:15 pm AEDT (owner, in chat: "Create a folder in games studio for now"; "I wanted editor code and content separated so that the deploy, push pull works independently"). Sections 1, 3.7, 3.8, 4, 5, 6, 7, 8 and 12 below describe that design. Source of truth for the owner's words: `docs/queue/AMC-content-editor.md`.
 
+## 0. Version 2: the whole content (26 Dec 2026; owner: "see the entire content, modify, edit, and all")
+This section replaces what sections 1, 3, 4 and 7 say about scope; the rest still holds. Screens and limits are listed in
+`content-editor/README.md`.
+- **Scope:** the editor now changes `hierarchy.yaml`, `topics.yaml`, `skill_names.yaml`, `skills.yaml`, the year tables in
+  `docs/hierarchy/`, and pack and lesson files under `packs/`, `staging/` and `retired/` (allow list `lib/paths.js`).
+- **Ids never change or get reused.** Editing a prompt now keeps the question's id (`.ids` is rewritten before `from-csv`),
+  so learners keep their progress. Deleted ids stay retired. Legacy keys and product ids are read only.
+- **Going live is deliberate:** a new activity is `not built`, then a draft in `staging/y<year>/` (status `draft`); "Make
+  live" (20 questions or more) moves it to `packs/` and lists it in `topics.yaml`. New lessons start `hidden`.
+- **Retiring** moves files to `retired/` and hierarchy entries to a `retired:` section; History undoes.
+- **API added:** `GET /map`, `GET /search?q&subject&year`, `POST /structure {base, op, params}` (ops in `lib/structure.js`).
+- **Known limit (games-web):** `merge_game_content.py` replaces a copy bundled in an app only when the question count
+  differs, so a wording change (or a retirement) of an app-bundled set may not reach the web games.
+
 ## 1. Goal
 A web page where one person browses every Maths and English pack, edits items, sees the checker's
 errors, and saves. A save is checked, then committed to the editor's own working copy of `game-content` on the VPS

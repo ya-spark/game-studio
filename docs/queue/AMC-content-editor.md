@@ -1,6 +1,7 @@
 # Content editor at activemindcraft.com/editor
 
 - Status: REWORKED TO PULL-AND-PUBLISH 17 Dec 2026, 5:10 pm AEDT (owner, in chat: "Yes, rework the editor now"). Built, tested locally, not deployed: owner does the steps in `docs/queue/editor-setup-checklist.md`. (First Go build: game-content `34421ef`, 16 Dec 11:21 pm AEDT; Node and Docker rewrite 17 Dec 12:20 am AEDT.)
+- Version 2 (26 Dec 2026, AEDT): the editor manages all content (map, structure, drafts and go-live, all question fields, lessons, search). Built and tested with node on branch `claude/project-thread-in3svk`; not pushed to `main`, not deployed. Next: UI review, then push to `main` (deploys the editor).
 - Owner request (16 Dec 2026, in session): "I want an interface to see the content, modify it. It will be hosted as activemindcraft.com/editor. There a person can see the content and edit it as needed."
 - Spec: docs/specs/content-editor.md, drafted 16 Dec 2026, 6:06 pm AEDT.
 - Next step: owner runs the deploy-editor workflow, makes `/etc/amc/auth` (hash-password in a container), adds the Caddy route, runs the workflow again; later runs publish-content-edits to make saved edits live.

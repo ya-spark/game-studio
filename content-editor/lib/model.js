@@ -11,6 +11,7 @@ const SUBJECTS = ['maths', 'english'];
 const YEARS = Array.from({ length: 13 }, (_, i) => i);
 const MIN_QUESTIONS = 20;
 const read = (root, f, dflt = '') => { try { return fs.readFileSync(path.join(root, f), 'utf8'); } catch { return dflt; } };
+const where = (subject, year) => `${Number(year) === 0 ? 'Foundation' : 'Year ' + year} ${subject.charAt(0).toUpperCase() + subject.slice(1)}`;
 const json = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
 
 function readHier(root) {
@@ -108,14 +109,14 @@ function retiredList(root, h) {
       const p = [...h.outcomes.entries()].find(([oid]) => oid === f.was_outcome)?.[1];
       if (f.pack && f.pack !== 'null') known.add(f.pack);
       out.push({ kind: 'activity', id, name: f.name, context: p ? p.name : '', restorable: true });
-    } else if (id.startsWith('out_')) out.push({ kind: 'outcome', id, name: f.name, context: `${f.subject} year ${f.year}`, restorable: true });
-    else if (id.startsWith('str_')) out.push({ kind: 'strand', id, name: f.name, context: f.subject, restorable: true });
-    else { known.add(id.slice(6)); out.push({ kind: 'topic', id: id.slice(6), name: f.name, context: `${f.subject} year ${f.year}`, restorable: true }); }
+    } else if (id.startsWith('out_')) out.push({ kind: 'outcome', id, name: f.name, context: where(f.subject, f.year), restorable: true });
+    else if (id.startsWith('str_')) out.push({ kind: 'strand', id, name: f.name, context: f.subject === 'english' ? 'English' : 'Maths', restorable: true });
+    else { known.add(id.slice(6)); out.push({ kind: 'topic', id: id.slice(6), name: f.name, context: where(f.subject, f.year), restorable: true }); }
   }
   for (const p of allPacks(root, true)) {
     if (p.where !== 'retired' || known.has(p.id)) continue;
     const i = packInfo(root, p);
-    if (i) out.push({ kind: 'topic', id: p.id, name: i.title, context: `${i.subject} year ${i.year}`, restorable: false });
+    if (i) out.push({ kind: 'topic', id: p.id, name: i.title, context: where(i.subject, i.year), restorable: false });
   }
   return out;
 }

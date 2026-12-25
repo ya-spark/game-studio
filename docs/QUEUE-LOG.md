@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 3:35 am AEDT: content editor version 2 (branch only, not deployed)
+- `content-editor/` now manages all content: map, strands/outcomes/activities, drafts in `staging/` with "Make live", all question fields, lessons, search, history. Branch `claude/project-thread-in3svk`; not on `main`.
+- Found: games-web `merge_game_content.py` replaces an app-bundled set only when the item count differs, so wording edits or retirements of bundled sets may not reach web games. Not changed.
+- No browser check (owner's rule). `test/browser-check.js` is out of date.
+
 ## 26 Dec 2026, 3:05 am AEDT: Exam desk own look (look-alike risk)
 - Owner: similarity check on Door runner (low risk) and Exam desk (low to medium), then "Make those changes". Plum theme and tile art instead of deep blue; end page wording changed ("That was the last question.", "Your answers so far", "Not opened"). No NAPLAN name found in game-factory or games-web.
 - game-factory 19c20ee, games-web f0e56c4. Checks: exam_desk analyze clean, format applied, 48 tests passed. No browser check (owner rule). Roll back: revert the two commits and move the pins.
