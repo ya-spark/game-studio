@@ -4,6 +4,8 @@ Verbatim archive from `docs/DECISIONS.md` (split 2026-11-21 to save tokens). The
 
 ## Android phone apps (owner, 2026-12-26)
 - Block Fall, Block Puzzle and Wingy live in `ya-spark/games-phone` (`apps/<name>`), versions 2.x.x; game code stays in game-factory. The old `game-block-fall`, `game-block-puzzle`, `game-wingy` repos are kept unchanged for rollback. This lifts the app pause for these three only.
+- Screens are shared, never copied per app (owner, 2026-12-26): one family for the three games and the Mind apps (`game-factory/phone/shell`), one for the Craft apps; themes (background, fonts) follow the age group.
+- Mind apps move to the Block Fall style screens without the parent area or child profiles (owner card, 2026-12-26).
 - The three apps are for adults (owner, 2026-12-24): not child-directed ads, consent asked of every player; no launch in the EU or UK. The website stays child-safe.
 
 ## Privacy policies
