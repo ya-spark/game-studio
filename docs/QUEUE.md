@@ -25,7 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
-| [Android phone apps 2.0.0 (games-phone)](queue/games-phone.md) | All 8 apps in at 2.0.0 | Mind screens; owner adds secrets |
+| [Android phone apps 2.0.0 (games-phone)](queue/games-phone.md) | All 8 apps ready at 2.0.0 | Owner adds secrets, phone test |
 | [Fire TV (Vega OS) games, then Android TV](queue/fire-tv-vega.md) | 8 apps pushed on both, 25 Dec 1:30 am AEDT | Owner tries TV builds |
 | [Public site and child-safe ads](queue/web-ads-landing.md) | Ads on 24 Dec 7:55 pm AEDT | Owner: AdSense approval, Auto ads off |
 | [Exam desk: exam-style practice test, Year 7](queue/exam-desk.md) | DEV; Practice, Revise, Timed flows pushed 23 Dec AEDT | Owner tries with ?show=dev |

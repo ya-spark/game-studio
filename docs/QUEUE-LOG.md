@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 2:28 am AEDT: Mind home screen
+- games-phone: `mind_1`, `mind_9` open on a home like the other apps (`phone_shell` 806c7ab): title, coins, Play (the games), Daily reward, Challenges, shop and settings buttons; replaces the bottom tab bar. Daily reward and More games use the shared pages; settings, shop and challenges keep their Mind content. Tests 480 and 386 passed. Not checked on a phone.
+
 ## 26 Dec 2026, 2:20 am AEDT: Mind apps in games-phone
 - games-phone 9005aed: `mind_1`, `mind_9` at 2.0.0 with full history; adults: no grown-up step, advertising ID allowed. Tests 480 and 385 passed, safety scripts OK. Website Mind unchanged.
 
