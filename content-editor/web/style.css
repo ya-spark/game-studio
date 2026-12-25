@@ -1,13 +1,13 @@
 :root {
   --bg: #f4f6f9; --panel: #ffffff; --ink: #1c2430; --muted: #5b6676; --line: #d9dfe8;
-  --accent: #2b6cb0; --accent-ink: #ffffff; --accent-soft: #e6f0fb;
-  --err: #b42318; --err-soft: #fde8e6; --warn: #8a5a00; --warn-soft: #fff4d6; --ok: #1a7f4b; --ok-soft: #e1f5ea;
+  --accent: #2b6cb0; --accent-ink: #ffffff; --accent-soft: #e6f0fb; --field-line: #7d8798;
+  --err: #b42318; --err-soft: #fde8e6; --warn: #8a5a00; --warn-soft: #fff4d6; --ok: #17734a; --ok-soft: #e1f5ea;
   --radius: 10px; --gutter: 16px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #12161c; --panel: #1b212a; --ink: #e8ecf2; --muted: #9aa5b5; --line: #323b48;
-    --accent: #6aa8ee; --accent-ink: #0c1420; --accent-soft: #1d2d44;
+    --accent: #6aa8ee; --accent-ink: #0c1420; --accent-soft: #1d2d44; --field-line: #6b7788;
     --err: #ff8a80; --err-soft: #3b1e1c; --warn: #f2c261; --warn-soft: #3a2f14; --ok: #66d19a; --ok-soft: #173325;
   }
 }
@@ -41,7 +41,7 @@ a { color: var(--accent); }
 .card h1 { font-size: 1.3rem; margin-bottom: 4px; }
 .card p.sub { margin: 0 0 16px; color: var(--muted); }
 label.field { display: block; margin: 12px 0 0; font-weight: 600; font-size: .92rem; }
-label.field input, label.field select, label.field textarea, .inp { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+label.field input, label.field select, label.field textarea, .inp { display: block; width: 100%; margin-top: 4px; padding: 9px 10px; border: 1px solid var(--field-line); border-radius: 8px; background: var(--bg); }
 .msg { margin: 12px 0 0; padding: 9px 12px; border-radius: 8px; background: var(--err-soft); color: var(--err); font-size: .95rem; }
 .msg.ok { background: var(--ok-soft); color: var(--ok); }
 .msg.warn { background: var(--warn-soft); color: var(--warn); }
@@ -292,7 +292,10 @@ nav.pager { display: flex; justify-content: space-between; align-items: center; 
   .top h1 { flex: 1 1 auto; }
   .topnav { width: 100%; }
   .topnav .btn { flex: 1; }
-  .banner { top: 0; position: static; }
+  /* on a phone the top bar scrolls away and the Save bar stays instead */
+  .top { position: static; }
+  .banner { top: 0; position: sticky; padding: 8px; gap: 6px 10px; }
+  .banner .grow { min-width: 0; }
   .years { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
   .year { flex: none; }
   .diffs { display: none; }
@@ -300,4 +303,34 @@ nav.pager { display: flex; justify-content: space-between; align-items: center; 
   .result .chip { grid-row: auto; justify-self: start; }
   .line .tag { display: none; }
   .dform .li.wraprow .field { min-width: 40%; }
+}
+
+/* long words and names never push the page sideways */
+h2, h3, h4, p, .msg, .where, .modal, .toast, .crumbs li { overflow-wrap: anywhere; }
+.shead h3, .ohead h4 { min-width: 0; }
+input[type=radio], input[type=checkbox] { flex: none; width: 18px; height: 18px; }
+label.field input[type=checkbox] { width: 18px; }
+.howto { margin: 0 0 12px; font-size: .92rem; }
+.howto summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.howto ol { margin: 8px 0 0; padding-left: 20px; }
+.howto li { margin-bottom: 4px; }
+.act.flash { animation: flash 1.6s; }
+.chiplabel { font-size: .8rem; color: var(--muted); align-self: center; }
+.toast .linkbtn { margin-left: 12px; font-weight: 700; }
+.editor .ed-errs { margin-bottom: 4px; }
+.editor [data-field].bad > input, .editor [data-field].bad > textarea, .editor [data-field].bad > select, .editor [data-field].bad .inp { border-color: var(--err); box-shadow: 0 0 0 1px var(--err); }
+.editor [data-field].bad, .editor details[data-field].bad summary { color: var(--err); }
+.editor [data-field].bad input, .editor [data-field].bad textarea, .editor [data-field].bad select { color: var(--ink); }
+.items > li.shown { border-bottom: 1px solid var(--line); margin: 0; }
+.topadd { margin: 0 0 10px; }
+.modal textarea.raw { border: 1px solid var(--field-line); border-radius: 8px; background: var(--bg); padding: 8px; }
+.item, .act { scroll-margin: 130px 0 90px; }
+@media (max-width: 700px) {
+  /* big enough to press with a thumb */
+  .btn, .btn.small { min-height: 40px; }
+  .line .acts .btn.icon, .btn.icon { min-width: 40px; min-height: 40px; }
+  .stat { min-height: 36px; }
+  .tab { min-height: 40px; }
+  .line .txt { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  input, select, textarea { font-size: 16px; }
 }

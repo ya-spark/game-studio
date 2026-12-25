@@ -2,7 +2,7 @@
 "use strict";
 (function () {
   const AMC = window.AMC;
-  const { S, h, api, clone, strip, same, cut, plural, uid, fid, confirmBox, toast, aedt, draftDrop } = AMC;
+  const { S, h, api, clone, strip, same, cut, plural, uid, fid, confirmBox, toast, aedt, draftDrop, plain, readable, fingerprint } = AMC;
 
   const LK = { title: [3, 60], summary: [10, 120], heading: [3, 50], para: [20, 320], pmax: 4, step: [5, 200], smin: 2, smax: 6, problem: [5, 160], answer: [1, 40], tip: [10, 200], terms: 4, term: [2, 30], meaning: [5, 100] };
   const SEC_NAMES = { explain: "Explanation", example: "Worked example", tip: "Tip", try: "Try it" };
@@ -10,20 +10,24 @@
 
   const shapeOK = (l) => !!l && typeof l === "object" && !Array.isArray(l) && Array.isArray(l.sections) && l.sections.every((x) => x && typeof x === "object" && SEC_NAMES[x.type]);
   const withUids = (l) => { const c = clone(l); c.sections.forEach((x) => { x._uid = uid(); }); return c; };
-  const lDirty = () => !!(S.lesson && S.pack && S.lesson.id === S.pack.id && S.lesson.cur && (!S.lesson.orig || !same(strip(S.lesson.cur), S.lesson.orig)));
+  const rawChanged = () => S.lraw !== null && !!S.lesson && !!S.lesson.cur && S.lraw !== JSON.stringify(strip(S.lesson.cur), null, 2);
+  const lDirty = () => !!(S.lesson && S.pack && S.lesson.id === S.pack.id && S.lesson.cur && (rawChanged() || !S.lesson.orig || !same(strip(S.lesson.cur), S.lesson.orig)));
   const hasBadData = () => !!S.lesson && !!S.lesson.cur && S.lesson.cur.sections.some((x) => (x.diagram && x.diagram._bad) || (x.steps || []).some((st) => st.diagram && st.diagram._bad));
   const secText = (x) => (x.type === "explain" || x.type === "example" ? x.heading || x.problem || "" : x.text || "");
-  const errsFor = (i) => S.lval.errors.filter((e) => e.item === i + 1).map((e) => h("div", {}, e.message));
+  const errsFor = (i) => S.lval.errors.filter((e) => e.item === i + 1).map((e) => h("div", {}, plain(e.message)));
 
   // data: {lesson, base}; lesson null when the activity has none yet
   function load(id, data) {
-    S.lesson = { id, base: data.base, orig: data.lesson ? clone(data.lesson) : null, cur: data.lesson ? withUids(data.lesson) : null, restored: null };
+    S.lesson = { id, base: data.base, mark: { base: data.base, h: fingerprint(data.lesson) }, orig: data.lesson ? clone(data.lesson) : null, cur: data.lesson ? withUids(data.lesson) : null, restored: null };
     S.lval = { state: "idle", errors: [], warnings: [] };
     S.lopen = null; S.lraw = null; S.rawErr = ""; S.issuesOpen = false;
     const d = AMC.draftGet("l", id);
     if (d && shapeOK(d.lesson) && !(S.lesson.orig && same(d.lesson, S.lesson.orig))) {
       S.lesson.cur = withUids(d.lesson);
-      S.lesson.restored = { at: d.at, stale: d.base !== data.base };
+      const stale = d.h ? d.h !== S.lesson.mark.h : d.base !== data.base;
+      // as for questions: keep the old starting point, so the server refuses to overwrite a newer lesson
+      if (stale && d.base) { S.lesson.base = d.base; S.lesson.mark = { base: d.base, h: d.h }; }
+      S.lesson.restored = { at: d.at, stale };
     } else if (d) draftDrop("l", id);
   }
   // fetches the lesson of the open activity; returns an error text
@@ -46,6 +50,7 @@
   }
 
   function changed(rebuild) {
+    AMC.draftSoon();
     validateSoon(600);
     if (rebuild) { AMC.render(); return; }
     soft();
@@ -67,7 +72,7 @@
       if (box) box.replaceChildren(...errsFor(i));
     });
     const he = $("lesson-errs");
-    if (he) he.replaceChildren(...S.lval.errors.filter((e) => !e.item).map((e) => h("div", {}, e.message)));
+    if (he) he.replaceChildren(...S.lval.errors.filter((e) => !e.item).map((e) => h("div", {}, plain(e.message))));
   }
   function validateSoon(ms) {
     clearTimeout(S.lvalTimer);
@@ -96,25 +101,36 @@
     else state = h("span", { class: "state ok" }, "No errors");
     const discard = h("button", { class: "btn", type: "button", disabled: !dirty, onclick: async () => {
       if (!(await confirmBox("Discard your changes?", "Your unsaved changes to this lesson will be lost.", "Discard", true))) return;
-      S.lesson.cur = S.lesson.orig ? withUids(S.lesson.orig) : null;
-      S.lesson.restored = null; S.lraw = null; S.lopen = null; draftDrop("l", S.lesson.id); validateSoon(0); AMC.render();
+      draftDrop("l", S.lesson.id);
+      if (S.lesson.restored && S.lesson.restored.stale) await open();
+      else { S.lesson.cur = S.lesson.orig ? withUids(S.lesson.orig) : null; S.lesson.restored = null; S.lraw = null; S.lopen = null; }
+      validateSoon(0); AMC.render();
     } }, "Discard");
     const out = [h("div", { class: "banner" },
       h("span", { class: "state" + (dirty ? " dirty" : "") }, dirty ? "Unsaved changes" : "All saved"), state, h("span", { class: "grow" }), discard,
       h("button", { class: "btn primary", type: "button", id: "save", disabled: !dirty || nerr > 0 || v.state === "checking" || S.lraw !== null, title: S.lraw !== null ? "Apply or close the raw data first" : null, onclick: openSave }, "Save"))];
     if (S.lesson.restored && dirty) out.push(h("p", { class: "msg warn", id: "restored" }, "Unsaved changes from " + aedt(S.lesson.restored.at) + " were brought back. ",
-      S.lesson.restored.stale ? "Someone has saved since, so saving may ask you to reload. " : "", h("button", { class: "linkbtn", type: "button", onclick: () => discard.click() }, "Discard them")));
+      S.lesson.restored.stale ? "Someone else has saved this lesson since, so saving will be refused to protect their work. " : "",
+      S.lesson.restored.stale ? [h("button", { class: "linkbtn", type: "button", onclick: () => AMC.conflictDialog("this lesson", readable(strip(S.lesson.cur)), discardAndReload) }, "Copy my work"), " · "] : null, h("button", { class: "linkbtn", type: "button", onclick: () => discard.click() }, "Discard them")));
     return out;
   }
+
+  const discardAndReload = async () => { draftDrop("l", S.pack.id); await open(); AMC.render(); validateSoon(0); };
 
   // ---------- show, hide, retire ----------
   const isHidden = () => S.lesson.cur.hidden === true;
   function visibility() {
-    const c = S.lesson.cur;
-    return h("div", { class: "statusbox " + (isHidden() ? "draft" : "live") },
-      h("div", {}, h("strong", {}, isHidden() ? "Students cannot see this lesson" : "Students can see this lesson"),
-        h("p", { class: "hint" }, isHidden() ? "Turn this on when the lesson is ready. It takes effect after you save and the owner publishes." : "Turn this off to take the lesson away from students without losing it.")),
+    const c = S.lesson.cur, draft = S.pack.staged;
+    return h("div", { class: "statusbox " + (isHidden() || draft ? "draft" : "live") },
+      h("div", {}, h("strong", {}, isHidden() ? "Students cannot see this lesson" : draft ? "Students cannot see this lesson yet: the activity is a draft" : "Students can see this lesson"),
+        h("p", { class: "hint" }, isHidden() ? "Turn this on when the lesson is ready. It takes effect after you save and the owner publishes." : draft ? "It will show once the activity is live." : "Turn this off to take the lesson away from students without losing it. Changes reach students after the owner publishes.")),
       h("label", { class: "check" }, h("input", { type: "checkbox", checked: !isHidden(), onchange: (e) => { if (e.target.checked) delete c.hidden; else c.hidden = true; changed(true); } }), "Show to students"));
+  }
+  // Loads the saved lesson again. Unsaved questions are never replaced by reloading the activity.
+  async function afterChange() {
+    await AMC.refreshUnpublished();
+    if (!Q().qDirty()) await Q().reload();
+    await open();
   }
   async function retire() {
     if (lDirty()) { AMC.note("Save first", "Save or discard your changes to the lesson, then retire it."); return; }
@@ -122,8 +138,7 @@
     const r = await AMC.map.change("removeLesson", { pack: S.pack.id }, { base: S.lesson.base });
     if (r.error) { AMC.note("That did not work", r.error); return; }
     draftDrop("l", S.pack.id);
-    await Q().reload();
-    await open();
+    await afterChange();
     AMC.render();
     toast("The lesson was retired.");
   }
@@ -152,12 +167,12 @@
       Q().txt(c, "summary", "Summary (one or two sentences)", LK.summary[1], { area: true }),
       h("label", { class: "field", for: id }, "Reading time (minutes)",
         h("select", { id, class: "inp", onchange: (e) => { c.readMinutes = Number(e.target.value); changed(false); } }, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((m) => h("option", { value: m, selected: Number(c.readMinutes) === m }, m)))),
-      h("div", { id: "lesson-errs", class: "msg", role: "status" }, S.lval.errors.filter((e) => !e.item).map((e) => h("div", {}, e.message))),
+      h("div", { id: "lesson-errs", class: "msg", role: "status" }, S.lval.errors.filter((e) => !e.item).map((e) => h("div", {}, plain(e.message)))),
       h("p", { class: "hint" }, "Australian English. Write *bold* for key words and {3/4} for a stacked fraction. No web links. The maths in a lesson is not checked for you, so read it carefully."));
   }
   function rawEditor() {
     const ta = h("textarea", { class: "raw", id: "rawjson", "aria-label": "The lesson as raw text", spellcheck: "false", value: S.lraw });
-    ta.addEventListener("input", () => { S.lraw = ta.value; });
+    ta.addEventListener("input", () => { S.lraw = ta.value; AMC.activity.refreshTabs(); });
     const apply = () => {
       let v;
       try { v = JSON.parse(S.lraw); } catch (e) { S.rawErr = "This cannot be read: " + e.message; AMC.render(); return; }
@@ -168,7 +183,10 @@
     return h("div", { class: "editor" },
       h("p", { class: "hint" }, "The whole lesson as raw data, for anything the form does not cover. You normally do not need this."),
       ta, h("p", { class: "msg" + (S.rawErr ? "" : " hidden"), role: "alert" }, S.rawErr || ""),
-      h("div", { class: "btns" }, h("button", { class: "btn", type: "button", onclick: () => { S.lraw = null; S.rawErr = ""; AMC.render(); } }, "Close without applying"), h("button", { class: "btn primary", type: "button", onclick: apply }, "Apply to the form")));
+      h("div", { class: "btns" }, h("button", { class: "btn", type: "button", onclick: async () => {
+        if (rawChanged() && !(await confirmBox("Close without applying?", "What you typed in the raw text is thrown away.", "Throw away", true))) return;
+        S.lraw = null; S.rawErr = ""; AMC.render();
+      } }, "Close without applying"), h("button", { class: "btn primary", type: "button", onclick: apply }, "Apply to the form")));
   }
 
   function sectionRow(sec, i) {
@@ -229,7 +247,7 @@
         h("select", { id, class: "inp", onchange: (e) => { sec.count = Number(e.target.value); changed(false); } }, [3, 4, 5, 6, 7, 8].map((n) => h("option", { value: n, selected: Number(sec.count || 5) === n }, n)))));
       kids.push(h("p", { class: "hint" }, "“Try it” is always the last section. It leads to the questions."));
     }
-    kids.push(h("div", { class: "ed-errs msg", role: "status" }, errsFor(idx)));
+    kids.unshift(h("div", { class: "ed-errs msg", role: "status" }, errsFor(idx)));
     return h("div", { class: "editor" }, kids);
   }
   function paragraphs(sec) {
@@ -292,13 +310,15 @@
       send: (message) => api("PUT", "/packs/" + encodeURIComponent(S.lesson.id) + "/lesson", { base: S.lesson.base, message, lesson: strip(S.lesson.cur), markUpdated: mark.checked }),
       done: async (d) => {
         draftDrop("l", S.pack.id);
-        await Q().reload();
-        await open();
-        AMC.render(); validateSoon(0); AMC.refreshUnpublished();
-        toast(d.noChange ? "Nothing had changed." : "Lesson saved.");
+        const at = S.lesson.cur.sections.findIndex((x) => x._uid === S.lopen);
+        await afterChange();
+        const again = at >= 0 && S.lesson.cur ? S.lesson.cur.sections[at] : null;
+        S.lopen = again ? again._uid : null;
+        AMC.render(); validateSoon(0);
+        toast(d.noChange ? "Nothing had changed." : "Lesson saved. Students see it after the owner publishes.");
       },
-      invalid: (d) => { S.lval = { state: "bad", errors: d.errors || [], warnings: d.warnings || [] }; AMC.render(); },
-      conflict: () => AMC.conflictDialog("this lesson", JSON.stringify(strip(S.lesson.cur), null, 1), async () => { draftDrop("l", S.pack.id); await open(); AMC.render(); validateSoon(0); }),
+      invalid: (d) => { S.lval = { state: "bad", errors: d.errors || [], warnings: d.warnings || [] }; S.issuesOpen = true; AMC.render(); toast("Not saved. Fix the errors shown first."); },
+      conflict: () => AMC.conflictDialog("this lesson", readable(strip(S.lesson.cur)), discardAndReload),
     });
   }
 

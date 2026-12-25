@@ -29,6 +29,10 @@ GitHub) by `Content editor <editor@activemindcraft.com>`, limited to the allow l
 retired things move to `retired/` and History can undo. New activities live in `staging/`, which neither the games nor the
 website read, until "Make live".
 
+Unsaved work is kept in the browser. If somebody else saved the same activity or lesson since, the kept work is shown with
+a warning and saving it is refused (409), so it never replaces theirs; "Copy my changes" gives it as readable text.
+An activity with saved but unpublished changes says so on its page and on the content map. Ctrl+S (Cmd+S) saves.
+
 ## Going live: pull and publish (no GitHub token on the VPS)
 The editor never talks to GitHub. Saved edits are commits in its working copy (each has an `Edit-Id:` line); the History
 page marks them Published or Not published.

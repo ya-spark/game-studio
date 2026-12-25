@@ -92,6 +92,11 @@ withEnv('page: map, new activity, first question, lesson, settings, search, hist
     const answers = page.$$('.item.open input').filter((i) => /^Answer \d/.test(i.attrs['aria-label'] || '') && i.attrs.type !== 'radio');
     for (let i = 0; i < 4; i++) await answers[i].type(String(5 + i));
     await page.field('Explanation').type('Count on from 2.');
+    // no answer is marked as correct until the editor marks one
+    assert.strictEqual(S.items[0].correct, null);
+    await page.waitFor(() => page.text().includes('Mark which answer is correct.'), 'the missing mark');
+    assert.ok(page.doc.getElementById('save').disabled);
+    await page.$$('.item.open input[type="radio"]')[0].dispatch('change');
     await saveDialog(page);
     await page.waitFor(() => page.text().includes('Draft: students cannot see it'), 'the draft');
     assert.ok(fs.existsSync(path.join(e.cfg.repoDir, 'staging', 'y12', id, id + '.json')));
@@ -177,6 +182,101 @@ withEnv('page: an existing activity can be edited, duplicated, copied and reorde
     await page.field('Step 1').type('Warm up');
     await page.find('button', 'Save settings').click();
     await page.waitFor(() => page.text().includes('These names were chosen'), 'the step names');
+    assert.deepStrictEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+const fill = async (page, id) => { await page.AMC.nav('/editor/packs/' + id); };
+
+withEnv('page: kept edits never silently replace what someone else saved since', async (e) => {
+  const page = await signIn(e);
+  try {
+    const { AMC } = page;
+    const S = AMC.S;
+    const id = 'maths_7_act_0004';
+    await fill(page, id);
+    const n = S.items.length;
+    S.open = S.items[0]._uid; AMC.render();
+    await page.doc.querySelector('.item.open textarea').type('My own wording of this question?');
+    await AMC.draftNow();
+    // someone else saves a change to the same activity
+    await e.login();
+    const [items, base] = await e.pack(id);
+    items[1].explanation = 'Changed by somebody else.';
+    const r = await e.do('PUT', '/packs/' + id, { base, message: 'Another editor', items });
+    assert.strictEqual(r.code, 200, JSON.stringify(r.m));
+    // the page is opened again: the kept edits come back with a warning, and saving them is refused
+    S.pack = null;
+    await AMC.nav('/editor/history');
+    await fill(page, id);
+    assert.ok(S.restored && S.restored.stale);
+    assert.strictEqual(S.pack.base, base);
+    assert.ok(page.text().includes('saving will be refused'));
+    await saveDialog(page);
+    await page.waitFor(() => page.text().includes('Someone else saved first'), 'the refusal');
+    assert.ok(page.doc.querySelector('.modal textarea').value.includes('My own wording'));
+    await page.find('.modal button', 'Load the newest version').click();
+    await page.waitFor(() => !S.restored && S.items.length === n, 'the newest version');
+    assert.strictEqual(S.items[1].explanation, 'Changed by somebody else.');
+    assert.deepStrictEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+withEnv('page: sorting groups and gaps keep what belongs to them while being typed; deleting can be undone', async (e) => {
+  const page = await signIn(e);
+  try {
+    const { AMC } = page;
+    const S = AMC.S;
+    await fill(page, 'maths_7_act_0004');
+    const sel = page.$$('select').filter((x) => x.attrs['aria-label'] === 'Type of the new question').pop();
+    await sel.choose('category');
+    await page.find('button', '+ Add question').click();
+    const it = S.items[S.items.length - 1];
+    Object.assign(it, { categories: ['Mammals', 'Mammal'], items: [{ text: 'dog', category: 'Mammals' }, { text: 'cat', category: 'Mammal' }, { text: 'ant', category: '' }] });
+    it.categories[1] = 'Birds'; it.items[1].category = 'Birds'; AMC.render();
+    const group = () => page.$$('.item.open input').find((i) => i.attrs['aria-label'] === 'Group 2');
+    await group().type('Mammals'); // for a moment both groups have the same name
+    await group().type('Mammals2');
+    assert.deepStrictEqual(Array.from(it.items, (x) => x.category), ['Mammals', 'Mammals2', '']);
+
+    await page.$$('select').filter((x) => x.attrs['aria-label'] === 'Type of the new question').pop().choose('cloze');
+    await page.find('button', '+ Add question').click();
+    const gap = () => page.doc.querySelector('.item.open textarea.gaptext');
+    await gap().type('A {{1}} sentence');
+    await page.$$('.item.open input').find((i) => i.attrs['aria-label'] === 'Words accepted in gap 1').type('short, small');
+    await gap().type('A {1}} sentence');
+    await gap().type('A {{1}} sentence');
+    assert.deepStrictEqual(Array.from(S.items[S.items.length - 1].gaps[1]), ['short', 'small']);
+
+    const n = S.items.length;
+    await page.$$('.item.open button.more')[0].click();
+    await page.find('.modal button', 'Delete question').click();
+    await page.find('.modal button', 'Delete').click();
+    assert.strictEqual(S.items.length, n - 1);
+    await page.find('.toast button', 'Undo').click();
+    assert.strictEqual(S.items.length, n);
+    assert.deepStrictEqual(page.errors, []);
+  } finally { page.close(); }
+});
+
+withEnv('page: saved is not shown as live before it is published', async (e) => {
+  const page = await signIn(e);
+  try {
+    const { AMC } = page;
+    const S = AMC.S;
+    await fill(page, 'maths_7_act_0004');
+    assert.ok(page.text().includes('Students can play this activity'));
+    S.open = S.items[0]._uid; AMC.render();
+    await page.field('Explanation').type('A clearer explanation.');
+    await saveDialog(page);
+    await page.waitFor(() => page.text().includes('Live, with saved changes students do not see yet'), 'the waiting status');
+    assert.ok(S.open, 'the question that was open stays open');
+    await openMap(page, 'maths', 7);
+    assert.ok(page.text().includes('Changes not published'));
+    // signed in again in another tab: this one carries on
+    AMC.S.csrf = 'old';
+    const r = await AMC.api('POST', '/packs/maths_7_act_0004/validate', { items: [] });
+    assert.strictEqual(r.status, 200);
     assert.deepStrictEqual(page.errors, []);
   } finally { page.close(); }
 });

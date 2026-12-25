@@ -61,9 +61,11 @@
     S.hpage = Math.max(0, Math.min(90, parseInt(q.get("page") || "1", 10) - 1 || 0));
     S.histMore = false;
     await AMC.refreshUnpublished();
+    S.herr = "";
     if (S.hshow === "unpublished") { S.hist = []; return; }
     const r = await api("GET", "/history?limit=" + (PAGE + 1) + "&offset=" + S.hpage * PAGE);
     const all = r.status === 200 && Array.isArray(r.data) ? r.data : [];
+    if (r.status !== 200 && r.status !== 401) S.herr = AMC.errorText(r);
     S.histMore = all.length > PAGE;
     S.hist = all.slice(0, PAGE);
   }
@@ -101,7 +103,7 @@
       h("div", { class: "head" }, h("h2", {}, "History")),
       banner,
       h("p", { class: "hint" }, "Times are Sydney time. Nothing is ever erased: undoing adds a change that reverses an earlier one. The 10 newest changes can be undone."),
-      rows.length ? h("ul", { class: "changes" }, rows) : h("div", { class: "emptybox" }, h("h3", {}, only ? "Nothing is waiting" : "No changes yet"), h("p", {}, "Saved changes show here.")),
+      S.herr ? h("p", { class: "msg", role: "alert" }, S.herr) : rows.length ? h("ul", { class: "changes" }, rows) : h("div", { class: "emptybox" }, h("h3", {}, only ? "Nothing is waiting" : "No changes yet"), h("p", {}, "Saved changes show here.")),
       pager));
   }
 

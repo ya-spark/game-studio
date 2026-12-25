@@ -15,7 +15,11 @@
 
   function tabs() {
     const p = S.pack;
-    const tab = (view, name, label, dirty) => link(AMC.packUrl(p.id, name), "tab" + (S.view === view ? " cur" : ""), label + (dirty ? " •" : ""));
+    const tab = (view, name, label, dirty) => {
+      const a = link(AMC.packUrl(p.id, name), "tab" + (S.view === view ? " cur" : ""), label + (dirty ? " (unsaved)" : ""));
+      if (S.view === view) a.setAttribute("aria-current", "page");
+      return a;
+    };
     return h("nav", { class: "tabs", id: "packtabs", "aria-label": "Parts of this activity" },
       tab("pack", "questions", "Questions", AMC.questions.qDirty()),
       tab("lesson", "lesson", "Lesson", AMC.lesson.lDirty()),
@@ -32,6 +36,7 @@
       params: S.pack.at.activity.id ? { activity: S.pack.at.activity.id } : { subject: S.pack.subject, year: S.pack.year, key: S.pack.at.activity.key },
       base: S.pack.base,
       done: async (text) => {
+        await AMC.refreshUnpublished();
         await AMC.questions.reload();
         S.lesson = null;
         if (S.view === "lesson") await AMC.lesson.open();
@@ -65,10 +70,20 @@
     if (!p.at) return h("p", { class: "msg warn" }, "This activity is not on the content map.");
     const live = !p.staged;
     const n = S.orig.length, min = (S.map && S.map.minQuestions) || 20;
-    return h("div", { class: "statusbox " + (live ? "live" : p.isNew ? "empty" : "draft") },
+    // saved is not the same as published: say which one students have
+    const waiting = S.unpub.filter((e) => e.pack === p.id);
+    const newlyLive = live && waiting.some((e) => /^Made "/.test(e.message));
+    const offline = !live && waiting.some((e) => /^Took "/.test(e.message));
+    const head = live
+      ? newlyLive ? "Marked live: students get it when the owner publishes" : waiting.length ? "Live, with saved changes students do not see yet" : "Students can play this activity"
+      : p.isNew ? "Empty: add the first questions" : offline ? "Taken offline: students still have it until the owner publishes" : "Draft: students cannot see it";
+    const sub = live
+      ? waiting.length ? plural(waiting.length, "saved change") + " to this activity waiting to be published." : "What you save reaches students after the owner publishes."
+      : n < min ? "It needs " + plural(min - n, "more question") + " (at least " + min + ") before it can go live." : "When you have checked the questions, make it live.";
+    return h("div", { class: "statusbox " + (live && !waiting.length ? "live" : p.isNew ? "empty" : "draft") },
       h("div", {}, pill(live ? "live" : p.isNew ? "empty" : "draft"), " ",
-        h("strong", {}, live ? "Students can play this activity" : p.isNew ? "Empty: add the first questions" : "Draft: students cannot see it"),
-        h("p", { class: "hint" }, live ? "What you save reaches students after the owner publishes." : n < min ? "It needs " + plural(min - n, "more question") + " (at least " + min + ") before it can go live." : "When you have checked the questions, make it live.")),
+        h("strong", {}, head),
+        h("p", { class: "hint" }, sub)),
       !live && !p.isNew ? h("button", { class: "btn primary", type: "button", disabled: n < min, onclick: goLive }, "Make live…") : null);
   }
 
@@ -98,7 +113,7 @@
         h("input", { id, class: "inp", value: f.names[i], maxlength: 60, oninput: (e) => { f.names[i] = e.target.value; f.custom = true; refreshTabs(); } }));
     });
     const rename = () => AMC.formDialog("Rename activity", p.staged ? "Progress and questions are kept." : "Students see the new name after the owner publishes. Their saved progress is kept.",
-      [{ key: "name", label: "Name", value: activityName() }], "Rename", async (v) => {
+      [{ key: "name", label: "Name", value: activityName(), max: 60 }], "Rename", async (v) => {
         const r = await AMC.map.change("renameActivity", { ...after().params, name: v.name.trim() }, { base: p.base });
         if (r.error) return r.error;
         await after().done("Renamed.");

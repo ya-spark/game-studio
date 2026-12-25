@@ -8,10 +8,10 @@ var AMC = window.AMC || (window.AMC = {});
   const S = AMC.S = {
     csrf: "", user: "", view: "login", err: "", idx: 0, navSeq: 0, ignorePops: 0, prompting: false,
     map: null, subject: "maths", year: 7, filter: "", showRetired: false,
-    pack: null, items: [], orig: [], open: null, selected: null, qfilter: { text: "", type: "", difficulty: "", problems: false },
+    pack: null, items: [], orig: [], qmark: null, expired: false, lastPack: null, open: null, selected: null, qfilter: { text: "", type: "", difficulty: "", problems: false },
     val: { state: "idle", errors: [], warnings: [] }, valSeq: 0, valTimer: null, issuesOpen: false, restored: null,
     sform: null, lesson: null, lval: { state: "idle", errors: [], warnings: [] }, lvalSeq: 0, lvalTimer: null, lopen: null, lraw: null, rawErr: "",
-    hist: [], unpub: [], unpubCount: 0, hpage: 0, hshow: "", histMore: false, search: { q: "", subject: "", year: "", data: null },
+    hist: [], herr: "", showHelp: null, unpub: [], unpubCount: 0, hpage: 0, hshow: "", histMore: false, search: { q: "", subject: "", year: "", data: null },
   };
 
   function h(tag, attrs, ...kids) {
@@ -52,7 +52,7 @@ var AMC = window.AMC || (window.AMC = {});
   let fidn = 0;
   const fid = () => "f" + ++fidn;
 
-  async function api(method, path, body) {
+  async function api(method, path, body, again) {
     const opt = { method, headers: {}, credentials: "same-origin" };
     if (method !== "GET") opt.headers["X-CSRF"] = S.csrf;
     if (method !== "GET" && method !== "DELETE") { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body === undefined ? {} : body); }
@@ -60,10 +60,60 @@ var AMC = window.AMC || (window.AMC = {});
     try { res = await fetch(API + path, opt); } catch (e) { return { status: 0, data: { error: "Cannot reach the server. Check your connection and try again." } }; }
     let data = null;
     if (res.status !== 204) { try { data = await res.json(); } catch (e) { data = null; } }
-    if (res.status === 401 && S.view !== "login") { S.view = "login"; S.csrf = ""; AMC.render(); }
+    // signed in again in another tab: this tab's security token is old. Fetch the new one and try once more.
+    if (res.status === 403 && method !== "GET" && !again && S.csrf) {
+      const s = await api("GET", "/session");
+      if (s.status === 200) { S.csrf = s.data.csrf; return api(method, path, body, true); }
+    }
+    if (res.status === 401 && S.view !== "login") {
+      if (AMC.draftNow) AMC.draftNow(); // keep the last few letters typed
+      S.view = "login"; S.csrf = ""; S.expired = true;
+      for (const el of Array.from(document.querySelectorAll(".scrim"))) el._dismiss(); // a dialog would cover the sign-in
+      AMC.render();
+    }
     return { status: res.status, data: data || {} };
   }
-  const errorText = (r) => (r.data.errors && r.data.errors.length ? r.data.errors.slice(0, 5).map((e) => e.message).join(" ") : r.data.error || "That did not work.");
+
+  // The checker speaks in its own words; say the common things the way the screen does.
+  const PLAIN = [
+    [/^every item needs an "explanation"$/, "Write an explanation."],
+    [/^"prompt" is missing$/, "Write the question."],
+    [/^"text" is empty$/, "A box is empty. Fill it in or remove it."],
+    [/^"category" is empty$/, "Choose a group for every thing."],
+    [/^"options" needs at least 2 entries$/, "Fill in at least 2 answers."],
+    [/^"categories" needs at least 2 entries$/, "Name at least 2 groups."],
+    [/^correct index \d+ is outside the options$/, "Mark which answer is correct."],
+    [/^"correct" must be .*/, "Mark which answer is correct."],
+    [/^pack has (\d+) items; aim for (\d+) to (\d+)$/, "This activity has $1 questions. Usually there are $2 to $3."],
+    [/"options"/g, "answers"], [/"prompt"/g, "question"], [/"correct"/g, "correct answer"], [/"categories"/g, "groups"], [/"gaps"/g, "accepted words"],
+    [/\bitems\b/g, "questions"], [/\bitem\b/g, "question"], [/\bpack\b/g, "activity"],
+  ];
+  const plain = (m) => PLAIN.reduce((s, [re, to]) => s.replace(re, to), String(m == null ? "" : m));
+  const errorText = (r) => (r.data.errors && r.data.errors.length ? r.data.errors.slice(0, 5).map((e) => plain(e.message)).join(" ")
+    : r.status >= 500 ? "Something went wrong on the editor server and nothing was changed. Please try again. If it happens again, send the owner this: " + (r.data.error || "error " + r.status)
+      : r.data.error || "That did not work.");
+
+  // Anything as readable text, so work can be copied out by a person (not as raw data).
+  const WORDS = { prompt: "Question", text: "Text", options: "Answers", correct: "Correct answer", explanation: "Explanation", keyTerms: "Key words", sections: "Sections", categories: "Groups", items: "Things", readMinutes: "Reading time" };
+  function readable(v, pad) {
+    pad = pad || "";
+    if (Array.isArray(v)) return v.map((x, i) => (x && typeof x === "object" ? pad + (i + 1) + ".\n" + readable(x, pad + "  ") : pad + (i + 1) + ". " + x)).join("\n");
+    if (v && typeof v === "object") {
+      return Object.entries(v).filter(([k, x]) => x !== undefined && k[0] !== "_" && !["id", "seq", "topic", "pack", "version", "lang"].includes(k)).map(([k, x]) => {
+        const name = WORDS[k] || k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " ");
+        const val = k === "correct" ? [].concat(x).map((n) => (typeof n === "number" ? "answer " + (n + 1) : "not marked")).join(", ") : x;
+        return val && typeof val === "object" ? pad + name + ":\n" + readable(val, pad + "  ") : pad + name + ": " + val;
+      }).join("\n");
+    }
+    return pad + v;
+  }
+  // a short fingerprint, to tell whether what a kept copy started from is still what is saved
+  function fingerprint(v) {
+    const s = JSON.stringify(v === undefined ? null : v);
+    let n = 5381;
+    for (let i = 0; i < s.length; i++) n = ((n * 33) ^ s.charCodeAt(i)) >>> 0;
+    return s.length + "." + n;
+  }
 
   async function refreshUnpublished() {
     const r = await api("GET", "/unpublished");
@@ -76,14 +126,30 @@ var AMC = window.AMC || (window.AMC = {});
   // ---------- dialogs ----------
   function modal(content, opts) {
     const prev = document.activeElement;
-    const scrim = h("div", { class: "scrim", role: "dialog", "aria-modal": "true" }, h("div", { class: "modal" + (opts && opts.wide ? " wide" : "") }, content));
+    const box = h("div", { class: "modal" + (opts && opts.wide ? " wide" : "") }, content);
+    const scrim = h("div", { class: "scrim", role: "dialog", "aria-modal": "true" }, box);
+    const title = box.querySelector("h2");
+    if (title) { const id = fid(); title.setAttribute("id", id); scrim.setAttribute("aria-labelledby", id); }
     const close = () => { scrim.remove(); if (prev && prev.focus) prev.focus(); };
-    scrim.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); if (opts && opts.onEscape) opts.onEscape(); } });
+    close.scrim = scrim;
+    scrim._dismiss = () => { close(); if (opts && opts.onEscape) opts.onEscape(); };
     document.body.append(scrim);
     const f = scrim.querySelector("textarea,input,select,button.primary,button");
     if (f) f.focus();
     return close;
   }
+  // Escape closes the top dialog and Tab stays inside it, wherever the focus is.
+  document.addEventListener("keydown", (e) => {
+    const open = Array.from(document.querySelectorAll(".scrim"));
+    const top = open[open.length - 1];
+    if (!top) return;
+    if (e.key === "Escape") { e.preventDefault(); if (!top._busy) top._dismiss(); return; }
+    if (e.key !== "Tab") return;
+    const all = Array.from(top.querySelectorAll("a, button, input, select, textarea, summary")).filter((el) => !el.disabled && !el.closest(".hidden"));
+    if (!all.length) return;
+    const first = all[0], last = all[all.length - 1], at = all.indexOf(document.activeElement);
+    if (at < 0 || (e.shiftKey && at === 0) || (!e.shiftKey && at === all.length - 1)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  });
   function confirmBox(title, text, okLabel, danger) {
     return new Promise((resolve) => {
       let close;
@@ -96,12 +162,12 @@ var AMC = window.AMC || (window.AMC = {});
     let close;
     close = modal([h("h2", {}, title), h("p", {}, text), h("div", { class: "btns" }, h("button", { class: "btn primary", onclick: () => close() }, "OK"))]);
   }
-  function toast(text) {
+  function toast(text, action) {
     const old = document.querySelector(".toast");
     if (old) old.remove();
-    const t = h("div", { class: "toast", role: "status" }, text);
+    const t = h("div", { class: "toast", role: "status" }, text, action ? h("button", { class: "linkbtn", type: "button", onclick: () => { t.remove(); action.run(); } }, action.label) : null);
     document.body.append(t);
-    setTimeout(() => t.remove(), 6000);
+    setTimeout(() => t.remove(), action ? 10000 : 6000);
   }
   // A small form in a dialog. fields: {key, label, type: "text"|"select"|"check", options: [[value, label]], value, hint, show(values)}
   // submit(values) returns an error text to show (the dialog stays) or nothing.
@@ -114,7 +180,7 @@ var AMC = window.AMC || (window.AMC = {});
       let el;
       if (f.type === "select") el = h("select", { id, class: "inp", value: values[f.key], onchange: (e) => { values[f.key] = e.target.value; sync(); } }, f.options.map(([v, t]) => h("option", { value: v, selected: v === values[f.key] }, t)));
       else if (f.type === "check") el = h("input", { id, type: "checkbox", checked: values[f.key], onchange: (e) => { values[f.key] = e.target.checked; } });
-      else el = h("input", { id, class: "inp", value: values[f.key], maxlength: 100, oninput: (e) => { values[f.key] = e.target.value; } });
+      else el = h("input", { id, class: "inp", value: values[f.key], maxlength: f.max || 100, oninput: (e) => { values[f.key] = e.target.value; } });
       const row = f.type === "check" ? h("label", { class: "check", for: id }, el, f.label) : h("label", { class: "field", for: id }, f.label, el, f.hint ? h("span", { class: "hint" }, f.hint) : null);
       row._show = f.show;
       return row;
@@ -167,15 +233,19 @@ var AMC = window.AMC || (window.AMC = {});
   const mapUrl = () => "/editor/?subject=" + S.subject + "&year=" + S.year;
   const packUrl = (id, tab) => "/editor/packs/" + encodeURIComponent(id) + (tab && tab !== "questions" ? "/" + tab : "");
 
+  function navLink(href, text, current) {
+    const a = link(href, "btn small" + (current ? " cur" : ""), text);
+    if (current) a.setAttribute("aria-current", "page");
+    return a;
+  }
   function topbar() {
-    const cur = (v) => (v ? " cur" : "");
     return h("header", { class: "top" },
       h("h1", {}, link(mapUrl(), "home", h("span", { class: "full" }, "Content editor"), h("span", { class: "short" }, "Editor"))),
       h("span", { id: "pending" }, pendingKids()),
       h("nav", { class: "topnav", "aria-label": "Main" },
-        link(mapUrl(), "btn small" + cur(S.view === "map"), "Content"),
-        link("/editor/search", "btn small" + cur(S.view === "search"), "Search"),
-        link("/editor/history", "btn small" + cur(S.view === "history"), "History"),
+        navLink(mapUrl(), "Content", S.view === "map"),
+        navLink("/editor/search", "Search", S.view === "search"),
+        navLink("/editor/history", "History", S.view === "history"),
         h("button", { class: "btn small", onclick: () => AMC.signOut(), title: S.user ? "Signed in as " + S.user : null }, "Sign out")));
   }
   const crumbs = (list) => h("nav", { class: "crumbs", "aria-label": "Where you are" }, h("ol", {}, list.filter(Boolean).map(([text, href]) => h("li", {}, href ? link(href, "", text) : h("span", { "aria-current": "page" }, text)))));
@@ -184,7 +254,7 @@ var AMC = window.AMC || (window.AMC = {});
   const pill = (status) => h("span", { class: "pill " + status, title: STATUS[status] ? STATUS[status][1] : null }, STATUS[status] ? STATUS[status][0] : status);
 
   Object.assign(AMC, {
-    $app, h, clone, strip, same, cut, plural, yearName, subjName, aedt, uid, fid, api, errorText, refreshUnpublished,
+    $app, h, clone, strip, same, cut, plural, yearName, subjName, aedt, uid, fid, api, errorText, plain, readable, fingerprint, refreshUnpublished,
     modal, confirmBox, note, toast, formDialog, actions, more, draftGet, draftPut, draftDrop, stateIdx, setUrl, here, link, mapUrl, packUrl, topbar, crumbs, pill,
   });
 })();

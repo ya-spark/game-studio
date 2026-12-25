@@ -49,7 +49,7 @@
   const NOT_LIVE = "Saved on the editor. Students see it after the owner publishes.";
 
   function nameDialog(title, intro, value, okLabel, submit) {
-    formDialog(title, intro, [{ key: "name", label: "Name", value: value || "" }], okLabel, async (v) => {
+    formDialog(title, intro, [{ key: "name", label: "Name", value: value || "", max: 60 }], okLabel, async (v) => {
       const r = await submit(v.name.trim());
       if (r.error) return r.error;
       await done(NOT_LIVE);
@@ -126,7 +126,7 @@
       });
   }
   async function takeOffline(a, after) {
-    if (!(await confirmBox("Take “" + a.studentName + "” offline?", "It goes back to a draft that students cannot see. Its questions are kept. Older copies already inside the apps are not removed.", "Take offline", true))) return;
+    if (!(await confirmBox("Take “" + a.studentName + "” offline?", "It goes back to a draft. Students lose it after the owner publishes. Its questions are kept. Older copies already inside the apps are not removed.", "Take offline", true))) return;
     const r = await change("takeOffline", after.params, after);
     if (r.error) { note("That did not work", r.error); return; }
     await after.done("Back to draft.");
@@ -166,11 +166,15 @@
     const id = newPackId(S.subject, S.year, a);
     const d = a.difficulty;
     const name = id && (a.pack || a.id) ? link(AMC.packUrl(id), "aname", a.studentName) : h("span", { class: "aname" }, a.studentName);
-    return h("li", { class: "act " + a.status },
+    const waiting = id && S.unpub.some((e) => e.pack === id);
+    const unsaved = id && (AMC.draftGet("q", id) || AMC.draftGet("l", id));
+    return h("li", { class: "act " + a.status, "data-pack": id },
       h("div", { class: "amain" }, name,
         h("div", { class: "ameta" }, pill(a.status),
           a.status === "empty" ? null : h("span", { class: a.items < S.map.minQuestions ? "low" : "" }, plural(a.items, "question") + (a.items < S.map.minQuestions ? " (needs " + S.map.minQuestions + ")" : "")),
           a.status === "empty" ? null : h("span", { class: "diffs" }, d.easy + " easy · " + d.medium + " medium · " + d.hard + " hard"),
+          waiting ? h("span", { class: "tag off" }, "Changes not published") : null,
+          unsaved ? h("span", { class: "tag off" }, "Unsaved edits") : null,
           a.lesson === "shown" ? h("span", { class: "tag" }, "Lesson") : a.lesson === "hidden" ? h("span", { class: "tag off" }, "Lesson hidden") : null)),
       more(a.studentName, activityActions(a, oc, i, list)));
   }
@@ -207,6 +211,23 @@
     return d;
   }
 
+  // first-run help, closed by default
+  function howTo() {
+    const d = h("details", { class: "howto" }, h("summary", {}, "How this works"),
+      h("ol", {},
+        h("li", {}, "Pick a subject and a year above. Each year is split into strands (big areas), then outcomes (what a student should be able to do), then activities (sets of questions)."),
+        h("li", {}, "Press an activity’s name to edit its questions, its lesson and its settings. The ⋯ button renames, moves or retires it."),
+        h("li", {}, "Press Save to keep your changes on the editor. A new activity stays a draft until you press “Make live” (it needs " + (S.map.minQuestions || 20) + " questions)."),
+        h("li", {}, "Students see nothing new until the owner publishes. History lists what is still waiting and can undo recent changes.")));
+    // open on the very first visit, closed after that
+    if (S.showHelp === null) {
+      try { S.showHelp = !localStorage.getItem("amc.help.seen"); localStorage.setItem("amc.help.seen", "1"); } catch (e) { S.showHelp = false; }
+    }
+    if (S.showHelp) d.open = true;
+    d.addEventListener("toggle", () => { S.showHelp = d.open; });
+    return d;
+  }
+
   function view() {
     const sub = subjectData(S.subject);
     const y = yearData();
@@ -231,6 +252,8 @@
         h("p", {}, sub.strands.length ? "Start with “+ Add outcome” under a strand below, then add activities to it, then write the questions." : "Start by adding a strand.")), strands];
     } else if (!y.organised) body = looseBlock; // strands and outcomes appear once the year is organised
     else body = [strands, looseBlock];
+    if (S.filter && !acts.some(match)) body = h("div", { class: "emptybox" }, h("p", {}, "No activity in " + yearName(S.year) + " matches this filter."),
+      h("button", { class: "btn", type: "button", onclick: () => { S.filter = ""; AMC.render(); } }, "Show all activities"));
     return h("div", {}, AMC.topbar(), h("main", { class: "wrap" },
       h("nav", { class: "tabs", "aria-label": "Subject" }, S.map.subjects.map((s) => h("button", { class: "tab" + (s.id === sub.id ? " cur" : ""), type: "button", "aria-current": s.id === sub.id ? "page" : null, onclick: () => go(s.id, S.year) }, s.name))),
       h("div", { class: "years", role: "group", "aria-label": "Year" }, sub.years.map((x) => {
@@ -239,6 +262,7 @@
           h("span", { class: "yn" }, x.year === 0 ? "Found." : "Year " + x.year), h("span", { class: "yc" }, n ? x.counts.live + "/" + n + " live" : "empty"));
       })),
       h("div", { class: "head" }, h("h2", {}, yearName(S.year) + " " + subjName(sub.id))),
+      howTo(),
       stats, body,
       h("div", { class: "bottombar" }, h("button", { class: "btn small", type: "button", onclick: addStrand }, "+ Add strand")),
       retiredSection()));

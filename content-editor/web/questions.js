@@ -2,7 +2,7 @@
 "use strict";
 (function () {
   const AMC = window.AMC;
-  const { S, h, api, clone, strip, same, cut, plural, uid, fid, modal, confirmBox, note, toast, aedt, actions, draftDrop } = AMC;
+  const { S, h, api, clone, strip, same, cut, plural, uid, fid, modal, confirmBox, note, toast, aedt, actions, draftDrop, plain, readable, fingerprint } = AMC;
 
   const L = {
     prompt: 300, explanation: 250,
@@ -33,10 +33,14 @@
     S.issuesOpen = false;
     S.restored = null;
     S.qfilter = { text: "", type: "", difficulty: "", problems: false };
+    S.qmark = { base: doc.base, h: fingerprint(doc.items) };
     const d = AMC.draftGet("q", doc.id);
     if (d && Array.isArray(d.items) && d.items.length && d.items.every((x) => x && typeof x === "object" && TYPES.includes(x.type)) && !same(d.items, S.orig)) {
       S.items = fresh(d.items);
-      S.restored = { at: d.at, stale: d.base !== doc.base };
+      const stale = d.h ? d.h !== S.qmark.h : d.base !== doc.base;
+      // somebody saved since these edits were started: keep the old starting point, so the server refuses to overwrite
+      if (stale && d.base) { S.pack.base = d.base; S.qmark = { base: d.base, h: d.h }; }
+      S.restored = { at: d.at, stale };
     } else if (d) draftDrop("q", doc.id);
   }
   async function reload() {
@@ -60,7 +64,13 @@
     return o && !same(strip(it), o) ? "chg" : "";
   }
   const issuesFor = (i) => S.val.errors.filter((e) => e.item === i + 1).length;
-  const errsFor = (i) => S.val.errors.filter((e) => e.item === i + 1).map((e) => h("div", {}, e.message));
+  const errsFor = (i) => S.val.errors.filter((e) => e.item === i + 1).map((e) => h("div", {}, (FIELD_NAMES[e.field] ? cap(FIELD_NAMES[e.field]) + ": " : "") + plain(e.message)));
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // the boxes the checker complains about get a red edge
+  function markFields(li, i) {
+    const bad = new Set(S.val.errors.filter((e) => e.item === i + 1).map((e) => (e.field === "correct" ? "options" : e.field)));
+    for (const el of li.querySelectorAll("[data-field]")) el.classList.toggle("bad", bad.has(el.getAttribute("data-field")));
+  }
 
   // Size of a question by FORMAT-CONSTRAINTS: answer size A1 to A4, question size Q1 to Q3.
   function answerTexts(it) {
@@ -79,6 +89,8 @@
   }
 
   // ---------- the list ----------
+  // what a person can read in a question (not the field names, which would match "answer" or "type" everywhere)
+  const words = (v) => (v && typeof v === "object" ? Object.entries(v).filter(([k]) => k !== "type" && k !== "topic" && k !== "kind").map(([, x]) => words(x)).join(" ") : String(v));
   const filtering = () => { const f = S.qfilter; return !!(f.text || f.type || f.difficulty || f.problems); };
   function visible(it, i) {
     const f = S.qfilter;
@@ -86,9 +98,13 @@
     if (f.type && it.type !== f.type) return false;
     if (f.difficulty && String(it.difficulty) !== f.difficulty) return false;
     if (f.problems && !issuesFor(i)) return false;
-    return !f.text || JSON.stringify(strip(it)).toLowerCase().includes(f.text.toLowerCase());
+    return !f.text || words(strip(it)).toLowerCase().includes(f.text.toLowerCase());
   }
-  const itemRow = (it, i) => h("li", { class: "item" + (S.open === it._uid ? " open" : ""), "data-uid": it._uid }, lineEl(it, i), S.open === it._uid ? itemEditor(it, i) : null);
+  function itemRow(it, i) {
+    const li = h("li", { class: "item" + (S.open === it._uid ? " open" : ""), "data-uid": it._uid }, lineEl(it, i), S.open === it._uid ? itemEditor(it, i) : null);
+    if (S.open === it._uid) markFields(li, i);
+    return li;
+  }
   function move(i, d) {
     const j = i + d, a = S.items;
     if (j < 0 || j >= a.length) return;
@@ -98,9 +114,17 @@
   async function remove(i) {
     const it = S.items[i];
     if (!(await confirmBox("Delete this question?", "“" + cut(textOf(it) || "Empty question", 120) + "” is removed when you save. You can undo a save from History.", "Delete", true))) return;
+    const pack = S.pack.id;
     S.items.splice(i, 1);
     if (S.open === it._uid) S.open = null;
     changed(true);
+    toast("Question deleted.", { label: "Undo", run: () => {
+      if (!S.pack || S.pack.id !== pack || S.items.some((x) => x._uid === it._uid || (it.id && x.id === it.id))) return;
+      S.items.splice(Math.min(i, S.items.length), 0, it);
+      S.open = it._uid;
+      changed(true);
+      scrollTo(it._uid);
+    } });
   }
   function duplicate(i) {
     const c = clone(strip(S.items[i]));
@@ -151,13 +175,13 @@
 
   function blank(type) {
     const b = { type, difficulty: 1, topic: S.pack.topic, explanation: "", _uid: uid() };
-    if (type === "mcq") Object.assign(b, { prompt: "", options: ["", "", "", ""], correct: 0 });
+    if (type === "mcq") Object.assign(b, { prompt: "", options: ["", "", "", ""], correct: null }); // the editor must choose
     if (type === "numeric") Object.assign(b, { prompt: "", answer: "" });
     if (type === "series") Object.assign(b, { prompt: "", steps: ["", "", ""] });
     if (type === "pairs") Object.assign(b, { prompt: "", pairs: [{ left: "", right: "" }, { left: "", right: "" }, { left: "", right: "" }] });
     if (type === "category") Object.assign(b, { prompt: "", categories: ["", ""], items: [{ text: "", category: "" }, { text: "", category: "" }, { text: "", category: "" }] });
     if (type === "word") Object.assign(b, { answer: "", hint: "", letters: "" });
-    if (type === "cloze") Object.assign(b, { text: "", gaps: { 1: [""] } });
+    if (type === "cloze") Object.assign(b, { text: "", gaps: {} });
     return b;
   }
   function addItem(type) {
@@ -166,6 +190,8 @@
     S.open = it._uid;
     changed(true);
     scrollTo(it._uid);
+    const first = document.querySelector(".item.open .editor textarea, .item.open .editor input");
+    if (first) first.focus({ preventScroll: true });
   }
   function addBar() {
     const sel = h("select", { "aria-label": "Type of the new question", class: "inp auto" }, TYPES.map((t) => h("option", { value: t }, TYPE_NAMES[t])));
@@ -224,7 +250,8 @@
     const diffs = S.items.some((it) => it.type === "mcq" || it.type === "numeric")
       ? AMCDifficulty.lines(S.items).map((x) => h("span", { class: "chip" + (x.short ? " short" : ""), title: "Short multiple choice and number questions at this difficulty. A quick game needs at least " + AMCDifficulty.TARGET + " of each." }, x.word + ": " + x.mcq + " choice, " + x.numeric + " number"))
       : [];
-    return [h("span", { class: "chip" }, plural(S.items.length, "question")), Object.keys(counts).map((t) => h("span", { class: "chip t-" + t }, TYPE_NAMES[t] + ": " + counts[t])), diffs];
+    return [h("span", { class: "chip" }, plural(S.items.length, "question")), Object.keys(counts).map((t) => h("span", { class: "chip t-" + t }, TYPE_NAMES[t] + ": " + counts[t])),
+      diffs.length ? h("span", { class: "chiplabel" }, "Quick game, short questions (" + AMCDifficulty.TARGET + " of each wanted):") : null, diffs];
   }
   function bannerKids() {
     const dirty = qDirty(), nerr = S.val.errors.length, bad = hasBadData();
@@ -236,21 +263,34 @@
     else state = h("span", { class: "state ok" }, "No errors");
     const discard = h("button", { class: "btn", type: "button", disabled: !dirty, onclick: async () => {
       if (!(await confirmBox("Discard your changes?", "Your unsaved changes to these questions will be lost.", "Discard", true))) return;
-      S.items = fresh(S.orig); S.open = null; S.restored = null; draftDrop("q", S.pack.id); AMC.render(); validateSoon(0);
+      draftDrop("q", S.pack.id);
+      if (S.restored && S.restored.stale) await reload(); // show what is saved now, not what the old edits started from
+      else { S.items = fresh(S.orig); S.open = null; S.restored = null; }
+      AMC.render(); validateSoon(0);
     } }, "Discard");
     const out = [h("div", { class: "banner" },
       h("span", { class: "state" + (dirty ? " dirty" : "") }, dirty ? "Unsaved changes" : "All saved"),
       state, h("span", { class: "grow" }), discard,
       h("button", { class: "btn primary", type: "button", id: "save", disabled: !dirty || nerr > 0 || bad || S.val.state === "checking", onclick: openSave }, "Save"))];
     if (S.restored && dirty) out.push(h("p", { class: "msg warn", id: "restored" }, "Unsaved changes from " + aedt(S.restored.at) + " were brought back. ",
-      S.restored.stale ? "Someone has saved since, so saving may ask you to reload. " : "", h("button", { class: "linkbtn", type: "button", onclick: () => discard.click() }, "Discard them")));
+      S.restored.stale ? "Someone else has saved these questions since, so saving will be refused to protect their work. Copy what you need, then discard these edits. " : "",
+      S.restored.stale ? [h("button", { class: "linkbtn", type: "button", onclick: () => AMC.conflictDialog("these questions", myWork(), discardAndReload) }, "Copy my changes"), " · "] : null,
+      h("button", { class: "linkbtn", type: "button", onclick: () => discard.click() }, "Discard them")));
     const moved = rungMoves();
     if (moved) out.push(h("p", { class: "msg warn" }, plural(moved, "question") + " will move to a different step of the trail, because steps follow the order of the questions."));
     return out;
   }
+  // the questions that differ from what was loaded, as text a person can read and copy
+  function myWork() {
+    const orig = new Map(S.orig.map((o) => [o.id, o]));
+    const changedItems = S.items.map((it, i) => (it.id && same(orig.get(it.id), strip(it)) ? null : "Question " + (i + 1) + " (" + TYPE_NAMES[it.type] + ")\n" + readable({ ...strip(it), type: undefined }, "  "))).filter(Boolean);
+    const gone = S.orig.filter((o) => !S.items.some((it) => it.id === o.id)).map((o) => "Deleted or not in your copy: " + textOf(o));
+    return changedItems.concat(gone).join("\n\n") || "No changed questions.";
+  }
+  const discardAndReload = async () => { draftDrop("q", S.pack.id); await reload(); AMC.render(); validateSoon(0); };
   function issuePanel(v, what) {
     const list = (arr, cls) => h("ul", {}, arr.map((e) => h("li", { class: cls }, h("button", { type: "button", onclick: () => jump(e.item) },
-      h("span", { class: "where" }, (e.item ? what + " " + e.item : "Whole " + (what === "Section" ? "lesson" : "activity")) + (e.field ? " · " + (FIELD_NAMES[e.field] || e.field) : "")), e.message))));
+      h("span", { class: "where" }, (e.item ? what + " " + e.item : "Whole " + (what === "Section" ? "lesson" : "activity")) + (e.field ? " · " + (FIELD_NAMES[e.field] || e.field) : "")), plain(e.message)))));
     return [h("h3", {}, "Checks"),
       v.state === "checking" ? h("p", { class: "hint" }, "Checking…") : null,
       v.errors.length ? list(v.errors, "e") : v.state === "ok" ? h("p", { class: "msg ok" }, "No errors.") : h("p", { class: "hint" }, "Errors and notes show here."),
@@ -288,13 +328,15 @@
     $("banner-area").replaceChildren(...bannerKids());
     $("side-issues").replaceChildren(...issuePanel(S.val, "Question").flat(Infinity).filter(Boolean));
     $("mob").replaceChildren(mobileIssues(S.val, "Question"));
+    const rows = new Map(Array.from(document.querySelectorAll("li.item")).map((li) => [li.getAttribute("data-uid"), li]));
     S.items.forEach((it, i) => {
-      const li = document.querySelector('[data-uid="' + it._uid + '"]');
+      const li = rows.get(it._uid);
       if (!li) return;
       const old = li.querySelector(":scope > .line");
-      if (old) old.replaceWith(lineEl(it, i));
+      // the line being used from the keyboard is left alone, so it keeps the focus
+      if (old && !(document.activeElement && document.activeElement.closest && document.activeElement.closest(".line") === old)) old.replaceWith(lineEl(it, i));
       const box = li.querySelector(".ed-errs");
-      if (box) box.replaceChildren(...errsFor(i));
+      if (box) { box.replaceChildren(...errsFor(i)); markFields(li, i); }
     });
   }
 
@@ -312,7 +354,7 @@
       if (opts.optional && e.target.value === "") delete obj[key]; else obj[key] = e.target.value;
       changed(false);
     } });
-    return h("label", { class: "field", for: id }, label, max ? counter(el, max) : null, el, opts.hint ? h("p", { class: "hint" }, opts.hint) : null);
+    return h("label", { class: "field", for: id, "data-field": key }, label, max ? counter(el, max) : null, el, opts.hint ? h("p", { class: "hint" }, opts.hint) : null);
   }
   const check = (label, on, set, hint) => h("div", {}, h("label", { class: "check" }, h("input", { type: "checkbox", checked: on, onchange: (e) => set(e.target.checked) }), label), hint ? h("p", { class: "hint" }, hint) : null);
   const x = (label, disabled, run) => h("button", { class: "btn small icon", type: "button", "aria-label": label, title: label, disabled, onclick: run }, "×");
@@ -340,7 +382,7 @@
       changed(true);
     } }, h("option", { value: "" }, "No picture"), Object.keys(kinds).map((k) => h("option", { value: k, selected: !!d && d.kind === k }, kinds[k].name)),
     d && !kinds[d.kind] ? h("option", { value: d.kind, selected: true }, d.kind) : null);
-    const box = h("details", { class: "picture" }, h("summary", {}, label + ": " + (d ? (kinds[d.kind] ? kinds[d.kind].name : d.kind) : "none")));
+    const box = h("details", { class: "picture", "data-field": key }, h("summary", {}, label + ": " + (d ? (kinds[d.kind] ? kinds[d.kind].name : d.kind) : "none")));
     if (holder._popen) box.open = true;
     box.addEventListener("toggle", () => { holder._popen = box.open; });
     box.append(h("label", { class: "field", for: id }, "Kind of picture", sel));
@@ -353,9 +395,10 @@
     if (opts.needed) box.append(check("The question cannot be answered without the picture", d.needed === true, (on) => { if (on) d.needed = true; else delete d.needed; changed(false); }));
     const err = h("p", { class: "msg" + (d._bad ? "" : " hidden"), role: "alert" }, "This is not valid picture data yet.");
     const ta = h("textarea", { class: "raw", rows: 6, spellcheck: "false", "aria-label": "Raw picture data", oninput: (e) => {
+      d._typed = e.target.value;
       try { const v = JSON.parse(e.target.value); if (!v || typeof v !== "object") throw new Error("not an object"); d.data = v; delete d._bad; err.classList.add("hidden"); } catch (x2) { d._bad = true; err.classList.remove("hidden"); }
       changed(false);
-    } }, JSON.stringify(d.data, null, 1));
+    } }, d._bad ? d._typed : JSON.stringify(d.data, null, 1));
     const adv = h("details", { class: "advanced" }, h("summary", {}, "Advanced: edit the raw data"), ta, err,
       h("button", { class: "btn small", type: "button", onclick: () => { delete d._bad; changed(true); } }, "Show it in the form again"));
     box.append(adv);
@@ -368,9 +411,9 @@
     const diffId = fid(), skillId = fid();
     const steps = S.pack.rungs || [];
     kids.push(h("div", { class: "row2" },
-      h("label", { class: "field", for: diffId }, "Difficulty",
+      h("label", { class: "field", for: diffId, "data-field": "difficulty" }, "Difficulty",
         h("select", { id: diffId, class: "inp", onchange: (e) => { it.difficulty = Number(e.target.value); changed(true); } }, [1, 2, 3, 4, 5].filter((d) => d <= 3 || Number(it.difficulty) === d).map((d) => h("option", { value: d, selected: Number(it.difficulty) === d }, d <= 3 ? AMCDifficulty.word(d) : "level " + d)))),
-      h("label", { class: "field", for: skillId }, "Step of the trail",
+      h("label", { class: "field", for: skillId, "data-field": "skill" }, "Step of the trail",
         h("select", { id: skillId, class: "inp", onchange: (e) => { if (e.target.value) it.skill = e.target.value; else delete it.skill; changed(false); } },
           h("option", { value: "" }, "By its position in the list"), steps.map((r) => h("option", { value: r.id, selected: it.skill === r.id }, r.name)),
           it.skill && !steps.some((r) => r.id === it.skill) ? h("option", { value: it.skill, selected: true }, it.skill) : null))));
@@ -383,7 +426,7 @@
       if (it[key]) kids.push(h("p", { class: "hint" }, label + ": " + it[key] + " ", h("button", { class: "btn small", type: "button", onclick: () => { delete it[key]; if (key === "image") delete it.image_alt; changed(true); } }, "Remove")));
     }
     if (it.image) kids.push(txt(it, "image_alt", "Description of the picture file", 140));
-    kids.push(h("div", { class: "ed-errs msg", role: "status" }, errsFor(idx)));
+    kids.unshift(h("div", { class: "ed-errs msg", role: "status" }, errsFor(idx)));
     return h("div", { class: "editor" }, kids);
   }
 
@@ -394,20 +437,20 @@
         ? h("input", { type: "checkbox", "aria-label": "Answer " + (i + 1) + " is correct", checked: it.correct.includes(i), onchange: (e) => { it.correct = e.target.checked ? [...it.correct, i].sort() : it.correct.filter((v) => v !== i); changed(false); } })
         : h("input", { type: "radio", name: "c" + it._uid, "aria-label": "Answer " + (i + 1) + " is correct", checked: it.correct === i, onchange: () => { it.correct = i; changed(false); } });
       return h("div", { class: "li" }, mark, inp(o, "Answer " + (i + 1), (v) => { it.options[i] = v; changed(false); }),
-        x("Remove answer " + (i + 1), it.options.length <= L.mcq.min, () => { it.options.splice(i, 1); if (multi) it.correct = it.correct.filter((v) => v !== i).map((v) => (v > i ? v - 1 : v)); else if (it.correct === i) it.correct = 0; else if (it.correct > i) it.correct--; changed(true); }));
+        x("Remove answer " + (i + 1), it.options.length <= L.mcq.min, () => { it.options.splice(i, 1); if (multi) it.correct = it.correct.filter((v) => v !== i).map((v) => (v > i ? v - 1 : v)); else if (it.correct === i) it.correct = null; else if (it.correct > i) it.correct--; changed(true); }));
     });
     return h("div", {},
-      h("div", { class: "field" }, "Answers (mark the correct one)", countLine(it.options.length, L.mcq.min, L.mcq.max, "answers"),
+      h("div", { class: "field", "data-field": "options" }, "Answers (mark the correct one)", countLine(it.options.length, L.mcq.min, L.mcq.max, "answers"),
         h("div", { class: "list" }, rows),
         addRow("Add answer", it.options.length >= L.mcq.max, () => { it.options.push(""); changed(true); })),
-      check("More than one answer is correct", multi, (on) => { it.correct = on ? [typeof it.correct === "number" ? it.correct : 0] : (it.correct[0] ?? 0); changed(true); }),
+      check("More than one answer is correct", multi, (on) => { it.correct = on ? (typeof it.correct === "number" ? [it.correct] : []) : (it.correct[0] ?? null); changed(true); }),
       txt(it, "expression", "Working (optional)", 0, { optional: true, hint: "A sum such as 3*2+1 that gives the correct answer. It is checked." }));
   }
   function numericForm(it) {
     const id = fid();
     return h("div", {},
       h("div", { class: "row2" },
-        h("label", { class: "field", for: id }, "Correct answer (a number)", h("input", { id, class: "inp", inputmode: "decimal", value: it.answer == null ? "" : it.answer, oninput: (e) => { const v = e.target.value.trim(); it.answer = v !== "" && isFinite(Number(v)) ? Number(v) : v; changed(false); } })),
+        h("label", { class: "field", for: id, "data-field": "answer" }, "Correct answer (a number)", h("input", { id, class: "inp", inputmode: "decimal", value: it.answer == null ? "" : it.answer, oninput: (e) => { const v = e.target.value.trim(); it.answer = v !== "" && isFinite(Number(v)) ? Number(v) : v; changed(false); } })),
         txt(it, "unit", "Unit (optional)", L.numeric.unit, { optional: true })),
       h("div", { class: "row2" },
         txt(it, "expression", "Working (optional)", 0, { optional: true, hint: "A sum such as 3*2+1. It is checked." }),
@@ -417,33 +460,35 @@
     const rebuild = () => changed(true);
     const rows = it.steps.map((s, i) => h("div", { class: "li" }, h("span", { class: "no" }, i + 1), inp(s, "Step " + (i + 1), (v) => { it.steps[i] = v; changed(false); }), upDown(it.steps, i, rebuild),
       x("Remove step " + (i + 1), it.steps.length <= L.series.min, () => { it.steps.splice(i, 1); rebuild(); })));
-    return h("div", { class: "field" }, "Steps in the right order (the game shuffles them)", countLine(it.steps.length, L.series.min, L.series.max, "steps"),
+    return h("div", { class: "field", "data-field": "steps" }, "Steps in the right order (the game shuffles them)", countLine(it.steps.length, L.series.min, L.series.max, "steps"),
       h("div", { class: "list" }, rows), addRow("Add step", it.steps.length >= L.series.max, () => { it.steps.push(""); rebuild(); }));
   }
   function pairsForm(it) {
     const rebuild = () => changed(true);
     const rows = it.pairs.map((p, i) => h("div", { class: "li" }, inp(p.left, "Left " + (i + 1), (v) => { p.left = v; changed(false); }), h("span", {}, "→"), inp(p.right, "Right " + (i + 1), (v) => { p.right = v; changed(false); }),
       x("Remove pair " + (i + 1), it.pairs.length <= L.pairs.min, () => { it.pairs.splice(i, 1); rebuild(); })));
-    return h("div", { class: "field" }, "Pairs (each left matches its right)", countLine(it.pairs.length, L.pairs.min, L.pairs.max, "pairs"),
+    return h("div", { class: "field", "data-field": "pairs" }, "Pairs (each left matches its right)", countLine(it.pairs.length, L.pairs.min, L.pairs.max, "pairs"),
       h("div", { class: "list" }, rows), addRow("Add pair", it.pairs.length >= L.pairs.max, () => { it.pairs.push({ left: "", right: "" }); rebuild(); }));
   }
   function categoryForm(it) {
     const rebuild = () => changed(true);
     const selects = [];
+    // which group each thing is in, by place: two groups may share a name for a moment while one is being typed
+    it.items.forEach((y) => { y._g = y.category ? it.categories.indexOf(y.category) : -1; });
     const groupOptions = (cur) => [h("option", { value: "" }, "Choose a group"), it.categories.map((c) => h("option", { value: c, selected: cur === c }, c || "(unnamed group)"))].flat(Infinity);
     const cats = it.categories.map((c, i) => h("div", { class: "li" },
-      inp(c, "Group " + (i + 1), (v) => { const old = it.categories[i]; it.categories[i] = v; it.items.forEach((y) => { if (y.category === old) y.category = v; }); selects.forEach(([sel, y]) => sel.replaceChildren(...groupOptions(y.category))); changed(false); }),
-      x("Remove group " + (i + 1), it.categories.length <= L.category.cmin, () => { const old = it.categories[i]; it.categories.splice(i, 1); it.items.forEach((y) => { if (y.category === old) y.category = ""; }); rebuild(); })));
+      inp(c, "Group " + (i + 1), (v) => { it.categories[i] = v; it.items.forEach((y) => { if (y._g === i) y.category = v; }); selects.forEach(([sel, y]) => sel.replaceChildren(...groupOptions(y.category))); changed(false); }),
+      x("Remove group " + (i + 1), it.categories.length <= L.category.cmin, () => { it.categories.splice(i, 1); it.items.forEach((y) => { if (y._g === i) y.category = ""; }); rebuild(); })));
     const things = it.items.map((y, i) => {
-      const sel = h("select", { class: "inp", "aria-label": "Group of thing " + (i + 1), onchange: (e) => { y.category = e.target.value; changed(false); } }, groupOptions(y.category));
+      const sel = h("select", { class: "inp", "aria-label": "Group of thing " + (i + 1), onchange: (e) => { y.category = e.target.value; y._g = y.category ? it.categories.indexOf(y.category) : -1; changed(false); } }, groupOptions(y.category));
       selects.push([sel, y]);
       return h("div", { class: "li" }, inp(y.text, "Thing " + (i + 1), (v) => { y.text = v; changed(false); }), sel,
         x("Remove thing " + (i + 1), it.items.length <= L.category.imin, () => { it.items.splice(i, 1); rebuild(); }));
     });
     return h("div", {},
-      h("div", { class: "field" }, "Groups", countLine(it.categories.length, L.category.cmin, L.category.cmax, "groups"), h("div", { class: "list" }, cats),
+      h("div", { class: "field", "data-field": "categories" }, "Groups", countLine(it.categories.length, L.category.cmin, L.category.cmax, "groups"), h("div", { class: "list" }, cats),
         addRow("Add group", it.categories.length >= L.category.cmax, () => { it.categories.push(""); rebuild(); })),
-      h("div", { class: "field" }, "Things to sort", countLine(it.items.length, L.category.imin, L.category.imax, "things"), h("div", { class: "list" }, things),
+      h("div", { class: "field", "data-field": "items" }, "Things to sort", countLine(it.items.length, L.category.imin, L.category.imax, "things"), h("div", { class: "list" }, things),
         addRow("Add thing", it.items.length >= L.category.imax, () => { it.items.push({ text: "", category: "" }); rebuild(); }), h("p", { class: "hint" }, "Do not use an = sign.")));
   }
   function wordForm(it) {
@@ -456,24 +501,28 @@
   function clozeForm(it) {
     const used = () => [...new Set([...(it.text || "").matchAll(/\{\{(\d+)\}\}/g)].map((m) => m[1]))].sort();
     const sync = () => {
-      const g = {}; used().forEach((n) => (g[n] = (it.gaps && it.gaps[n]) || [""])); it.gaps = g;
-      if (it.choices) { const c = {}; used().forEach((n) => (c[n] = it.choices[n] || ["", ""])); it.choices = c; }
+      // words of a gap that is away for a moment (a bracket deleted and typed again) are kept and put back
+      const keep = it._kept || (it._kept = { gaps: {}, choices: {} });
+      Object.assign(keep.gaps, it.gaps); Object.assign(keep.choices, it.choices);
+      const g = {}; used().forEach((n) => (g[n] = keep.gaps[n] || [""])); it.gaps = g;
+      if (it.choices) { const c = {}; used().forEach((n) => (c[n] = keep.choices[n] || ["", ""])); it.choices = c; }
     };
     const id = fid();
     const t = h("textarea", { id, class: "gaptext", rows: 3, value: it.text || "", oninput: (e) => {
       it.text = e.target.value;
-      if (used().join() === Object.keys(it.gaps || {}).join()) { changed(false); return; }
+      if (used().join() === drawn) { changed(false); return; }
       // a gap appeared or went: its boxes are redrawn, and the cursor goes back where it was
       const at = e.target.selectionStart;
       sync(); changed(true);
       const el = document.querySelector(".item.open textarea.gaptext");
       if (el) { el.focus(); el.setSelectionRange(at, at); }
     } });
+    const drawn = used().join(); // the gaps that have a box on screen now
     const words = (s) => s.split(",").map((v) => v.trim()).filter((v) => v !== "");
-    const nodes = [h("label", { class: "field", for: id }, "Sentence with gaps", counter(t, L.cloze.text), t, h("p", { class: "hint" }, "Write {{1}}, {{2}} or {{3}} where a word is missing."))];
+    const nodes = [h("label", { class: "field", for: id, "data-field": "text" }, "Sentence with gaps", counter(t, L.cloze.text), t, h("p", { class: "hint" }, "Write {{1}}, {{2}} or {{3}} where a word is missing."))];
     for (const n of used()) {
-      nodes.push(h("label", { class: "field" }, "Words accepted in gap " + n, inp(((it.gaps && it.gaps[n]) || []).join(", "), "Words accepted in gap " + n, (v) => { it.gaps[n] = words(v); changed(false); }), h("p", { class: "hint" }, "Separate with commas. Up to " + L.cloze.fmax + " words.")));
-      if (it.choices) nodes.push(h("label", { class: "field" }, "Drop-down choices for gap " + n, inp((it.choices[n] || []).join(", "), "Drop-down choices for gap " + n, (v) => { it.choices[n] = words(v); changed(false); }), h("p", { class: "hint" }, "2 to 4 words, including the first accepted word.")));
+      nodes.push(h("label", { class: "field", "data-field": "gaps" }, "Words accepted in gap " + n, inp(((it.gaps && it.gaps[n]) || []).join(", "), "Words accepted in gap " + n, (v) => { it.gaps[n] = words(v); changed(false); }), h("p", { class: "hint" }, "Separate with commas. Up to " + L.cloze.fmax + " words.")));
+      if (it.choices) nodes.push(h("label", { class: "field", "data-field": "choices" }, "Drop-down choices for gap " + n, inp((it.choices[n] || []).join(", "), "Drop-down choices for gap " + n, (v) => { it.choices[n] = words(v); changed(false); }), h("p", { class: "hint" }, "2 to 4 words, including the first accepted word.")));
     }
     nodes.push(check("Students choose from a drop-down list instead of typing", !!it.choices, (on) => { if (on) { it.choices = {}; used().forEach((n) => (it.choices[n] = [...((it.gaps && it.gaps[n]) || []).slice(0, 1), ""])); } else delete it.choices; changed(true); }));
     return h("div", {}, nodes);
@@ -510,7 +559,7 @@
       const o = orig.get(it.id), a = strip(it), lines = [];
       for (const k of new Set([...Object.keys(o), ...Object.keys(a)])) {
         if (k === "seq" || k === "id" || same(o[k], a[k])) continue;
-        const shown = (v) => (k === "correct" && typeof v === "number" ? "answer " + (v + 1) : k === "figure" ? (v ? "a picture" : "(none)") : show(v));
+        const shown = (v) => (k === "correct" && v != null ? "answer " + [].concat(v).map((n) => n + 1).join(", ") : k === "figure" ? (v ? "a picture" : "(none)") : show(v));
         lines.push(h("div", {}, h("span", { class: "k" }, (LABELS[k] || k) + ": "), h("del", {}, cut(shown(o[k]), 70)), " → ", h("ins", {}, cut(shown(a[k]), 70))));
       }
       if (lines.length) out.push(h("li", {}, h("span", { class: "k" }, "Question " + (i + 1) + " changed"), lines));
@@ -529,13 +578,20 @@
       suggested: isNew ? "Added the first questions" : "Updated " + S.pack.title,
       done: async (d) => {
         draftDrop("q", S.pack.id); S.restored = null;
+        // stay where the editor was: same search and the same question open
+        const filter = { ...S.qfilter }, at = S.items.findIndex((x) => x._uid === S.open);
+        const openId = at >= 0 ? S.items[at].id : null;
+        await AMC.refreshUnpublished();
         await reload();
+        S.qfilter = filter;
+        const again = at >= 0 ? S.items.find((x) => openId && x.id === openId) || S.items[at] : null;
+        S.open = again ? again._uid : null;
         AMC.render(); validateSoon(0);
-        AMC.refreshUnpublished();
-        toast(d.noChange ? "Nothing had changed." : isNew ? "Saved as a draft." : "Saved.");
+        if (again) scrollTo(again._uid);
+        toast(d.noChange ? "Nothing had changed." : isNew ? "Saved as a draft." : "Saved. Students see it after the owner publishes.");
       },
-      invalid: (d) => { S.val = { state: "bad", errors: d.errors || [], warnings: d.warnings || [] }; AMC.render(); },
-      conflict: () => AMC.conflictDialog("these questions", JSON.stringify(strip(S.items), null, 1), async () => { draftDrop("q", S.pack.id); await reload(); AMC.render(); validateSoon(0); }),
+      invalid: (d) => { S.val = { state: "bad", errors: d.errors || [], warnings: d.warnings || [] }; S.issuesOpen = true; AMC.render(); toast("Not saved. Fix the errors shown first."); },
+      conflict: () => AMC.conflictDialog("these questions", myWork(), discardAndReload),
     });
   }
 
@@ -552,7 +608,10 @@
   }
   function listKids() {
     const rows = S.items.map((it, i) => (visible(it, i) ? itemRow(it, i) : null)).filter(Boolean);
-    if (!rows.length && S.items.length && filtering()) rows.push(h("li", { class: "empty" }, "No question matches."));
+    if (filtering() && S.items.length) {
+      const clear = () => { S.qfilter = { text: "", type: "", difficulty: "", problems: false }; AMC.render(); };
+      rows.unshift(h("li", { class: "empty shown" }, rows.length ? "Showing " + rows.length + " of " + S.items.length + ". " : "No question matches. ", h("button", { class: "linkbtn", type: "button", onclick: clear }, "Show all")));
+    }
     return rows;
   }
   function view() {
@@ -563,7 +622,8 @@
       h("div", { id: "banner-area" }, bannerKids()),
       h("div", { class: "layout" },
         h("div", {},
-          S.items.length > 5 ? toolbar() : null,
+          S.items.length > 5 || filtering() ? toolbar() : null,
+          S.items.length > 10 ? h("div", { class: "bottombar topadd" }, addBar()) : null,
           empty ? null : h("div", { class: "panel" }, h("ol", { class: "items", id: "items" }, listKids())),
           empty ? null : h("div", { class: "bottombar" }, addBar(), h("button", { class: "btn", type: "button", onclick: sortByDifficulty }, "Sort by difficulty"))),
         h("aside", { class: "panel issues side", id: "side-issues", "aria-label": "Checks" }, issuePanel(S.val, "Question"))),
@@ -572,6 +632,6 @@
 
   AMC.questions = {
     view, loadDoc, reload, validateSoon, changed, qDirty, textOf, txt, check, counter, countLine, addRow, upDown, x, inp,
-    pictureEditor, issuePanel, mobileIssues, TYPE_NAMES,
+    pictureEditor, issuePanel, mobileIssues, TYPE_NAMES, markFields,
   };
 })();
