@@ -25,6 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
+| [Craft apps: buy a year, no ads](queue/craft-year-purchases.md) | Built, pushed 26 Dec 3 am AEDT | Owner: Play products, phone test |
 | [Android phone apps 2.0.0 (games-phone)](queue/games-phone.md) | All 8 apps ready at 2.0.0 | Owner adds secrets, AdMob ids, phone test |
 | [Fire TV (Vega OS) games, then Android TV](queue/fire-tv-vega.md) | 8 apps pushed on both, 25 Dec 1:30 am AEDT | Owner tries TV builds |
 | [Public site and child-safe ads](queue/web-ads-landing.md) | Ads on 24 Dec 7:55 pm AEDT | Owner: AdSense approval, Auto ads off |

@@ -1,5 +1,9 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 3:05 am AEDT: Craft apps sell a year, no ads
+- game-factory 8afe420 (`craft_shell`), games-phone 3d4f857, game-content 65d1456, public fb77c3d (privacy text). Detail: `docs/queue/craft-year-purchases.md`.
+- Local checks: analyze and format clean; tests Scout 362, Ranger 370, Champion 368 passed; safety scripts passed. No phone or browser check.
+
 ## 26 Dec 2026, 3 am AEDT: Block Puzzle made visibly its own (Block Blast look-alike risk)
 - Owner: avoid looking like Block Blast and send a submission. Default theme is now Felt (terracotta cloth, linen board, stitched patches) in place of the glossy blue Gems; ocean theme now sea-green; new icon, feature graphic, five screenshots, listing text; the "Blast" boost is shown as Burst (save id unchanged). No key tips on phones.
 - game-factory cb8f0b0, games-phone 8389007, games-web a93ad2d (factory.ref). Game 110 tests and app 195 tests pass. No browser or phone check (project rule). Sounds were not compared with Block Blast.
