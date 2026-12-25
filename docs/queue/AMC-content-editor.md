@@ -78,3 +78,7 @@ A web page under `/editor` where a person browses every content pack (subject, y
 ## Strand and Outcome filters (19 Dec 2026, 1:20 AM AEDT; owner, 19 Dec: "Editor filter does not have filter for strand and outcome")
 - The pack list has Strand and Outcome filters next to Subject, Year and Activity. Outcome options follow the chosen Subject, Year and Strand; changing Subject, Year or Strand clears the filters below it. Both live in the address (`?strand=&outcome=`), survive refresh and back, combine with the other filters, and "Reset filters" clears all. The `/packs` call takes `strand` and `outcome`; packs without them (outside Years 7 and 8) never match.
 - Tests: `node --test` (new filterPacks test; Dart-checker tests skip here). Playwright Chromium 390x844 and 1280x720 with a stub checker: Algebra gives 2 packs, then "Letters for numbers" gives 1, reload and back keep it, reset gives 160, no horizontal scroll. Not checked: a signed-in look at the live site (no login here).
+
+## Live (26 Dec 2026, 3:58 am AEDT)
+- Full content editor and UI review fixes deployed (main cc2798b, deploy-editor run 51817794424, container healthy). UI reviewed from code only, not seen on a screen. Rollback: revert 75b4281..cc2798b and push.
+- Open: games-web `scripts/merge_game_content.py` replaces a set bundled in an app only when its question count differs, so wording fixes may not reach those web games.

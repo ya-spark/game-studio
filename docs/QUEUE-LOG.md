@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 3:58 am AEDT: content editor deployed
+- main cc2798b; deploy-editor 51817794424 succeeded, amc-editor healthy; /editor/ answers 200. 57 editor tests pass. No browser check (owner's project rule).
+
 ## 26 Dec 2026, 3:35 am AEDT: content editor version 2 (branch only, not deployed)
 - `content-editor/` now manages all content: map, strands/outcomes/activities, drafts in `staging/` with "Make live", all question fields, lessons, search, history. Branch `claude/project-thread-in3svk`; not on `main`.
 - Found: games-web `merge_game_content.py` replaces an app-bundled set only when the item count differs, so wording edits or retirements of bundled sets may not reach web games. Not changed.
