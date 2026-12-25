@@ -29,7 +29,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Android phone apps 2.0.0 (games-phone)](queue/games-phone.md) | All 8 apps ready at 2.0.0 | Owner adds secrets, AdMob ids, phone test |
 | [Fire TV (Vega OS) games, then Android TV](queue/fire-tv-vega.md) | 8 apps pushed on both, 25 Dec 1:30 am AEDT | Owner tries TV builds |
 | [Public site and child-safe ads](queue/web-ads-landing.md) | Ads on 24 Dec 7:55 pm AEDT | Owner: AdSense approval, Auto ads off |
-| [Exam desk: exam-style practice test, Year 7](queue/exam-desk.md) | DEV; Practice, Revise, Timed flows pushed 23 Dec AEDT | Owner tries with ?show=dev |
+| [Exam desk: exam-style practice test, Year 7](queue/exam-desk.md) | DEV; own plum look and wording pushed 26 Dec AEDT | Owner tries with ?show=dev |
 | [My stars: progress by difficulty panel](queue/progression-design.md) | LIVE 24 Dec 5:32 pm AEDT | Owner looks at My stars |
 | [Student report: active time chart, completions, every answer](queue/student-report.md) | LIVE at /report; date/week picker pushed 21 Dec 8:46 pm AEDT | Owner review; answer given not recorded for Learn and some games |
 | [Progression design: easy, medium, hard per activity](queue/progression-design.md) | Design written 19 Dec 2026 2:30 AM AEDT; play modes added 2:45 AM AEDT; owner answers and pass rule confirmed 19 Dec 2026 (AEDT); needs-teaching mark recorded 19 Dec 2026 (AEDT); option-count and true/false rules recorded 19 Dec 2026 (AEDT) | Awaiting owner review (open: needs-teaching details, lessons for new activities) |

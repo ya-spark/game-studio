@@ -1,5 +1,7 @@
 # Exam desk: an exam-style practice test (owner, 22 Dec 2026)
 
+Update (26 Dec 2026, 3:05 am AEDT): after a look-alike check the theme is plum (was deep blue) and the end page has our own wording (game-factory 19c20ee, games-web f0e56c4). Keep NAPLAN out of the listing.
+
 Status (22 Dec 2026, 10:32 pm AEDT): LIVE as a `dev` game (shown only with `?show=dev`), Year 7 maths only. The push run (51044955947) found nothing behind, so the Year 7 build was deployed by hand: run 51045998143 green (add_web_games added it, factory e2410fe, catalog 25 games). Live site not opened (owner rule).
 
 Owner: "Create Exam desk. But style it as per Naplan view" (16 sample screenshots of an online school test), then "Ok go" to the Year 7 plan. Our own look and wording; no names, logos or questions of any real test body. No browser check (owner rule): checked with analyze, format and tests only.
