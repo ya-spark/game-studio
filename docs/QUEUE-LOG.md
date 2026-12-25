@@ -1,5 +1,8 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 2:20 am AEDT: Mind apps in games-phone
+- games-phone 9005aed: `mind_1`, `mind_9` at 2.0.0 with full history; adults: no grown-up step, advertising ID allowed. Tests 480 and 385 passed, safety scripts OK. Website Mind unchanged.
+
 ## 26 Dec 2026, 2:03 am AEDT: Craft phone apps in games-phone on shared code
 - game-factory 857ec9d `craft/shell` (`craft_shell`): everything the three Craft apps share; a theme per age from `theme.design`.
 - games-phone: `craft_scout`, `craft_ranger`, `craft_champion` at 2.0.0, full history, child and teen ad settings unchanged, no release yet (old repos never released). Local tests: 364, 368, 370 passed; safety scripts OK.
