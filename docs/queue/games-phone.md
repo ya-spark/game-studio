@@ -12,3 +12,5 @@ Next:
 7. Mind Ember and Presto are in games-phone at 2.0.0 (no grown-up step). Home screen, daily reward and more games are now like the other apps (26 Dec); settings, shop and challenges keep their Mind content. Website Mind has no profiles or parent area already, so it is unchanged. No privacy policy pages for the Mind apps yet.
 
 26 Dec 2026 3 am AEDT: privacy links, policies and Play Console notes done (games-phone `docs/PLAY_CONSOLE.md`). Upload also needs AdMob ids for Mind and Craft.
+
+26 Dec 2026 3:48 am AEDT: all eight release builds pass on GitHub (games-phone 23f891a, Gradle memory capped). Craft has no ads now, so only Mind needs AdMob ids.
