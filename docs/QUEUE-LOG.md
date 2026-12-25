@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 2:03 am AEDT: Craft phone apps in games-phone on shared code
+- game-factory 857ec9d `craft/shell` (`craft_shell`): everything the three Craft apps share; a theme per age from `theme.design`.
+- games-phone: `craft_scout`, `craft_ranger`, `craft_champion` at 2.0.0, full history, child and teen ad settings unchanged, no release yet (old repos never released). Local tests: 364, 368, 370 passed; safety scripts OK.
+- Mistake and fix: the same change was first pushed to the three `game-craft-*` repos, which would have broken the website's Craft build (games-web copies its overlay onto `lib/`). Reverted the same hour (content identical to before); no deploy had run in between.
+
 ## 26 Dec 2026, 1:38 am AEDT: phone apps share their screens
 - Owner: reuse the pages instead of a copy per app; arcade (Block Fall, Block Puzzle, Wingy) and Mind share one screen family, Craft another, themes by age.
 - game-factory c5cdb56: `phone/shell` (`phone_shell`): home, settings, more games, challenges, daily reward, shop. games-phone ce3efd4 uses it in all three apps.
