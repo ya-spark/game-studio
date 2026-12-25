@@ -35,12 +35,22 @@ const typeFields = new Map([
   ['word', ['answer', 'hint', 'letters']],
   ['category', ['prompt', 'categories', 'items']],
   ['numeric', ['prompt', 'answer', 'tolerance', 'unit', 'expression']],
-  ['cloze', ['text', 'gaps']],
+  ['cloze', ['text', 'gaps', 'choices']],
 ]);
-const commonFields = ['id', 'seq', 'difficulty', 'type', 'topic', 'explanation', 'image', 'image_alt', 'audio', 'skill'];
+const commonFields = ['id', 'seq', 'difficulty', 'type', 'topic', 'explanation', 'image', 'image_alt', 'audio', 'skill', 'figure', 'calculator'];
 
 const has = (o, k) => Object.hasOwn(o, k);
 const isInt = (s) => /^[+-]?\d+$/.test(s);
+
+// {"1": ["a","b"]} -> 1=a/b
+function gapCell(v) {
+  const g = isObj(v) ? v : {};
+  const keys = Object.keys(g).sort((a, b) => {
+    if (isInt(a) && isInt(b)) return parseInt(a, 10) - parseInt(b, 10);
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  return keys.map((k) => esc(k, '|=') + '=' + strList(g[k]).map((w) => esc(w, '/|=')).join('/')).join('|');
+}
 
 // itemCells turns one item into CSV cells (column name to text). Fields it does not know are an error, not dropped.
 function itemCells(it) {
@@ -57,6 +67,11 @@ function itemCells(it) {
     if (has(it, k)) c.set(k, str(it[k]));
   }
   if (has(it, 'prompt')) c.set('prompt', str(it.prompt));
+  if (has(it, 'figure') && it.figure !== null) {
+    if (!isObj(it.figure)) throw new Error('the figure must be a diagram');
+    c.set('figure', JSON.stringify(it.figure));
+  }
+  if (has(it, 'calculator') && it.calculator !== null) c.set('calculator', it.calculator === true ? 'yes' : it.calculator === false ? 'no' : str(it.calculator));
   switch (typ) {
     case 'mcq': {
       c.set('options', joinEsc(strList(it.options), '|'));
@@ -103,12 +118,8 @@ function itemCells(it) {
       break;
     case 'cloze': {
       c.set('prompt', str(it.text));
-      const g = isObj(it.gaps) ? it.gaps : {};
-      const keys = Object.keys(g).sort((a, b) => {
-        if (isInt(a) && isInt(b)) return parseInt(a, 10) - parseInt(b, 10);
-        return a < b ? -1 : a > b ? 1 : 0;
-      });
-      c.set('gaps', keys.map((k) => esc(k, '|=') + '=' + joinSlash(strList(g[k]))).join('|'));
+      c.set('gaps', gapCell(it.gaps));
+      if (has(it, 'choices')) c.set('choices', gapCell(it.choices));
       break;
     }
   }
@@ -136,56 +147,69 @@ function withoutSeq(o) {
 // sameItem compares two items ignoring seq (the position is the order).
 function sameItem(a, b) { return deepEqual(withoutSeq(a), withoutSeq(b)); }
 
-// applyItems writes the page's items into the pack CSV. Unchanged items keep their own row text (so a save
-// with no real change leaves an empty diff). It returns the new CSV text. orig are the items of the built
-// pack JSON, in the same order as the CSV rows.
+// applyItems writes the page's items into the pack CSV. Unchanged items keep their own row text, and an edited item
+// keeps the text of every cell it did not change (so a save with no real change leaves an empty diff). A column the file
+// does not have yet (a first figure, a first calculator mark) is added at the end. It returns the new CSV text. orig are
+// the items of the built pack JSON, in the same order as the CSV rows.
 function applyItems(p, orig, items, packTopic) {
   if (orig.length !== p.items.length) {
     throw new Error(`the pack JSON has ${orig.length} items but the CSV has ${p.items.length} rows; rebuild the pack first`);
   }
   const byID = new Map();
   orig.forEach((o, i) => byID.set(str(o.id), i));
-  const seqCol = p.col('seq');
+  const header = p.header.slice();
+  const head = p.head.map((r) => r.slice());
+  const col = (name) => header.indexOf(name);
+  const addColumn = (name) => {
+    header.push(name);
+    const h = head[head.length - 1];
+    while (h.length < header.length - 1) h.push('');
+    h.push(name);
+    return header.length - 1;
+  };
+  const put = (row, i, v) => { while (row.length <= i) row.push(''); row[i] = v; };
   let sameOrder = items.length === orig.length;
   items.forEach((it, i) => { if (sameOrder && str(it.id) !== str(orig[i].id)) sameOrder = false; });
   const rows = [];
   const used = new Set();
   items.forEach((it, pos) => {
     const id = str(it.id);
+    let oi = -1;
     if (id !== '') {
       if (!byID.has(id)) throw new Error(`item ${pos + 1} has an id that is not in this pack`);
       if (used.has(id)) throw new Error(`item ${pos + 1} repeats an id`);
       used.add(id);
-      const oi = byID.get(id);
+      oi = byID.get(id);
+    }
+    let row, cells, before = new Map();
+    if (oi >= 0) {
+      row = p.items[oi].slice();
       if (sameItem(orig[oi], it)) {
-        const row = p.items[oi].slice();
-        while (row.length < p.header.length) row.push('');
-        if (seqCol >= 0 && !sameOrder) row[seqCol] = String(pos + 1);
+        if (col('seq') >= 0 && !sameOrder) put(row, col('seq'), String(pos + 1));
         rows.push(row);
         return;
       }
+    } else {
+      row = new Array(header.length).fill('');
+      if (!has(it, 'topic') && packTopic) it = { ...it, topic: packTopic };
     }
-    if (!has(it, 'topic')) it.topic = packTopic;
-    let cells;
-    try { cells = itemCells(it); } catch (e) { throw new Error(`item ${pos + 1}: ${e.message}`); }
-    const row = new Array(p.header.length).fill('');
-    for (const [k, v] of cells) {
-      if (v === '') continue;
-      const ci = p.col(k);
-      if (ci < 0) throw new Error(`item ${pos + 1}: this pack's CSV has no ${JSON.stringify(k)} column`);
-      row[ci] = v;
+    try {
+      cells = itemCells(it);
+      if (oi >= 0) before = itemCells(orig[oi]);
+    } catch (e) { throw new Error(`item ${pos + 1}: ${e.message}`); }
+    for (const k of new Set([...before.keys(), ...cells.keys()])) {
+      const v = cells.get(k) ?? '';
+      if (oi >= 0 && (before.get(k) ?? '') === v) continue;
+      let ci = col(k);
+      if (ci < 0) { if (v === '') continue; ci = addColumn(k); }
+      put(row, ci, v);
     }
-    if (id !== '') { // an edited item keeps the columns the page does not show (preview flag)
-      const oi = byID.get(id);
-      const pc = p.col('preview');
-      if (pc >= 0 && pc < p.items[oi].length) row[pc] = p.items[oi][pc];
-    }
-    if (seqCol >= 0) row[seqCol] = String(pos + 1);
+    if (col('seq') >= 0 && !(oi >= 0 && sameOrder)) put(row, col('seq'), String(pos + 1));
     rows.push(row);
   });
   const q = Object.create(Object.getPrototypeOf(p));
-  Object.assign(q, p, { items: rows });
+  Object.assign(q, p, { head, header, items: rows });
   return q.text();
 }
 
-module.exports = { esc, str, strList, itemCells, sameItem, applyItems, isObj, deepEqual };
+module.exports = { gapCell, esc, str, strList, itemCells, sameItem, applyItems, isObj, deepEqual };

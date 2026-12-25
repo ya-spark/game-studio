@@ -7,76 +7,12 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
-const { createApp } = require('../lib/app');
-const { hashPassword } = require('../lib/auth');
 const { allowedPath } = require('../lib/repo');
 const { sync, Refused, exportEdits } = require('../lib/edits');
-const { contentDir, testChecker, sh, tmpDir } = require('./helpers');
+const { sh, tmpDir } = require('./helpers');
+const { withEnv, publish, checker, ORIGIN } = require('./env');
 
-const ORIGIN = 'http://editor.test';
-const TEST_PACK = 'maths_7_fractions_ratios';
-const checker = testChecker();
-const root = contentDir();
-const opts = { skip: !checker ? 'no compiled checker (set AMC_TEST_CHECKER)' : !root ? 'no game-content checkout' : false };
-
-class Env {
-  static async make() {
-    const dir = tmpDir();
-    const remote = path.join(dir, 'remote.git');
-    sh(dir, 'git', 'clone', '--quiet', '--bare', root, remote);
-    sh(remote, 'git', 'branch', '-f', 'main', 'HEAD'); // CI checks game-content out at a commit, with no branch
-    const authFile = path.join(dir, 'auth');
-    fs.writeFileSync(authFile, 'owner:' + (await hashPassword('correct horse battery', 2000)) + '\n', { mode: 0o600 });
-    const cfg = {
-      listen: '127.0.0.1:0', repoDir: path.join(dir, 'state', 'repo'), authFile,
-      checker, python: 'python3', logFile: path.join(dir, 'edits.log'), publishedFile: path.join(dir, 'state', 'published-ids'),
-      origin: ORIGIN, tmpDir: dir, insecure: true, trustXFF: true, loginDelayMs: 0,
-    };
-    await sync(cfg, remote);   // what the deploy does: load the published content into the working copy
-    const { server, svc } = createApp(cfg);
-    await svc.repo.init();
-    await new Promise((r) => server.listen(0, '127.0.0.1', r));
-    const e = new Env();
-    Object.assign(e, { dir, remote, cfg, server, svc, base: `http://127.0.0.1:${server.address().port}`, cookie: '', csrf: '' });
-    return e;
-  }
-
-  close() { this.server.closeAllConnections(); this.server.close(); }
-
-  async do(method, p, body, hdr = {}) {
-    const headers = {};
-    if (method !== 'GET') {
-      headers.Origin = ORIGIN;
-      if (body !== undefined) headers['Content-Type'] = 'application/json';
-      if (this.csrf) headers['X-CSRF'] = this.csrf;
-    }
-    if (this.cookie) headers.Cookie = this.cookie;
-    for (const [k, v] of Object.entries(hdr)) { if (v === '') delete headers[k]; else headers[k] = v; }
-    const res = await fetch(this.base + '/editor/api' + p, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
-    const sc = res.headers.get('set-cookie');
-    if (sc && sc.startsWith('amc_session=') && !sc.startsWith('amc_session=;')) this.cookie = sc.split(';')[0];
-    let m = null;
-    try { m = await res.json(); } catch { /* no body */ }
-    return { code: res.status, m, headers: res.headers };
-  }
-
-  async login() {
-    const r = await this.do('POST', '/session', { user: 'owner', password: 'correct horse battery' });
-    assert.strictEqual(r.code, 200, JSON.stringify(r.m));
-    this.csrf = r.m.csrf;
-  }
-
-  async pack(id) {
-    const r = await this.do('GET', '/packs/' + id);
-    assert.strictEqual(r.code, 200, JSON.stringify(r.m));
-    return [r.m.items, r.m.base];
-  }
-}
-
-const withEnv = (name, fn) => test(name, opts, async () => {
-  const e = await Env.make();
-  try { await fn(e); } finally { e.close(); }
-});
+const TEST_PACK = 'maths_7_act_0004';
 
 withEnv('login, CSRF, origin, path checks and lockout', async (e) => {
   assert.strictEqual((await e.do('GET', '/packs')).code, 401);
@@ -93,7 +29,7 @@ withEnv('login, CSRF, origin, path checks and lockout', async (e) => {
   assert.strictEqual((await e.do('POST', `/packs/${TEST_PACK}/validate`, { items: [] }, { 'X-CSRF': '' })).code, 403);
   assert.strictEqual((await e.do('POST', `/packs/${TEST_PACK}/validate`, { items: [] }, { 'X-CSRF': 'nope' })).code, 403);
   assert.strictEqual((await e.do('POST', `/packs/${TEST_PACK}/validate`, { items: [] }, { 'Content-Type': 'text/plain' })).code, 403);
-  for (const id of ['..', '..%2F..%2Fetc', 'nope', 'maths_7_fractions_ratios.lesson']) {
+  for (const id of ['..', '..%2F..%2Fetc', 'nope', 'maths_7_act_0004.lesson']) {
     const c = (await e.do('GET', '/packs/' + id)).code;
     assert.ok(c === 404 || c === 400, `pack id ${id}: ${c}`);
   }
@@ -195,7 +131,7 @@ withEnv('validate and save flow: refused bad save, no change, edit, add, history
   let r = await e.do('POST', `/packs/${TEST_PACK}/validate`, { items });
   assert.ok(r.code === 200 && r.m.ok === true, JSON.stringify(r.m));
   // a bad item (5 options) is reported with its number
-  const bad = [...items, { type: 'mcq', difficulty: 1, topic: 'fractions_ratios', prompt: 'Pick one', explanation: 'x', options: ['a', 'b', 'c', 'd', 'e'], correct: 0 }];
+  const bad = [...items, { type: 'mcq', difficulty: 1, topic: 'act_0004', prompt: 'Pick one', explanation: 'x', options: ['a', 'b', 'c', 'd', 'e'], correct: 0 }];
   r = await e.do('POST', `/packs/${TEST_PACK}/validate`, { items: bad });
   assert.ok(r.code === 200 && r.m.ok === false && r.m.errors.length > 0, JSON.stringify(r.m));
   assert.strictEqual(r.m.errors[0].item, bad.length);
@@ -255,24 +191,25 @@ withEnv('validate and save flow: refused bad save, no change, edit, add, history
   assert.strictEqual(lg.split('\n').length - 1, 3, lg);
 });
 
-withEnv('a changed prompt makes a new id; reorder keeps ids', async (e) => {
+withEnv('rewording and reordering keep the question ids', async (e) => {
   await e.login();
   const [items, base] = await e.pack(TEST_PACK);
   const oldId = items[1].id;
-  items[1].prompt += ' (reworded)';
+  items[1][items[1].type === 'cloze' ? 'text' : 'prompt'] += ' (reworded)';
   items.reverse();
   const r = await e.do('PUT', '/packs/' + TEST_PACK, { base, message: 'Reword and reorder', items });
   assert.strictEqual(r.code, 200, JSON.stringify(r.m));
   const [after] = await e.pack(TEST_PACK);
   assert.strictEqual(after.length, items.length);
-  assert.ok(after.some((x) => x.id !== oldId && x.prompt.endsWith('(reworded)')));
+  assert.strictEqual(after.find((x) => (x.prompt || x.text || '').endsWith('(reworded)')).id, oldId);
+  assert.deepStrictEqual(after.map((x) => x.id), items.map((x) => x.id));
   assert.deepStrictEqual(after.map((x) => x.seq), after.map((_, i) => i + 1));
 });
 
 withEnv('conflicts: a stale page on another pack saves, on the same pack gives 409', async (e) => {
   await e.login();
   const [items, base] = await e.pack(TEST_PACK);
-  const other = 'maths_7_algebra_intro';
+  const other = 'maths_7_act_0008';
   const [oitems, obase] = await e.pack(other);
   items[0].explanation = '2/4 simplifies to 1/2, because both numbers divide by 2. (edited)';
   let r = await e.do('PUT', '/packs/' + TEST_PACK, { base, message: 'Edit one pack', items });
@@ -324,17 +261,6 @@ withEnv('the working copy has no remote and no token; saving works offline', asy
   assert.strictEqual((await e.do('GET', '/session')).m.saving, undefined);
 });
 
-// Plays the publish workflow: applies the exported patch to a clone of the remote and pushes it there.
-function publish(e, exp) {
-  const clone = path.join(tmpDir(), 'pub');
-  sh('.', 'git', 'clone', '--quiet', e.remote, clone);
-  const mbox = path.join(tmpDir(), 'edits.mbox');
-  fs.writeFileSync(mbox, exp.patch);
-  sh(clone, 'git', 'am', '--quiet', '--3way', mbox);
-  sh(clone, 'git', 'push', '--quiet', 'origin', 'HEAD:main');
-  return sh(clone, 'git', 'rev-parse', 'HEAD');
-}
-
 withEnv('unpublished list, export, publish, mark-published and the deploy sync', async (e) => {
   await e.login();
   assert.deepStrictEqual((await e.do('GET', '/unpublished')).m, { count: 0, edits: [] });
@@ -369,7 +295,7 @@ withEnv('unpublished list, export, publish, mark-published and the deploy sync',
   assert.strictEqual(c.status, 0, c.stderr);
   const exp = JSON.parse(c.stdout);
   assert.ok(exp.count === 2 && exp.editIds.length === 2 && exp.head === head && exp.patch.includes('Edit-Id: '));
-  const pubTip = publish(e, exp);
+  const pubTip = sh(publish(e, exp), 'git', 'rev-parse', 'HEAD');
   assert.notStrictEqual(pubTip, head, 'am makes new commits');
   // not marked yet: still listed; marking clears the list and the history shows them as published
   assert.strictEqual((await e.do('GET', '/unpublished')).m.count, 2);
@@ -537,18 +463,3 @@ withEnv('history pages with offset and limit', async (e) => {
   assert.strictEqual((await e.do('GET', '/history?limit=abc&offset=-5')).m.length, 3);
 });
 
-// Staged packs (staging/, not live) are listed and readable, never changeable.
-withEnv('staged packs are read only', async (e) => {
-  await e.login();
-  const st = (await e.do('GET', '/packs')).m.find((p) => p.staged);
-  if (!st) return; // this checkout has no staging folder
-  const r = await e.do('GET', '/packs/' + st.id);
-  assert.ok(r.code === 200 && r.m.staged === true && r.m.items.length === st.items);
-  assert.strictEqual((await e.do('POST', `/packs/${st.id}/validate`, { items: r.m.items })).code, 403);
-  assert.strictEqual((await e.do('PUT', '/packs/' + st.id, { base: r.m.base, message: 'Try it', items: r.m.items })).code, 403);
-  if (st.lesson) {
-    const l = await e.do('GET', `/packs/${st.id}/lesson`);
-    assert.strictEqual(l.code, 200);
-    assert.strictEqual((await e.do('PUT', `/packs/${st.id}/lesson`, { base: l.m.base, message: 'Try it', lesson: l.m.lesson })).code, 403);
-  }
-});

@@ -9,11 +9,10 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { runTool, firstLines } = require('./exec');
 const { Repo, UPSTREAM_REF } = require('./repo');
 
 const RS = '\x1e', FS = '\x1f';
-const PACK_PATH = /^packs\/([^/]+)\//;
+const PACK_PATH = /^(?:packs|staging\/[^/]+|retired\/[^/]+)\/([a-z0-9][a-z0-9_]*)\//;
 const EDIT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 class Refused extends Error {}
@@ -26,11 +25,12 @@ function editMessage(note, user, editId, extra = []) {
 }
 
 function parseBody(body) {
-  const e = { message: '', user: '', editId: '', revertsEdit: '', revertsSha: '', isUndo: false };
+  const e = { message: '', user: '', editId: '', revertsEdit: '', revertsSha: '', isUndo: false, packTrailer: '' };
   const lines = body.trim().split('\n');
   e.message = lines[0].trim();
   for (const l of lines) {
     if (l.startsWith('Edited by: ')) e.user = l.slice('Edited by: '.length).trim();
+    else if (l.startsWith('Pack: ')) e.packTrailer = l.slice('Pack: '.length).trim();
     else if (l.startsWith('Edit-Id: ')) e.editId = l.slice('Edit-Id: '.length).trim();
     else if (l.startsWith('Reverts-Edit: ')) { e.revertsEdit = l.slice('Reverts-Edit: '.length).trim(); e.isUndo = true; }
     else if (l.startsWith('Reverts ')) { e.revertsSha = l.slice('Reverts '.length).trim(); e.isUndo = true; }
@@ -40,16 +40,18 @@ function parseBody(body) {
 
 // Commits of a git log call (newest first), parsed. args are the log arguments (a range, -n, --author).
 async function readLog(repo, ...args) {
-  const out = await repo.git(repo.cfg.repoDir, 'log', ...args, `--format=${RS}%H${FS}%cI${FS}%B${FS}`, '--name-only');
+  const out = await repo.git(repo.cfg.repoDir, 'log', ...args, `--format=${RS}%H${FS}%cI${FS}%B${FS}`, '--name-only', '--no-renames');
   const all = [];
   for (const rec of out.split(RS)) {
     if (rec.trim() === '') continue;
     const parts = rec.split(FS);
     if (parts.length < 4) continue;
     const e = { commit: parts[0], time: parts[1], pack: '', lesson: false, ...parseBody(parts[2]) };
+    if (/^[a-z0-9][a-z0-9_]*$/.test(e.packTrailer)) e.pack = e.packTrailer;
     for (const f of parts.slice(3).join(FS).split('\n')) {
       const m = PACK_PATH.exec(f.trim());
       if (m) { e.pack = e.pack || m[1]; if (f.trim().endsWith('.lesson.json')) e.lesson = true; }
+      else if (/^retired\/lessons\//.test(f.trim())) e.lesson = true;
     }
     all.push(e);
   }
@@ -142,28 +144,10 @@ async function sync(cfg, source) {
   return incoming;
 }
 
-// Runs the checker over every pack of a checkout, then gen_skills.py --check. Returns { ok, text }.
+// Runs the checker over a whole checkout: every live and draft pack and lesson, skills.yaml and the hierarchy.
 async function checkTree(cfg, dir) {
-  const root = path.resolve(dir);
-  const files = [];
-  for (const e of fs.readdirSync(path.join(root, 'packs'), { withFileTypes: true })) {
-    if (!e.isDirectory()) continue;
-    const f = path.join(root, 'packs', e.name, e.name + '.json');
-    if (fs.existsSync(f)) files.push(f);
-  }
-  const base = cfg.checker.split(/\s+/).filter(Boolean);
-  const v = await runTool(root, [...base, 'validate', ...files, '--root', root, '--topics', path.join(root, 'topics.yaml'),
-    '--catalogue', path.join(root, 'catalogue.json')]);
-  const errs = v.out.split('\n').filter((l) => l.startsWith('ERROR'));
-  const sum = /(\d+) error\(s\)/.exec(v.out);
-  let ok = v.code === 0 && sum !== null && sum[1] === '0' && errs.length === 0;
-  let text = errs.slice(0, 20).join('\n') || firstLines(v.out.split('\n').slice(-3).join('\n'), 3);
-  if (ok) {
-    const g = await runTool(root, [cfg.python, path.join(root, 'scripts', 'gen_skills.py'), '--check']);
-    if (g.code !== 0) { ok = false; text = 'skills.yaml is out of step: ' + firstLines(g.out, 3); }
-    else text = sum[0] + '; skills.yaml in step';
-  }
-  return { ok, text };
+  const { checkTreeAll } = require('./verify'); // here, not at the top: verify needs the checker only when this runs
+  return checkTreeAll(cfg, dir);
 }
 
 module.exports = { Refused, newEditId, editMessage, parseBody, readLog, readPublished, unpublished, exportEdits, markPublished, sync, checkTree, publicEdit, EDIT_ID };

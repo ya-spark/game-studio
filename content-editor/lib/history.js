@@ -1,10 +1,12 @@
 'use strict';
+const fs = require('node:fs');
 const path = require('node:path');
-const { runTool, firstLines } = require('./exec');
-const { allowedPath, OK_SHA } = require('./repo');
-const { validateWork, issue } = require('./checker');
-const { logEdit } = require('./save');
-const { readLog, unpublished, newEditId, editMessage } = require('./edits');
+const { OK_SHA } = require('./repo');
+const { issue } = require('./checker');
+const { readLog, unpublished } = require('./edits');
+const { change } = require('./change');
+const { editorFile } = require('./paths');
+const hier = require('./hier');
 
 // The last n commits made by the editor (author editor@activemindcraft.com), newest first. Each says whether it
 // is published yet (published: it is in the content loaded from GitHub, or the publish workflow marked it).
@@ -23,58 +25,45 @@ async function history(svc, n, offset = 0) {
   });
 }
 
-// Reverts one of the last 10 editor commits with a new commit (history is never rewritten).
-function undo(svc, user, commit) {
-  if (typeof commit !== 'string' || !OK_SHA.test(commit)) return { status: 422, errors: [issue('schema', 'not a commit id')] };
-  return svc.repo.saveMu.run(async () => {
-    let hist;
-    try { hist = await history(svc, 10); } catch (e) { return { status: 500, message: e.message }; }
-    let target = null;
-    for (const h of hist) if (h.commit.startsWith(commit)) target = h;
-    if (!target || target.isUndo || target.undone) {
-      return { status: 422, errors: [issue('undo', 'Only one of the last 10 edits that is not already undone can be undone.')] };
-    }
-    let w;
-    try { w = await svc.repo.workCopy(svc.repo.tip()); } catch (e) { return { status: 500, message: e.message }; }
-    try { return await tryUndo(svc, w.dir, user, target); } finally { await w.done(); }
-  });
-}
+const readOr = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return null; } };
 
-async function tryUndo(svc, work, user, t) {
-  const { repo } = svc;
-  try { await repo.git(work, 'revert', '--no-commit', t.commit); } catch {
-    try { await repo.git(work, 'revert', '--abort'); } catch { /* nothing to abort */ }
-    return { status: 409, message: 'This edit cannot be undone cleanly because the pack changed since. Edit the pack by hand instead.' };
+// Reverts one of the last 10 editor commits with a new commit (history is never rewritten). The id counters never go
+// back, so an id that was handed out is not handed out again.
+async function undo(svc, user, commit) {
+  if (typeof commit !== 'string' || !OK_SHA.test(commit)) return { status: 422, errors: [issue('schema', 'not a commit id')] };
+  let target = null;
+  for (const h of await history(svc, 10)) if (h.commit.startsWith(commit)) target = h;
+  if (!target || target.isUndo || target.undone) {
+    return { status: 422, errors: [issue('undo', 'Only one of the last 10 edits that is not already undone can be undone.')] };
   }
-  try {
-    const files = await repo.changedFiles(work);
-    if (files.length === 0) return { status: 200, noChange: true };
-    for (const f of files) {
-      if (t.pack === '' || !allowedPath(t.pack, f)) return { status: 500, message: `Refused: the undo would change ${f}, which the editor may not touch.` };
+  const extra = target.editId ? [`Reverts-Edit: ${target.editId}`] : [`Reverts ${target.commit}`];
+  return change(svc, {
+    user, message: ('Undo: ' + target.message).slice(0, 120).trim(), trailers: extra, pack: target.pack, log: { undo: target.commit },
+  }, async (work) => {
+    const { repo } = svc;
+    const files = (await repo.git(work, 'show', '--name-only', '--no-renames', '--format=', target.commit)).split('\n').filter(Boolean);
+    if (!files.every(editorFile)) throw new Error('that edit holds files the editor may not change');
+    const hBefore = readOr(path.join(work, 'hierarchy.yaml'));
+    const next = hBefore ? hier.parse(hBefore).next : null;
+    const counters = new Map();
+    for (const f of files.filter((x) => x.endsWith('.ids'))) { const t = readOr(path.join(work, f)); if (t) counters.set(f, JSON.parse(t).next); }
+    try { await repo.git(work, 'revert', '--no-commit', target.commit); } catch {
+      try { await repo.git(work, 'revert', '--abort'); } catch { /* nothing to abort */ }
+      throw Object.assign(new Error('This edit cannot be undone cleanly because something it touched was changed since. Change it by hand instead.'), { code: 'CONFLICT' });
     }
-    // The checker runs on the reverted tree, with the pack JSON as it now stands.
-    let res;
-    try { res = await validateWork(svc.cfg, work, t.pack, 0, ''); } catch (e) {
-      return { status: 500, message: 'The checker could not run: ' + e.message };
+    for (const [f, n] of counters) {
+      const t = readOr(path.join(work, f));
+      if (!t) continue;
+      const j = JSON.parse(t);
+      if (j.next < n) fs.writeFileSync(path.join(work, f), JSON.stringify({ ...j, next: n }, null, 2) + '\n');
     }
-    if (res.errors.length === 0) {
-      const r = await runTool(work, [svc.cfg.python, path.join(work, 'scripts', 'gen_skills.py'), '--check']);
-      if (r.code !== 0) res.errors.push(issue('skills', 'skills.yaml would be out of step: ' + firstLines(r.out, 2)));
+    if (next) {
+      const t = readOr(path.join(work, 'hierarchy.yaml'));
+      const raised = t && hier.raiseNext(t, next);
+      if (raised && raised !== t) fs.writeFileSync(path.join(work, 'hierarchy.yaml'), raised);
     }
-    if (res.errors.length > 0) return { status: 422, errors: res.errors, warnings: res.warnings };
-    await repo.git(work, 'add', '--', ...files);
-    let msg = 'Undo: ' + t.message;
-    if (msg.length > 120) msg = msg.slice(0, 120);
-    const editId = newEditId();
-    const extra = t.editId ? [`Reverts-Edit: ${t.editId}`] : [`Reverts ${t.commit}`];
-    await repo.git(work, '-c', 'commit.gpgsign=false', 'commit', '--quiet', '-m', editMessage(msg, user, editId, extra));
-    const sha = await repo.git(work, 'rev-parse', 'HEAD');
-    await repo.advance(sha);
-    logEdit(svc, { user, pack: t.pack, commit: sha, editId, message: msg, undo: t.commit });
-    return { status: 200, commit: sha, editId, warnings: res.warnings };
-  } catch (e) {
-    return { status: 500, message: e.message };
-  }
+    await repo.git(work, 'reset', '--quiet'); // unstaged: change() checks the list and adds it
+  });
 }
 
 module.exports = { history, undo };

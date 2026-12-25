@@ -10,7 +10,7 @@ function runTool(dir, argv, extraEnv = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(argv[0], argv.slice(1), {
       cwd: dir || undefined,
-      env: { ...process.env, ...extraEnv },
+      env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', ...extraEnv },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const chunks = [];

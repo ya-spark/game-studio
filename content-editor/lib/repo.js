@@ -90,17 +90,17 @@ class Repo {
 
   // The paths git sees changed in the work copy (staged or not, new files included).
   async changedFiles(work) {
-    const out = await this.gitRaw(work, 'status', '--porcelain', '--untracked-files=all');
+    const out = await this.gitRaw(work, 'status', '--porcelain', '--no-renames', '--untracked-files=all');
     const files = [];
     for (const l of out.split('\n')) if (l.length > 3) files.push(l.slice(3));
     return files;
   }
 }
 
-// The allow list (spec section 6): the pack's own three files and skills.yaml.
+// The files of one pack that a question or lesson save may touch (spec section 6): its own files and skills.yaml.
 function allowedPath(packID, p) {
   if (p === 'skills.yaml') return true;
-  return ['.csv', '.json', '.ids', '.lesson.json'].some((ext) => p === `packs/${packID}/${packID}${ext}`);
+  return ['.csv', '.json', '.ids', '.lesson.json', '.difficulty.txt'].some((ext) => p === `packs/${packID}/${packID}${ext}`);
 }
 
 module.exports = { Repo, OK_SHA, UPSTREAM_REF, allowedPath };

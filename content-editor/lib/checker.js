@@ -12,7 +12,7 @@ const pubList = (v) => (v || []).map(pub);
 const ISSUE_LINE = /^(ERROR|WARN)\s+\[([A-Za-z0-9_]+)\]\s+(.*?):\s(.*)$/;
 const ITEM_NO = /\bitem (\d+)\b/;
 const ROW_NO = /^row (\d+):\s*(.*)$/;
-const FIELD_NAMES = ['prompt', 'options', 'correct', 'steps', 'pairs', 'answer', 'hint', 'letters', 'categories', 'items', 'tolerance', 'unit', 'expression', 'explanation', 'difficulty', 'gaps', 'text', 'type', 'topic', 'image', 'audio', 'skill', 'id'];
+const FIELD_NAMES = ['figure', 'choices', 'calculator', 'prompt', 'options', 'correct', 'steps', 'pairs', 'answer', 'hint', 'letters', 'categories', 'items', 'tolerance', 'unit', 'expression', 'explanation', 'difficulty', 'gaps', 'text', 'type', 'topic', 'image', 'audio', 'skill', 'id'];
 const FIELD_RES = FIELD_NAMES.map((f) => [f, new RegExp(`(^|[^a-z_])"?${f}"?([^a-z_]|$)`)]);
 
 // Lesson checker lines: `ERROR [code] [section N ][lesson ]<path>.lesson.json message` (no colon after the path).
@@ -85,51 +85,12 @@ function packJSONFiles(root) {
 
 const checkerArgs = (cfg) => cfg.checker.split(/\s+/).filter(Boolean);
 
-// Runs `validate` over every pack file of the work copy (never over *.lesson.json).
-async function validateWork(cfg, work, packID, rowBase, scope) {
-  const args = [...checkerArgs(cfg), 'validate', ...packJSONFiles(work),
-    '--root', work, '--topics', path.join(work, 'topics.yaml'), '--catalogue', path.join(work, 'catalogue.json')];
-  const { out } = await runTool(work, args);
-  const res = { raw: out, ...parseIssues(out, packID, rowBase, scope) };
-  if (!out.includes('error(s)') && res.errors.length === 0) {
-    throw new Error('the checker gave no summary line: ' + firstLines(out, 3));
-  }
-  return res;
-}
-
-// Builds the pack from csvText in the work copy and runs the same steps as the pipeline
-// (docs/ADD_A_PACK.md): from-csv, gen_skills.py, validate on all packs, gen_skills.py --check.
-// Nothing is committed here. On success the work copy holds the new pack files and skills.yaml.
-async function checkPack(cfg, work, packID, csvText, rowBase, scope) {
-  const csvPath = path.join(work, 'packs', packID, packID + '.csv');
-  fs.writeFileSync(csvPath, csvText);
-  const base = checkerArgs(cfg);
-  let { out, code } = await runTool(work, [...base, 'from-csv', csvPath, '--out', path.join(work, 'packs', packID),
-    '--root', work, '--topics', path.join(work, 'topics.yaml'), '--catalogue', path.join(work, 'catalogue.json')]);
-  const rawFirst = out;
-  if (code !== 0) {
-    const res = { raw: rawFirst, ...parseIssues(out, packID, rowBase, scope) };
-    if (res.errors.length === 0) res.errors = [issue('tool', 'the checker refused the pack: ' + firstLines(out, 3))];
-    return res;
-  }
-  const gen = path.join(work, 'scripts', 'gen_skills.py');
-  let r = await runTool(work, [cfg.python, gen]);
-  if (r.code !== 0) throw new Error('gen_skills.py failed: ' + firstLines(r.out, 3));
-  const res2 = await validateWork(cfg, work, packID, rowBase, scope);
-  res2.raw = rawFirst + res2.raw;
-  if (res2.errors.length === 0) {
-    r = await runTool(work, [cfg.python, gen, '--check']);
-    if (r.code !== 0) throw new Error('skills.yaml is out of step: ' + firstLines(r.out, 2));
-  }
-  return res2;
-}
-
 // Runs `validate-lessons` over one lesson file in the work copy. Returns { errors, warnings, raw } (this lesson only).
-async function validateLessonFile(cfg, work, packID) {
-  const file = path.join(work, 'packs', packID, packID + '.lesson.json');
+async function validateLessonFile(cfg, work, packID, at) {
+  const file = at || path.join(work, 'packs', packID, packID + '.lesson.json');
   const { out } = await runTool(work, [...checkerArgs(cfg), 'validate-lessons', file, '--root', work]);
   if (!/lesson\(s\):/.test(out)) throw new Error('the checker gave no summary line: ' + firstLines(out, 3));
   return { raw: out, ...parseIssues(out, packID, 0, '') };
 }
 
-module.exports = { validateLessonFile, issue, pub, pubList, parseIssues, guessField, checkPack, validateWork, packJSONFiles };
+module.exports = { validateLessonFile, issue, pub, pubList, parseIssues, guessField, packJSONFiles, checkerArgs };

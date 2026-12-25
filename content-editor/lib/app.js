@@ -5,7 +5,9 @@ const path = require('node:path');
 const { Auth, SESSION_ABSOLUTE, safeEqual, loadCredentials } = require('./auth');
 const { Repo } = require('./repo');
 const { Semaphore } = require('./locks');
-const { EDITABLE_SUBJECTS, PACK_ID_FORM, parseTopics, readPackDoc, loadIndex, filterPacks } = require('./packs');
+const { EDITABLE_SUBJECTS, PACK_ID_FORM, parseTopics, loadIndex, filterPacks } = require('./packs');
+const model = require('./model');
+const { structure } = require('./structure');
 const { pubList, issue } = require('./checker');
 const { validMessage, checkItemsShape, validateItems, save } = require('./save');
 const { history, undo } = require('./history');
@@ -67,7 +69,7 @@ function parseCookies(h) {
 
 function outcome(res, o) {
   if (o.status === 200) {
-    return sendJSON(res, 200, { commit: o.commit ?? '', noChange: !!o.noChange, warnings: pubList(o.warnings) });
+    return sendJSON(res, 200, { commit: o.commit ?? '', noChange: !!o.noChange, warnings: pubList(o.warnings), activity: o.activity, newPack: o.newPack });
   }
   if (o.status === 422) return sendJSON(res, 422, { errors: pubList(o.errors), warnings: pubList(o.warnings) });
   if (o.status === 409) return sendJSON(res, 409, { error: o.message, theirs: o.theirs ?? null });
@@ -116,18 +118,13 @@ function createApp(cfg) {
     return { base: typeof v.base === 'string' ? v.base : '', message: typeof v.message === 'string' ? v.message : '', items };
   };
 
+  // A pack that exists (live or draft), or an activity of the map that has no questions yet.
   const knownPack = async (id) => {
     if (!PACK_ID_FORM.test(id)) return false;
     return repo.rw.withRead(async () => {
-      try { return (await loadIndex(svc, repo.tipSHA)).some((p) => p.id === id); } catch { return false; }
+      try { return model.packDoc(cfg.repoDir, id) !== null; } catch { return false; }
     });
   };
-
-  // Staged packs (staging/, not live) can be read but never saved: the editor refuses every change to them.
-  const STAGED_MSG = 'This pack is staged, not live. It can be read here but not changed yet.';
-  const isStaged = async (id) => repo.rw.withRead(async () => {
-    try { return (await loadIndex(svc, repo.tipSHA)).some((p) => p.id === id && p.staged); } catch { return false; }
-  });
 
   // guard checks the session for every API call, and Origin and CSRF for those that change something.
   const guard = (mutating, h) => async (req, res, params, url) => {
@@ -179,12 +176,11 @@ function createApp(cfg) {
     ['GET', '/packs/:id', guard(false, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
       let d;
-      try { d = await repo.rw.withRead(async () => { const x = readPackDoc(cfg.repoDir, p.id); x.base = repo.tipSHA; return x; }); } catch { return fail(res, 500, 'Cannot read the pack.'); }
+      try { d = await repo.rw.withRead(async () => { const x = model.packDoc(cfg.repoDir, p.id); x.base = repo.tipSHA; return x; }); } catch { return fail(res, 500, 'Cannot read the pack.'); }
       return sendJSON(res, 200, d);
     })],
     ['POST', '/packs/:id/validate', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
-      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const b = await draftBody(req, res);
       if (!b) return undefined;
       const shape = checkItemsShape(b.items);
@@ -195,7 +191,6 @@ function createApp(cfg) {
     })],
     ['PUT', '/packs/:id', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
-      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const b = await draftBody(req, res);
       if (!b) return undefined;
       if (!validMessage(b.message)) {
@@ -206,13 +201,12 @@ function createApp(cfg) {
     ['GET', '/packs/:id/lesson', guard(false, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
       let d;
-      try { d = await repo.rw.withRead(async () => { const l = readLesson(cfg.repoDir, p.id); return l ? { lesson: l, base: repo.tipSHA } : null; }); } catch { return fail(res, 500, 'Cannot read the lesson.'); }
-      if (!d) return fail(res, 404, 'This pack has no lesson.');
+      try { d = await repo.rw.withRead(async () => ({ lesson: readLesson(cfg.repoDir, p.id), base: repo.tipSHA })); } catch { return fail(res, 500, 'Cannot read the lesson.'); }
+      if (!d.lesson) return sendJSON(res, 404, { error: 'This activity has no lesson.', base: d.base });
       return sendJSON(res, 200, d);
     })],
     ['POST', '/packs/:id/lesson/validate', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
-      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const v = await jsonBody(req, res);
       if (!v) return undefined;
       let r;
@@ -221,7 +215,6 @@ function createApp(cfg) {
     })],
     ['PUT', '/packs/:id/lesson', guard(true, async (req, res, s, p) => {
       if (!(await knownPack(p.id))) return fail(res, 404, 'No such pack.');
-      if (await isStaged(p.id)) return fail(res, 403, STAGED_MSG);
       const v = await jsonBody(req, res);
       if (!v) return undefined;
       const message = typeof v.message === 'string' ? v.message : '';
@@ -229,6 +222,24 @@ function createApp(cfg) {
         return sendJSON(res, 422, { errors: pubList([issue('message', 'The commit message needs 3 to 120 characters on one line.', { field: 'message' })]), warnings: [] });
       }
       return outcome(res, await saveLesson(svc, s.user, p.id, typeof v.base === 'string' ? v.base : '', message, v.lesson, v.markUpdated === true));
+    })],
+    ['GET', '/map', guard(false, async (req, res) => {
+      try {
+        const d = await repo.rw.withRead(async () => ({ ...model.buildMap(cfg.repoDir), base: repo.tipSHA }));
+        return sendJSON(res, 200, d);
+      } catch (e) { process.stderr.write(`amc: map: ${e.message}\n`); return fail(res, 500, 'Cannot read the content map.'); }
+    })],
+    ['GET', '/search', guard(false, async (req, res, s, p, url) => {
+      const q = url.searchParams;
+      try {
+        return sendJSON(res, 200, await repo.rw.withRead(async () => model.search(cfg.repoDir, (q.get('q') || '').slice(0, 100), { subject: q.get('subject') || '', year: q.get('year') ?? '' })));
+      } catch { return fail(res, 500, 'Cannot search.'); }
+    })],
+    ['POST', '/structure', guard(true, async (req, res, s) => {
+      const v = await jsonBody(req, res);
+      if (!v) return undefined;
+      if (typeof v.op !== 'string' || typeof v.base !== 'string' || !v.base) return fail(res, 400, 'The request is not complete.');
+      return outcome(res, await structure(svc, s.user, v.base, v.op, isObj(v.params) ? v.params : {}));
     })],
     ['GET', '/history', guard(false, async (req, res, s, p, url) => {
       const num = (k, d, max) => { const n = parseInt(url.searchParams.get(k) || '', 10); return Number.isInteger(n) && n >= 0 ? Math.min(n, max) : d; };
