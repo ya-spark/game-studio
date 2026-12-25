@@ -10,3 +10,5 @@ Next:
 5. Screens of the three apps: shared (done, `game-factory/phone/shell`). Services are still a copy per app.
 6. Craft: done, in games-phone (`apps/craft_scout|ranger|champion`), code shared in `game-factory/craft/shell`; the website still builds from the old repos. Mind: move to the Block Fall style screens, drop parent area and child profiles (owner card, 26 Dec 1:33 am AEDT).
 7. Mind Ember and Presto are in games-phone at 2.0.0 (no grown-up step). Home screen, daily reward and more games are now like the other apps (26 Dec); settings, shop and challenges keep their Mind content. Website Mind has no profiles or parent area already, so it is unchanged. No privacy policy pages for the Mind apps yet.
+
+26 Dec 2026 3 am AEDT: privacy links, policies and Play Console notes done (games-phone `docs/PLAY_CONSOLE.md`). Upload also needs AdMob ids for Mind and Craft.

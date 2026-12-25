@@ -1,5 +1,11 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 3 am AEDT: phone apps, release prep without secrets
+- Privacy policy links added to Mind and Craft Champion, Scout; child Craft apps ask the grown-up question before the link or a share.
+- Policies for all eight published to `public`; Data safety, listing text and `games-phone/docs/PLAY_CONSOLE.md` written.
+- Still needed for upload: five secrets; AdMob ids for Mind and Craft (PLACEHOLDER); no lawyer review of policies.
+- Tests and analyze pass for the changed apps. No phone check. Craft share gating has no dedicated test.
+
 ## 26 Dec 2026, 2:28 am AEDT: Mind home screen
 - games-phone: `mind_1`, `mind_9` open on a home like the other apps (`phone_shell` 806c7ab): title, coins, Play (the games), Daily reward, Challenges, shop and settings buttons; replaces the bottom tab bar. Daily reward and More games use the shared pages; settings, shop and challenges keep their Mind content. Tests 480 and 386 passed. Not checked on a phone.
 
