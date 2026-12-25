@@ -90,7 +90,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 |---|---|
 | [G-01 Ball sort](queue/G-01-ball-sort.md) | BORING (review 22 Nov); not started |
 | [G-02 Balloon pop](queue/G-02-balloon-pop.md) | not started |
-| [G-03 Block puzzle](queue/G-03-block-puzzle.md) | not started |
+| [G-03 Block puzzle](queue/G-03-block-puzzle.md) | Felt look shipped 26 Dec; closed testing upload next |
 | [G-04 Blockfall](queue/G-04-blockfall.md) | not started |
 | [G-05 Brick breaker](queue/G-05-brick-breaker.md) | BORING (review 22 Nov); not started |
 | [G-06 Cloze fix](queue/G-06-cloze-fix.md) | not started |

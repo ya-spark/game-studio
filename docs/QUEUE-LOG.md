@@ -1,5 +1,10 @@
 # Queue log (dated detail, newest first)
 
+## 26 Dec 2026, 3 am AEDT: Block Puzzle made visibly its own (Block Blast look-alike risk)
+- Owner: avoid looking like Block Blast and send a submission. Default theme is now Felt (terracotta cloth, linen board, stitched patches) in place of the glossy blue Gems; ocean theme now sea-green; new icon, feature graphic, five screenshots, listing text; the "Blast" boost is shown as Burst (save id unchanged). No key tips on phones.
+- game-factory cb8f0b0, games-phone 8389007, games-web a93ad2d (factory.ref). Game 110 tests and app 195 tests pass. No browser or phone check (project rule). Sounds were not compared with Block Blast.
+- Roll back: revert those three commits and move the pins. Mind Ember still shows the old look until its pin moves.
+
 ## 26 Dec 2026, 3 am AEDT: phone apps, release prep without secrets
 - Privacy policy links added to Mind and Craft Champion, Scout; child Craft apps ask the grown-up question before the link or a share.
 - Policies for all eight published to `public`; Data safety, listing text and `games-phone/docs/PLAY_CONSOLE.md` written.
