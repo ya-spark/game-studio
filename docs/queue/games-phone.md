@@ -14,3 +14,5 @@ Next:
 26 Dec 2026 3 am AEDT: privacy links, policies and Play Console notes done (games-phone `docs/PLAY_CONSOLE.md`). Upload also needs AdMob ids for Mind and Craft.
 
 26 Dec 2026 3:48 am AEDT: all eight release builds pass on GitHub (games-phone 23f891a, Gradle memory capped). Craft has no ads now, so only Mind needs AdMob ids.
+
+28 Dec 2026 8 am AEDT: owner added the five secrets; a signed Wingy release build passed (no upload). Left: Mind AdMob ids, closed-testing upload, phone test.
