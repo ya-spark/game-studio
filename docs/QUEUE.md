@@ -66,6 +66,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 | [Topic list and order review](queue/TOPIC-LIST-REVIEW.md) | BACKLOG (owner deferred) | Review later; order lives in `game-content/topics.yaml` |
 | [X2 AdSense](queue/X2-adsense.md) | ON HOLD (owner, 18 Dec); code in apps, switched OFF | Later: account, ids, privacy pages |
 | [#148 Curriculum coverage](queue/148-curriculum-coverage.md) | PAUSED at Maths Year 3; Year 7 Number checked against official list 17 Dec | Rest of curriculum after a few Number-strand games are set (owner, 18 Dec) |
+| [ACARA maths coverage audit](queue/ACARA-maths-audit.md) | AUDIT DONE 28 Dec 8:30 am AEDT | Owner approves fill plan |
 | [Issue 10 purchase check on the VPS](queue/ISSUE-10-purchase-check.md) | WAITING on the owner | Owner sets up VPS and Cloudflare first |
 | [Screenshots](queue/SCREENSHOTS.md) | LAST, at the very end | Do once, when the owner says (method in `docs/SCREENSHOTS.md`) |
 | [R2 Rewrite earlier Craft apps and games](queue/R2-rewrite-craft-apps.md) | SPEC IN PROGRESS; parked (iteration 4) | Waiting for Figma result, apps' own screens, Constellation |
