@@ -25,6 +25,7 @@ Tracker: one line per item (under 20 words), detail in `docs/queue/<item>.md`. T
 
 | Item | Status | Next |
 |---|---|---|
+| [Year 9 maths content](queue/y9-content-build.md) | 96 topics built, hidden, 28 Dec AEDT | Owner: switch on |
 | [Craft apps: buy a year, no ads](queue/craft-year-purchases.md) | Built, pushed 26 Dec 3 am AEDT | Owner: Play products, phone test |
 | [Android phone apps 2.0.0 (games-phone)](queue/games-phone.md) | All 8 apps ready at 2.0.0 | Upload to testing, Mind AdMob ids, phone test |
 | [Fire TV (Vega OS) games, then Android TV](queue/fire-tv-vega.md) | 8 apps pushed on both, 25 Dec 1:30 am AEDT | Owner tries TV builds |

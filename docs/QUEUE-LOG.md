@@ -1,5 +1,9 @@
 # Queue log (dated detail, newest first)
 
+## Mon 28 Dec 2026 (AEDT): Year 9 maths content built
+
+96 topics (14,450 questions, 96 draft lessons) staged in game-content, hidden. All checkers and the Dart validate pass. Detail: [y9-content-build](queue/y9-content-build.md).
+
 ## 26 Dec 2026, 3:58 am AEDT: content editor deployed
 - main cc2798b; deploy-editor 51817794424 succeeded, amc-editor healthy; /editor/ answers 200. 57 editor tests pass. No browser check (owner's project rule).
 
